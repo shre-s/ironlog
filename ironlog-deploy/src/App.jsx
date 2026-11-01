@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 const ALL_EX = [
   {id:"m_flat_barbell_bench_press",name:"Flat Barbell Bench Press",cat:"chest",equipment:"barbell",pattern:"chest"},
@@ -249,7 +249,7 @@ const ALL_EX = [
   {id:"m_wrist_curl",name:"Wrist Curl",cat:"arms",equipment:"barbell",pattern:"forearms"},
   {id:"m_reverse_wrist_curl",name:"Reverse Wrist Curl",cat:"arms",equipment:"barbell",pattern:"forearms"},
   {id:"m_dumbbell_wrist_curl",name:"Dumbbell Wrist Curl",cat:"arms",equipment:"dumbbell",pattern:"forearms"},
-  {id:"m_farmer_carry",name:"Farmer Carry",cat:"arms",equipment:"dumbbell",pattern:"forearms"},
+  {id:"m_farmer_carry",name:"Farmer Carry",cat:"arms",equipment:"dumbbell",pattern:"forearms",hx:true},
   {id:"m_plate_pinch",name:"Plate Pinch",cat:"arms",equipment:"other",pattern:"forearms"},
   {id:"m_dead_hang",name:"Dead Hang",cat:"arms",equipment:"bodyweight",pattern:"forearms"},
   {id:"m_plank",name:"Plank",cat:"core",equipment:"bodyweight",pattern:"abs"},
@@ -282,7 +282,7 @@ const ALL_EX = [
   {id:"m_bird_dog",name:"Bird Dog",cat:"core",equipment:"bodyweight",pattern:"abs"},
   {id:"m_landmine_twist",name:"Landmine Twist",cat:"core",equipment:"barbell",pattern:"obliques"},
   {id:"m_suitcase_carry",name:"Suitcase Carry",cat:"core",equipment:"dumbbell",pattern:"obliques"},
-  {id:"m_farmers_walk",name:"Farmers Walk",cat:"core",equipment:"dumbbell",pattern:"abs"},
+  {id:"m_farmers_walk",name:"Farmers Walk",cat:"core",equipment:"dumbbell",pattern:"abs",hx:true},
   {id:"m_windshield_wiper",name:"Windshield Wiper",cat:"core",equipment:"bodyweight",pattern:"obliques"},
   {id:"m_flutter_kick",name:"Flutter Kick",cat:"core",equipment:"bodyweight",pattern:"abs"},
   {id:"m_scissor_kick",name:"Scissor Kick",cat:"core",equipment:"bodyweight",pattern:"abs"},
@@ -315,8 +315,8 @@ const ALL_EX = [
   {id:"m_medicine_ball_throw",name:"Medicine Ball Throw",cat:"athletic",equipment:"other",pattern:"chest"},
   {id:"m_slam_ball",name:"Slam Ball",cat:"athletic",equipment:"other",pattern:"abs"},
   {id:"m_battle_ropes",name:"Battle Ropes",cat:"athletic",equipment:"other",pattern:"shoulders"},
-  {id:"m_sled_push",name:"Sled Push",cat:"athletic",equipment:"other",pattern:"quads"},
-  {id:"m_sled_pull",name:"Sled Pull",cat:"athletic",equipment:"other",pattern:"hamstrings"},
+  {id:"m_sled_push",name:"Sled Push",cat:"athletic",equipment:"other",pattern:"quads",hx:true},
+  {id:"m_sled_pull",name:"Sled Pull",cat:"athletic",equipment:"other",pattern:"hamstrings",hx:true},
   {id:"m_tire_flip",name:"Tire Flip",cat:"athletic",equipment:"other",pattern:"lower back"},
   {id:"m_jump_rope",name:"Jump Rope",cat:"athletic",equipment:"other",pattern:"calves"},
   {id:"m_sprint",name:"Sprint",cat:"athletic",equipment:"bodyweight",pattern:"quads"},
@@ -1022,7 +1022,482 @@ const ALL_EX = [
   {id:"db_Wrist_Rotations_with_Straight_Bar",name:"Wrist Rotations with Straight Bar",cat:"arms",equipment:"barbell",pattern:"forearms"},
   {id:"db_Yoke_Walk",name:"Yoke Walk",cat:"back",equipment:"other",pattern:"quadriceps"},
   {id:"db_Zercher_Squats",name:"Zercher Squats",cat:"legs",equipment:"barbell",pattern:"quadriceps"},
-  {id:"db_Zottman_Preacher_Curl",name:"Zottman Preacher Curl",cat:"arms",equipment:"dumbbell",pattern:"biceps"}
+  {id:"db_Zottman_Preacher_Curl",name:"Zottman Preacher Curl",cat:"arms",equipment:"dumbbell",pattern:"biceps"},
+  {id:"rp_90-90-hold",name:"90/90 Hold",cat:"mobility",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_90-90-switch",name:"90/90 Switch",cat:"mobility",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_air-bike",name:"Air Bike (Fan Bike)",cat:"cardio",equipment:"machine",pattern:"hamstrings"},
+  {id:"rp_archer-pull-ups",name:"Archer Pull Ups",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_assisted-dips",name:"Machine Assisted Dips",cat:"arms",equipment:"machine",pattern:"pectoralis_major"},
+  {id:"rp_assisted-pull-ups",name:"Assisted Pull Ups",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_back-extension",name:"Back Extension",cat:"back",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_balance-dome-crunch",name:"Balance Dome Crunch",cat:"core",equipment:"other",pattern:"rectus_abdominis"},
+  {id:"rp_balance-dome-glute-bridge",name:"Balance Dome Glute Bridge",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_balance-dome-plank",name:"Balance Dome Plank",cat:"core",equipment:"other",pattern:"rectus_abdominis"},
+  {id:"rp_balance-dome-push-up",name:"Balance Dome Push-Up",cat:"chest",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_balance-dome-single-leg-stand",name:"Balance Dome Single-Leg Stand",cat:"legs",equipment:"other",pattern:"gastrocnemius"},
+  {id:"rp_balance-dome-squat",name:"Balance Dome Squat",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_balance-dome-squat-hold",name:"Balance Dome Squat Hold",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_balance-dome-stand",name:"Balance Dome Stand",cat:"legs",equipment:"other",pattern:"gastrocnemius"},
+  {id:"rp_balance-dome-step-up",name:"Balance Dome Step-Up",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_ball-pike",name:"Ball Pike",cat:"core",equipment:"other",pattern:"obliques"},
+  {id:"rp_banded-adductor-stretch",name:"Banded Adductor Stretch",cat:"mobility",equipment:"bands",pattern:"adductors"},
+  {id:"rp_banded-ankle-stretch",name:"Banded Ankle Stretch",cat:"mobility",equipment:"bands",pattern:"gastrocnemius"},
+  {id:"rp_banded-calf-stretch",name:"Banded Calf Stretch",cat:"mobility",equipment:"bands",pattern:"gastrocnemius"},
+  {id:"rp_banded-chest-stretch",name:"Banded Chest Stretch",cat:"mobility",equipment:"bands",pattern:"pectoralis_major"},
+  {id:"rp_banded-figure-4-stretch",name:"Banded Figure-4 Stretch",cat:"mobility",equipment:"bands",pattern:"gluteus_maximus"},
+  {id:"rp_banded-fire-hydrant",name:"Banded Fire Hydrant",cat:"glutes",equipment:"bands",pattern:"gluteus_medius"},
+  {id:"rp_banded-glute-bridge",name:"Banded Glute Bridge",cat:"glutes",equipment:"bands",pattern:"gluteus_maximus"},
+  {id:"rp_banded-hamstring-stretch",name:"Banded Hamstring Stretch",cat:"mobility",equipment:"bands",pattern:"hamstrings"},
+  {id:"rp_banded-hip-thrust",name:"Banded Hip Thrust",cat:"glutes",equipment:"bands",pattern:"gluteus_maximus"},
+  {id:"rp_banded-it-band-stretch",name:"Banded IT-Band Stretch",cat:"mobility",equipment:"bands",pattern:"abductors"},
+  {id:"rp_banded-kneeling-hip-thrust",name:"Banded Kneeling Hip Thrust",cat:"glutes",equipment:"bands",pattern:"gluteus_maximus"},
+  {id:"rp_banded-lat-stretch",name:"Banded Lat Stretch",cat:"mobility",equipment:"bands",pattern:"latissimus_dorsi"},
+  {id:"rp_banded-lateral-walk",name:"Banded Lateral Walk",cat:"glutes",equipment:"bands",pattern:"gluteus_medius"},
+  {id:"rp_banded-rear-delt-stretch",name:"Banded Rear Delt Stretch",cat:"mobility",equipment:"bands",pattern:"posterior_deltoid"},
+  {id:"rp_banded-romanian-deadlift",name:"Banded Romanian Deadlift",cat:"glutes",equipment:"bands",pattern:"gluteus_maximus"},
+  {id:"rp_banded-seated-hip-abduction",name:"Banded Seated Hip Abduction",cat:"glutes",equipment:"bands",pattern:"gluteus_medius"},
+  {id:"rp_banded-shoulder-stretch",name:"Banded Shoulder Stretch",cat:"mobility",equipment:"bands",pattern:"anterior_deltoid"},
+  {id:"rp_banded-squat",name:"Banded Squat",cat:"glutes",equipment:"bands",pattern:"gluteus_maximus"},
+  {id:"rp_banded-standing-curl",name:"Banded Standing Leg Curl",cat:"legs",equipment:"bands",pattern:"hamstrings"},
+  {id:"rp_banded-standing-hip-abduction",name:"Banded Standing Hip Abduction",cat:"glutes",equipment:"bands",pattern:"gluteus_medius"},
+  {id:"rp_banded-standing-hip-adduction",name:"Banded Standing Hip Adduction",cat:"legs",equipment:"bands",pattern:"adductors"},
+  {id:"rp_banded-sumo-walk",name:"Banded Sumo Walk",cat:"glutes",equipment:"bands",pattern:"gluteus_maximus"},
+  {id:"rp_banded-terminal-knee-extension",name:"Banded Terminal Knee Extension",cat:"legs",equipment:"bands",pattern:"quadriceps"},
+  {id:"rp_banded-triceps-stretch",name:"Banded Triceps Stretch",cat:"mobility",equipment:"bands",pattern:"triceps_brachii"},
+  {id:"rp_barbell-box-squat",name:"Barbell Box Squat",cat:"glutes",equipment:"barbell",pattern:"gluteus_maximus"},
+  {id:"rp_barbell-isometric-squat-hold",name:"Barbell Isometric Squat Hold",cat:"glutes",equipment:"barbell",pattern:"gluteus_maximus"},
+  {id:"rp_barbell-reverse-lunge",name:"Barbell Reverse Lunge",cat:"glutes",equipment:"barbell",pattern:"gluteus_maximus"},
+  {id:"rp_barbell-zercher-hold",name:"Barbell Zercher Hold",cat:"core",equipment:"barbell",pattern:"rectus_abdominis"},
+  {id:"rp_barbell-zercher-squat-hold",name:"Barbell Zercher Squat Hold",cat:"glutes",equipment:"barbell",pattern:"gluteus_maximus"},
+  {id:"rp_battle-rope-double-slam",name:"Battle Rope Double Slam",cat:"cardio",equipment:"none",pattern:"anterior_deltoid"},
+  {id:"rp_bear-plank-hold",name:"Bear Plank Hold",cat:"core",equipment:"bodyweight",pattern:"rectus_abdominis"},
+  {id:"rp_behind-the-neck-lat-pulldown",name:"Behind-the-Neck Lat Pulldown",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_behind-the-neck-press",name:"Behind the Neck Press",cat:"shoulders",equipment:"other",pattern:"anterior_deltoid"},
+  {id:"rp_behind-the-neck-pull-ups",name:"Behind-the-Neck Pull-Up",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_bench-adductor-stretch",name:"Bench Adductor Stretch",cat:"mobility",equipment:"other",pattern:"adductors"},
+  {id:"rp_bench-ankle-stretch",name:"Bench Ankle Stretch",cat:"mobility",equipment:"other",pattern:"gastrocnemius"},
+  {id:"rp_bench-bulgarian-split-stretch",name:"Bench Bulgarian Split Stretch",cat:"mobility",equipment:"other",pattern:"hip_flexors"},
+  {id:"rp_bench-calf-stretch",name:"Bench Calf Stretch",cat:"mobility",equipment:"other",pattern:"gastrocnemius"},
+  {id:"rp_bench-chest-stretch",name:"Bench Chest Stretch",cat:"mobility",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_bench-childs-pose",name:"Bench Child's Pose",cat:"mobility",equipment:"other",pattern:"erector_spinae"},
+  {id:"rp_bench-couch-stretch",name:"Bench Couch Stretch",cat:"mobility",equipment:"other",pattern:"hip_flexors"},
+  {id:"rp_bench-decline-plank-hold",name:"Bench Decline Plank Hold",cat:"core",equipment:"bodyweight",pattern:"rectus_abdominis"},
+  {id:"rp_bench-figure-4-glute-stretch",name:"Bench Figure-4 Glute Stretch",cat:"mobility",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_bench-hamstring-stretch",name:"Bench Hamstring Stretch",cat:"mobility",equipment:"other",pattern:"hamstrings"},
+  {id:"rp_bench-hollow-hold",name:"Bench Hollow Hold",cat:"core",equipment:"other",pattern:"hip_flexors"},
+  {id:"rp_bench-lat-stretch",name:"Bench Lat Stretch",cat:"mobility",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_bench-pull",name:"Bench Pull",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_bent-arm-ez-bar-pullover",name:"Bent-Arm EZ-Bar Pullover",cat:"back",equipment:"barbell",pattern:"latissimus_dorsi"},
+  {id:"rp_bent-knee-copenhagen-raises",name:"Bent-Knee Copenhagen Raises",cat:"core",equipment:"other",pattern:"adductors"},
+  {id:"rp_bent-over-ez-bar-row",name:"Bent-Over EZ-Bar Row",cat:"back",equipment:"barbell",pattern:"latissimus_dorsi"},
+  {id:"rp_bird-dog-hold",name:"Bird Dog Hold",cat:"core",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_boat-pose",name:"Boat Pose",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_bodyweight-calf-raise",name:"Bodyweight Calf Raise",cat:"legs",equipment:"bodyweight",pattern:"gastrocnemius"},
+  {id:"rp_bodyweight-lateral-raise",name:"Bodyweight Lateral Raise",cat:"shoulders",equipment:"bodyweight",pattern:"lateral_deltoid"},
+  {id:"rp_bodyweight-overhead-press",name:"Bodyweight Overhead Press",cat:"shoulders",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_bow-pose",name:"Bow Pose",cat:"back",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_butterfly-stretch",name:"Butterfly Stretch",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_cable-bent-over-row",name:"Cable Bent-Over Row",cat:"back",equipment:"cable",pattern:"latissimus_dorsi"},
+  {id:"rp_cable-kickback",name:"Cable Glute Kickback",cat:"glutes",equipment:"cable",pattern:"gluteus_maximus"},
+  {id:"rp_calf-raise-hold",name:"Calf Raise Hold",cat:"legs",equipment:"bodyweight",pattern:"gastrocnemius"},
+  {id:"rp_camel-pose",name:"Camel Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_captains-chair-knee-raise",name:"Captain's Chair Knee Raise",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_captains-chair-leg-raise",name:"Captain's Chair Leg Raise",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_cat-cow",name:"Cat-Cow",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_cat-stretch",name:"Cat Stretch",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_chair-pose",name:"Chair Pose",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_cheat-curl",name:"Cheat Curl",cat:"arms",equipment:"other",pattern:"biceps_brachii"},
+  {id:"rp_chest-supported-dumbbell-shrug",name:"Chest Supported Dumbbell Shrug",cat:"back",equipment:"dumbbell",pattern:"trapezius"},
+  {id:"rp_chest-supported-kettlebell-row",name:"Chest-Supported Kettlebell Row",cat:"back",equipment:"kettlebell",pattern:"latissimus_dorsi"},
+  {id:"rp_chest-supported-machine-row",name:"Chest-Supported Machine Row",cat:"back",equipment:"machine",pattern:"latissimus_dorsi"},
+  {id:"rp_chest-supported-smith-machine-row",name:"Chest-Supported Smith Machine Row",cat:"back",equipment:"machine",pattern:"latissimus_dorsi"},
+  {id:"rp_childs-pose",name:"Child's Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_chin-tuck-hold",name:"Chin Tuck Hold",cat:"athletic",equipment:"bodyweight",pattern:"trapezius"},
+  {id:"rp_clamshells-hold",name:"Clamshell Hold",cat:"legs",equipment:"bodyweight",pattern:"abductors"},
+  {id:"rp_clap-push-ups",name:"Clap Push-Ups",cat:"chest",equipment:"bodyweight",pattern:"pectoralis_major"},
+  {id:"rp_close-grip-db-bench-press",name:"Close-Grip Dumbbell Bench Press",cat:"arms",equipment:"dumbbell",pattern:"triceps_brachii"},
+  {id:"rp_close-grip-incline-bench",name:"Close-Grip Incline Bench Press",cat:"arms",equipment:"other",pattern:"triceps_brachii"},
+  {id:"rp_close-stance-leg-press",name:"Close-Stance Leg Press",cat:"legs",equipment:"machine",pattern:"quadriceps"},
+  {id:"rp_cobra-stretch",name:"Cobra Stretch",cat:"mobility",equipment:"bodyweight",pattern:"rectus_abdominis"},
+  {id:"rp_commando-pull-up",name:"Commando Pull-Up",cat:"back",equipment:"other",pattern:"biceps_brachii"},
+  {id:"rp_copenhagen-plank",name:"Copenhagen Plank",cat:"core",equipment:"other",pattern:"adductors"},
+  {id:"rp_copenhagen-plank-raises",name:"Copenhagen Plank Raises",cat:"core",equipment:"other",pattern:"adductors"},
+  {id:"rp_cossack-squat",name:"Cossack Squat",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_cow-face-pose",name:"Cow Face Pose",cat:"mobility",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_crab-dips",name:"Crab Dips",cat:"arms",equipment:"bodyweight",pattern:"triceps_brachii"},
+  {id:"rp_crescent-lunge",name:"Crescent Lunge",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_cross-body-shoulder-stretch",name:"Cross-Body Shoulder Stretch",cat:"mobility",equipment:"bodyweight",pattern:"posterior_deltoid"},
+  {id:"rp_crow-pose",name:"Crow Pose",cat:"arms",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_cycling",name:"Cycling",cat:"cardio",equipment:"none",pattern:"quadriceps"},
+  {id:"rp_dancer-pose",name:"Dancer Pose",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_db-goblet-squat",name:"Dumbbell Goblet Squat",cat:"glutes",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_db-kickstand-deadlift",name:"Dumbbell Kickstand Deadlift",cat:"back",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_db-overhead-carry",name:"Dumbbell Overhead Carry",cat:"shoulders",equipment:"dumbbell",pattern:"anterior_deltoid"},
+  {id:"rp_db-reverse-curl",name:"Dumbbell Reverse Curl",cat:"arms",equipment:"dumbbell",pattern:"brachialis"},
+  {id:"rp_db-somersault-squat",name:"Dumbbell Somersault Squat",cat:"glutes",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_db-step-up-to-balance",name:"Dumbbell Step-Up to Balance",cat:"glutes",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_db-sumo-squat",name:"Dumbbell Sumo Squat",cat:"glutes",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_db-svend-press",name:"Dumbbell Svend Press",cat:"chest",equipment:"dumbbell",pattern:"pectoralis_major"},
+  {id:"rp_dead-bug-hold",name:"Dead Bug Hold",cat:"core",equipment:"bodyweight",pattern:"rectus_abdominis"},
+  {id:"rp_decline-bench-press",name:"Decline Bench Press",cat:"chest",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_decline-bench-press-ez-bar",name:"Decline EZ-Bar Bench Press",cat:"chest",equipment:"barbell",pattern:"pectoralis_major"},
+  {id:"rp_deep-squat-hold",name:"Deep Squat Hold",cat:"mobility",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_deficit-push-ups",name:"Deficit Push Ups",cat:"chest",equipment:"bodyweight",pattern:"pectoralis_major"},
+  {id:"rp_dolphin-pose",name:"Dolphin Pose",cat:"shoulders",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_doorway-chest-stretch",name:"Doorway Chest Stretch",cat:"mobility",equipment:"bodyweight",pattern:"pectoralis_major"},
+  {id:"rp_double-db-kickstand-deadlift",name:"Double Dumbbell Kickstand Deadlift",cat:"back",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_double-db-overhead-carry",name:"Double Dumbbell Overhead Carry",cat:"shoulders",equipment:"dumbbell",pattern:"anterior_deltoid"},
+  {id:"rp_double-kettlebell-bicep-curl",name:"Double Kettlebell Bicep Curl",cat:"arms",equipment:"kettlebell",pattern:"biceps_brachii"},
+  {id:"rp_double-kettlebell-clean",name:"Double Kettlebell Clean",cat:"shoulders",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_double-kettlebell-clean-and-press",name:"Double Kettlebell Clean and Press",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_double-kettlebell-dead-clean",name:"Double Kettlebell Dead Clean",cat:"athletic",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_double-kettlebell-dead-split-snatch",name:"Double Kettlebell Dead Split Snatch",cat:"athletic",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_double-kettlebell-overhead-carry",name:"Double Kettlebell Overhead Carry",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_double-kettlebell-overhead-press",name:"Double Kettlebell Overhead Press",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_double-kettlebell-rear-delt-row",name:"Double Kettlebell Rear Delt Row",cat:"shoulders",equipment:"kettlebell",pattern:"posterior_deltoid"},
+  {id:"rp_double-kettlebell-row",name:"Double Kettlebell Row",cat:"back",equipment:"kettlebell",pattern:"latissimus_dorsi"},
+  {id:"rp_double-kettlebell-split-jerk",name:"Double Kettlebell Split Jerk",cat:"athletic",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_double-kettlebell-swing-snatch",name:"Double Kettlebell Swing Snatch",cat:"athletic",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_downward-dog",name:"Downward-Facing Dog",cat:"mobility",equipment:"bodyweight",pattern:"gastrocnemius"},
+  {id:"rp_downward-dog-knee-tuck",name:"Downward Dog Knee Tuck",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_downward-dog-pedal",name:"Downward Dog Pedal",cat:"mobility",equipment:"bodyweight",pattern:"gastrocnemius"},
+  {id:"rp_downward-dog-to-knee-drive",name:"Downward Dog to Knee Drive",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_downward-dog-to-low-lunge",name:"Downward Dog to Low Lunge",cat:"mobility",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_downward-dog-to-plank",name:"Downward Dog to Plank",cat:"shoulders",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_downward-dog-to-upward-dog",name:"Downward Dog to Upward Dog",cat:"shoulders",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_dumbbell-bench-pull",name:"Dumbbell Bench Pull",cat:"back",equipment:"dumbbell",pattern:"latissimus_dorsi"},
+  {id:"rp_dumbbell-clean-and-press",name:"Dumbbell Clean and Press",cat:"athletic",equipment:"dumbbell",pattern:"anterior_deltoid"},
+  {id:"rp_dumbbell-curl-and-press",name:"Dumbbell Curl and Press",cat:"shoulders",equipment:"dumbbell",pattern:"anterior_deltoid"},
+  {id:"rp_dumbbell-deadlift",name:"Dumbbell Deadlift",cat:"back",equipment:"dumbbell",pattern:"erector_spinae"},
+  {id:"rp_dumbbell-face-pull",name:"Dumbbell Face Pull",cat:"back",equipment:"dumbbell",pattern:"posterior_deltoid"},
+  {id:"rp_dumbbell-front-squat",name:"Dumbbell Front Squat",cat:"glutes",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_dumbbell-pistol-squat",name:"Dumbbell Pistol Squat",cat:"glutes",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_dumbbell-push-press",name:"Dumbbell Push Press",cat:"shoulders",equipment:"dumbbell",pattern:"anterior_deltoid"},
+  {id:"rp_dumbbell-snatch",name:"Dumbbell Snatch",cat:"athletic",equipment:"dumbbell",pattern:"anterior_deltoid"},
+  {id:"rp_dumbbell-tricep-extension",name:"Dumbbell Tricep Extension",cat:"arms",equipment:"dumbbell",pattern:"triceps_brachii"},
+  {id:"rp_dumbbell-windmill",name:"Dumbbell Windmill",cat:"athletic",equipment:"dumbbell",pattern:"lateral_deltoid"},
+  {id:"rp_eagle-pose",name:"Eagle Pose",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_easy-pose",name:"Easy Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_elliptical-trainer",name:"Elliptical Trainer",cat:"cardio",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_extended-side-angle",name:"Extended Side Angle Pose",cat:"legs",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_ez-bar-bench-press",name:"EZ-Bar Bench Press",cat:"chest",equipment:"barbell",pattern:"pectoralis_major"},
+  {id:"rp_ez-bar-front-raise",name:"EZ-Bar Front Raise",cat:"shoulders",equipment:"barbell",pattern:"anterior_deltoid"},
+  {id:"rp_ez-bar-lying-tricep-extension",name:"EZ-Bar Lying Triceps Extension",cat:"arms",equipment:"barbell",pattern:"triceps_brachii"},
+  {id:"rp_ez-bar-overhead-extension",name:"EZ-Bar Overhead Tricep Extension",cat:"arms",equipment:"barbell",pattern:"triceps_brachii"},
+  {id:"rp_ez-bar-pullover",name:"EZ Bar Pullover",cat:"back",equipment:"barbell",pattern:"latissimus_dorsi"},
+  {id:"rp_ez-bar-reverse-curl",name:"EZ-Bar Reverse Curl",cat:"arms",equipment:"barbell",pattern:"brachialis"},
+  {id:"rp_ez-bar-reverse-grip-row",name:"EZ Bar Reverse Grip Row",cat:"back",equipment:"barbell",pattern:"biceps_brachii"},
+  {id:"rp_ez-bar-romanian-deadlift",name:"EZ-Bar Romanian Deadlift",cat:"glutes",equipment:"barbell",pattern:"gluteus_maximus"},
+  {id:"rp_ez-bar-shrug",name:"EZ-Bar Shrug",cat:"shoulders",equipment:"barbell",pattern:"trapezius"},
+  {id:"rp_ez-bar-spider-curl",name:"EZ Bar Spider Curl",cat:"arms",equipment:"barbell",pattern:"biceps_brachii"},
+  {id:"rp_ez-bar-upright-row",name:"EZ-Bar Upright Row",cat:"shoulders",equipment:"barbell",pattern:"lateral_deltoid"},
+  {id:"rp_ez-bar-wrist-curl",name:"EZ-Bar Wrist Curl",cat:"arms",equipment:"barbell",pattern:"forearm_flexors"},
+  {id:"rp_fish-pose",name:"Fish Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_flexed-arm-hang",name:"Flexed Arm Hang",cat:"back",equipment:"other",pattern:"biceps_brachii"},
+  {id:"rp_floor-ez-bar-press",name:"Floor EZ-Bar Press",cat:"chest",equipment:"barbell",pattern:"pectoralis_major"},
+  {id:"rp_floor-kettlebell-pullover",name:"Floor Kettlebell Pullover",cat:"back",equipment:"kettlebell",pattern:"latissimus_dorsi"},
+  {id:"rp_frog-stretch",name:"Frog Stretch",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_garland-pose",name:"Garland Pose",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_glute-bridge-hold",name:"Glute Bridge Hold",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_glute-kickback-hold",name:"Glute Kickback Hold",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_hack-squat-calf-raise",name:"Hack Squat Calf Raise",cat:"legs",equipment:"other",pattern:"gastrocnemius"},
+  {id:"rp_half-kneeling-hip-flexor-rock",name:"Half-Kneeling Hip Flexor Rock",cat:"mobility",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_half-moon-pose",name:"Half Moon Pose",cat:"core",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_handstand-hold",name:"Handstand Hold",cat:"shoulders",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_hanging-l-sit",name:"Hanging L-Sit",cat:"core",equipment:"other",pattern:"hip_flexors"},
+  {id:"rp_hanging-tuck-hold",name:"Hanging Tuck Hold",cat:"core",equipment:"other",pattern:"hip_flexors"},
+  {id:"rp_happy-baby",name:"Happy Baby Pose",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_head-to-knee-pose",name:"Head-to-Knee Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_heel-elevated-squat",name:"Heel-Elevated Squat",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_heel-flicks",name:"Heel Flicks",cat:"cardio",equipment:"none",pattern:"hamstrings"},
+  {id:"rp_heel-to-toe-walk",name:"Heel-to-Toe Walk",cat:"legs",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_heel-touches",name:"Heel Touches",cat:"core",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_hero-pose",name:"Hero Pose",cat:"mobility",equipment:"bodyweight",pattern:"quadriceps"},
+  {id:"rp_high-foot-leg-press",name:"High-Foot Leg Press",cat:"glutes",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_high-knees",name:"High Knees",cat:"cardio",equipment:"none",pattern:"hip_flexors"},
+  {id:"rp_high-plank",name:"High Plank",cat:"core",equipment:"bodyweight",pattern:"rectus_abdominis"},
+  {id:"rp_hip-abduction",name:"Machine Hip Abduction",cat:"glutes",equipment:"machine",pattern:"gluteus_medius"},
+  {id:"rp_hip-adduction",name:"Hip Adduction",cat:"legs",equipment:"other",pattern:"adductors"},
+  {id:"rp_horizontal-leg-press",name:"Horizontal Leg Press",cat:"glutes",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_hyperextension-hold-bench",name:"Hyperextension Bench Hold",cat:"back",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_incline-bench-ez-bar-press",name:"Incline EZ-Bar Bench Press",cat:"chest",equipment:"barbell",pattern:"pectoralis_major"},
+  {id:"rp_incline-plank-hold",name:"Incline Plank Hold",cat:"core",equipment:"other",pattern:"rectus_abdominis"},
+  {id:"rp_incline-treadmill-walk",name:"Incline Treadmill Walk",cat:"cardio",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_isometric-neck-side",name:"Isometric Neck Lateral Flexion",cat:"shoulders",equipment:"bodyweight",pattern:"trapezius"},
+  {id:"rp_isometric-split-squat",name:"Isometric Split Squat",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_jumping-jacks",name:"Jumping Jacks",cat:"cardio",equipment:"none",pattern:"gastrocnemius"},
+  {id:"rp_kb-step-up-to-balance",name:"Kettlebell Step-Up to Balance",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-bottoms-up-hold",name:"Kettlebell Bottoms-Up Hold",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_kettlebell-bulgarian-split-squat",name:"Kettlebell Bulgarian Split Squat",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-close-grip-floor-press",name:"Kettlebell Close-Grip Floor Press",cat:"arms",equipment:"kettlebell",pattern:"triceps_brachii"},
+  {id:"rp_kettlebell-concentration-curl",name:"Kettlebell Concentration Curl",cat:"arms",equipment:"kettlebell",pattern:"biceps_brachii"},
+  {id:"rp_kettlebell-curl",name:"Kettlebell Curl",cat:"arms",equipment:"kettlebell",pattern:"biceps_brachii"},
+  {id:"rp_kettlebell-curl-iso-hold",name:"Kettlebell Curl Iso Hold",cat:"arms",equipment:"kettlebell",pattern:"biceps_brachii"},
+  {id:"rp_kettlebell-deadlift",name:"Kettlebell Deadlift",cat:"back",equipment:"kettlebell",pattern:"erector_spinae"},
+  {id:"rp_kettlebell-farmers-walk",name:"Kettlebell Farmer's Walk",cat:"athletic",equipment:"kettlebell",pattern:"forearm_flexors"},
+  {id:"rp_kettlebell-floor-press",name:"Kettlebell Floor Press",cat:"chest",equipment:"kettlebell",pattern:"pectoralis_major"},
+  {id:"rp_kettlebell-goblet-lunge",name:"Kettlebell Goblet Lunge",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-halo",name:"Kettlebell Halo",cat:"shoulders",equipment:"kettlebell",pattern:"lateral_deltoid"},
+  {id:"rp_kettlebell-hammer-curl",name:"Kettlebell Hammer Curl",cat:"arms",equipment:"kettlebell",pattern:"biceps_brachii"},
+  {id:"rp_kettlebell-hip-thrust",name:"Kettlebell Hip Thrust",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-kickstand-deadlift",name:"Kettlebell Kickstand Deadlift",cat:"back",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-lunge-press",name:"Kettlebell Lunge Press",cat:"athletic",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_kettlebell-offset-reverse-lunge-and-press",name:"Kettlebell Offset Reverse Lunge and Press",cat:"athletic",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_kettlebell-overhead-carry",name:"Kettlebell Overhead Carry",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_kettlebell-overhead-hold",name:"Kettlebell Overhead Hold",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_kettlebell-overhead-tricep-extension",name:"Kettlebell Overhead Tricep Extension",cat:"arms",equipment:"kettlebell",pattern:"triceps_brachii"},
+  {id:"rp_kettlebell-pullover",name:"Kettlebell Pullover",cat:"back",equipment:"kettlebell",pattern:"latissimus_dorsi"},
+  {id:"rp_kettlebell-rack-hold",name:"Kettlebell Rack Hold",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_kettlebell-reverse-lunge",name:"Kettlebell Reverse Lunge",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-reverse-wrist-curl",name:"Kettlebell Reverse Wrist Curl",cat:"arms",equipment:"kettlebell",pattern:"forearm_extensors"},
+  {id:"rp_kettlebell-rotational-lunge",name:"Kettlebell Rotational Lunge",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-shrug",name:"Kettlebell Shrug",cat:"back",equipment:"kettlebell",pattern:"trapezius"},
+  {id:"rp_kettlebell-skull-crusher",name:"Kettlebell Skull Crusher",cat:"arms",equipment:"kettlebell",pattern:"triceps_brachii"},
+  {id:"rp_kettlebell-squat",name:"Kettlebell Squat",cat:"legs",equipment:"kettlebell",pattern:"quadriceps"},
+  {id:"rp_kettlebell-sumo-deadlift",name:"Kettlebell Sumo Deadlift",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-svend-press",name:"Kettlebell Svend Press",cat:"chest",equipment:"kettlebell",pattern:"pectoralis_major"},
+  {id:"rp_kettlebell-swing-clean",name:"Kettlebell Swing Clean",cat:"athletic",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_kettlebell-tibialis-raise",name:"Kettlebell Tibialis Raise",cat:"legs",equipment:"kettlebell",pattern:"tibialis_anterior"},
+  {id:"rp_kettlebell-wrist-curl",name:"Kettlebell Wrist Curl",cat:"arms",equipment:"kettlebell",pattern:"forearm_flexors"},
+  {id:"rp_knee-push-ups",name:"Knee Push Ups",cat:"chest",equipment:"bodyweight",pattern:"pectoralis_major"},
+  {id:"rp_knee-to-chest-stretch",name:"Knee-to-Chest Stretch",cat:"mobility",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_kneeling-cable-row",name:"Kneeling Cable Row",cat:"back",equipment:"cable",pattern:"latissimus_dorsi"},
+  {id:"rp_kneeling-hip-flexor-stretch",name:"Kneeling Hip Flexor Stretch",cat:"mobility",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_kneeling-wrist-stretch",name:"Kneeling Wrist Stretch",cat:"mobility",equipment:"bodyweight",pattern:"forearm_flexors"},
+  {id:"rp_landmine-single-arm-overhead-hold",name:"Landmine Single-Arm Overhead Hold",cat:"shoulders",equipment:"other",pattern:"anterior_deltoid"},
+  {id:"rp_lateral-leg-swing",name:"Lateral Leg Swing",cat:"mobility",equipment:"bodyweight",pattern:"abductors"},
+  {id:"rp_lean-back-90-90-hold",name:"Lean-Back 90/90 Hold",cat:"mobility",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_leg-swing-front-to-back",name:"Front-to-Back Leg Swing",cat:"mobility",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_legs-up-the-wall",name:"Legs-Up-the-Wall Pose",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_lizard-stretch",name:"Lizard Stretch",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_locust-pose",name:"Locust Pose",cat:"back",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_low-lunge",name:"Low Lunge",cat:"mobility",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_low-lunge-to-half-split",name:"Low Lunge to Half Split",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_lying-quad-stretch",name:"Lying Quad Stretch",cat:"mobility",equipment:"bodyweight",pattern:"quadriceps"},
+  {id:"rp_lying-tricep-extension",name:"Lying Tricep Extension",cat:"arms",equipment:"other",pattern:"triceps_brachii"},
+  {id:"rp_machine-calf-raise",name:"Machine Calf Raise",cat:"legs",equipment:"machine",pattern:"gastrocnemius"},
+  {id:"rp_machine-chest-fly",name:"Machine Chest Fly",cat:"chest",equipment:"machine",pattern:"pectoralis_major"},
+  {id:"rp_medicine-ball-side-throw",name:"Medicine Ball Side Throw",cat:"core",equipment:"medicine ball",pattern:"obliques"},
+  {id:"rp_mountain-pose",name:"Mountain Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_neck-side-stretch",name:"Neck Side Stretch",cat:"mobility",equipment:"bodyweight",pattern:"trapezius"},
+  {id:"rp_negative-pull-ups",name:"Negative Pull Ups",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_one-arm-dumbbell-push-press",name:"One-Arm Dumbbell Push Press",cat:"shoulders",equipment:"dumbbell",pattern:"anterior_deltoid"},
+  {id:"rp_one-arm-dumbbell-swing",name:"One-Arm Dumbbell Swing",cat:"athletic",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_one-arm-kettlebell-bicep-curl",name:"One Arm Kettlebell Bicep Curl",cat:"arms",equipment:"kettlebell",pattern:"biceps_brachii"},
+  {id:"rp_one-arm-kettlebell-bottoms-up-press",name:"One-Arm Kettlebell Bottoms-Up Press",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_one-arm-kettlebell-floor-glute-bridge-press",name:"One Arm Kettlebell Floor Glute Bridge Press",cat:"chest",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_one-arm-kettlebell-front-squat",name:"One Arm Kettlebell Front Squat",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_one-arm-kettlebell-shoulder-press",name:"One Arm Kettlebell Shoulder Press",cat:"shoulders",equipment:"kettlebell",pattern:"anterior_deltoid"},
+  {id:"rp_one-arm-kettlebell-tricep-kickback",name:"One-Arm Kettlebell Tricep Kickback",cat:"arms",equipment:"kettlebell",pattern:"triceps_brachii"},
+  {id:"rp_one-arm-landmine-press",name:"One-Arm Landmine Press",cat:"shoulders",equipment:"other",pattern:"anterior_deltoid"},
+  {id:"rp_one-arm-single-leg-dumbbell-romanian-deadlift",name:"One-Arm Single-Leg Dumbbell Romanian Deadlift",cat:"glutes",equipment:"dumbbell",pattern:"gluteus_maximus"},
+  {id:"rp_one-arm-single-leg-kettlebell-romanian-deadlift",name:"One-Arm Single-Leg Kettlebell Romanian Deadlift",cat:"glutes",equipment:"kettlebell",pattern:"gluteus_maximus"},
+  {id:"rp_overhead-tricep-extension",name:"Overhead Tricep Extension",cat:"arms",equipment:"other",pattern:"triceps_brachii"},
+  {id:"rp_overhead-triceps-stretch",name:"Overhead Triceps Stretch",cat:"mobility",equipment:"bodyweight",pattern:"triceps_brachii"},
+  {id:"rp_pause-deadlift",name:"Pause Deadlift",cat:"back",equipment:"other",pattern:"erector_spinae"},
+  {id:"rp_pause-pull-up",name:"Pause Pull-Up",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_paused-incline-bench-press",name:"Paused Incline Bench Press",cat:"chest",equipment:"other",pattern:"anterior_deltoid"},
+  {id:"rp_paused-ohp",name:"Paused Overhead Press",cat:"shoulders",equipment:"other",pattern:"anterior_deltoid"},
+  {id:"rp_pigeon-stretch",name:"Pigeon Stretch",cat:"mobility",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_pilates-kneeling-side-kick",name:"Pilates Kneeling Side Kick",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_pilates-leg-pull-back",name:"Pilates Leg Pull Back",cat:"core",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_pilates-leg-pull-front",name:"Pilates Leg Pull Front",cat:"core",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_pilates-roll-down",name:"Pilates Roll Down",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_pilates-roll-over",name:"Pilates Roll Over",cat:"core",equipment:"bodyweight",pattern:"rectus_abdominis"},
+  {id:"rp_pilates-saw",name:"Pilates Saw",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_pilates-side-bend",name:"Pilates Side Bend",cat:"core",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_pilates-spine-stretch-forward",name:"Pilates Spine Stretch Forward",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_pilates-spine-twist",name:"Pilates Spine Twist",cat:"mobility",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_planche-lean-floor",name:"Planche Lean",cat:"chest",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_plank-knee-tuck",name:"Plank Knee Tuck",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_plate-loaded-donkey-calf-raise",name:"Plate-Loaded Donkey Calf Raise",cat:"legs",equipment:"machine",pattern:"gastrocnemius"},
+  {id:"rp_plate-loaded-glute-drive",name:"Plate-Loaded Glute Drive",cat:"glutes",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_plate-loaded-lateral-raise",name:"Plate-Loaded Lateral Raise",cat:"shoulders",equipment:"machine",pattern:"lateral_deltoid"},
+  {id:"rp_plate-loaded-seated-dip-machine",name:"Plate-Loaded Seated Dip Machine",cat:"arms",equipment:"machine",pattern:"triceps_brachii"},
+  {id:"rp_plate-loaded-shrug",name:"Plate-Loaded Shrug",cat:"back",equipment:"machine",pattern:"trapezius"},
+  {id:"rp_plate-pullover",name:"Plate Pullover",cat:"back",equipment:"other",pattern:"latissimus_dorsi"},
+  {id:"rp_plow-pose",name:"Plow Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_plyo-lunge",name:"Plyo Lunge",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_pseudo-planche-push-ups",name:"Pseudo Planche Push Ups",cat:"chest",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_puppy-pose",name:"Puppy Pose",cat:"mobility",equipment:"bodyweight",pattern:"latissimus_dorsi"},
+  {id:"rp_pyramid-pose",name:"Pyramid Pose",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_rear-delt-fly",name:"Rear Delt Fly",cat:"shoulders",equipment:"other",pattern:"posterior_deltoid"},
+  {id:"rp_reclined-butterfly",name:"Reclined Butterfly",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_reverse-grip-lat-pulldown",name:"Reverse Grip Lat Pulldown",cat:"back",equipment:"other",pattern:"biceps_brachii"},
+  {id:"rp_reverse-plank",name:"Reverse Plank",cat:"core",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_reverse-plank-dips",name:"Reverse Plank Dips",cat:"arms",equipment:"bodyweight",pattern:"triceps_brachii"},
+  {id:"rp_reverse-tabletop-hip-pulses",name:"Reverse Tabletop Hip Pulses",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_reverse-tabletop-hold",name:"Reverse Tabletop Hold",cat:"core",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_revolved-chair-pose",name:"Revolved Chair Pose",cat:"core",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_revolved-crescent-lunge",name:"Revolved Crescent Lunge",cat:"core",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_ring-dead-hang",name:"Ring Dead Hang",cat:"back",equipment:"rings",pattern:"forearm_flexors"},
+  {id:"rp_ring-face-pull",name:"Ring Face Pull",cat:"back",equipment:"rings",pattern:"posterior_deltoid"},
+  {id:"rp_ring-l-sit",name:"Ring L-Sit",cat:"core",equipment:"rings",pattern:"hip_flexors"},
+  {id:"rp_ring-plank",name:"Ring Plank",cat:"core",equipment:"rings",pattern:"rectus_abdominis"},
+  {id:"rp_ring-support-hold",name:"Ring Support Hold",cat:"chest",equipment:"rings",pattern:"pectoralis_major"},
+  {id:"rp_rings-inverted-row",name:"Rings Inverted Row",cat:"back",equipment:"rings",pattern:"latissimus_dorsi"},
+  {id:"rp_rowing-machine",name:"Rowing Machine",cat:"cardio",equipment:"machine",pattern:"latissimus_dorsi",hx:true},
+  {id:"rp_running",name:"Running",cat:"cardio",equipment:"none",pattern:"gastrocnemius",hx:true},
+  {id:"rp_sandbag-carry",name:"Sandbag Carry",cat:"athletic",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_savasana",name:"Corpse Pose",cat:"mobility",equipment:"bodyweight",pattern:""},
+  {id:"rp_seated-dumbbell-lateral-raise",name:"Seated Dumbbell Lateral Raise",cat:"shoulders",equipment:"dumbbell",pattern:"lateral_deltoid"},
+  {id:"rp_seated-dumbbell-tricep-extension",name:"Seated Dumbbell Tricep Extension",cat:"arms",equipment:"dumbbell",pattern:"triceps_brachii"},
+  {id:"rp_seated-forward-fold",name:"Seated Forward Fold",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_seated-smith-machine-shoulder-press",name:"Seated Smith Machine Shoulder Press",cat:"shoulders",equipment:"machine",pattern:"anterior_deltoid"},
+  {id:"rp_seated-spinal-twist",name:"Seated Spinal Twist",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_seated-straddle-stretch",name:"Seated Straddle Stretch",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_side-lying-hip-abduction-hold",name:"Side-Lying Hip Abduction Hold",cat:"legs",equipment:"bodyweight",pattern:"abductors"},
+  {id:"rp_side-lying-hip-adduction",name:"Side Lying Hip Adduction",cat:"legs",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_side-lying-hip-adduction-hold",name:"Side-Lying Hip Adduction Hold",cat:"legs",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_side-lying-lateral-raise",name:"Side-Lying Lateral Raise",cat:"shoulders",equipment:"other",pattern:"lateral_deltoid"},
+  {id:"rp_side-plank-leg-lift",name:"Side Plank with Leg Lift",cat:"core",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_side-plank-leg-lift-hold",name:"Side Plank Leg Lift Hold",cat:"core",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_single-arm-chest-supported-dumbbell-row",name:"Single-Arm Chest-Supported Dumbbell Row",cat:"back",equipment:"dumbbell",pattern:"latissimus_dorsi"},
+  {id:"rp_single-arm-hammer-curl",name:"Single-Arm Hammer Curl",cat:"arms",equipment:"other",pattern:"brachialis"},
+  {id:"rp_single-arm-machine-shoulder-press",name:"Single-Arm Machine Shoulder Press",cat:"shoulders",equipment:"machine",pattern:"anterior_deltoid"},
+  {id:"rp_single-arm-plank",name:"Single-Arm Plank",cat:"core",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_single-arm-plate-loaded-lateral-raise",name:"Single-Arm Plate-Loaded Lateral Raise",cat:"shoulders",equipment:"machine",pattern:"lateral_deltoid"},
+  {id:"rp_single-db-svend-press",name:"Single Dumbbell Svend Press",cat:"chest",equipment:"dumbbell",pattern:"pectoralis_major"},
+  {id:"rp_single-leg-box-squat",name:"Single-Leg Box Squat",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_single-leg-glute-bridge-hold",name:"Single-Leg Glute Bridge Hold",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_single-leg-hip-thrust-hold",name:"Single-Leg Hip Thrust Hold",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_single-leg-lying-leg-curl",name:"Single Leg Lying Leg Curl",cat:"legs",equipment:"other",pattern:"hamstrings"},
+  {id:"rp_single-leg-rdl-hold",name:"Single Leg RDL Hold",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_six-inch-hold",name:"Six Inch Hold",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_ski-erg",name:"SkiErg",cat:"cardio",equipment:"machine",pattern:"latissimus_dorsi",hx:true},
+  {id:"rp_smith-machine-bulgarian-split",name:"Smith Machine Bulgarian Split Squat",cat:"glutes",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_smith-machine-decline-bench-press",name:"Smith Machine Decline Bench Press",cat:"chest",equipment:"machine",pattern:"pectoralis_major"},
+  {id:"rp_smith-machine-front-squat",name:"Smith Machine Front Squat",cat:"glutes",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_smith-machine-good-morning",name:"Smith Machine Good Morning",cat:"legs",equipment:"machine",pattern:"erector_spinae"},
+  {id:"rp_smith-machine-rdl",name:"Smith Machine Romanian Deadlift",cat:"legs",equipment:"machine",pattern:"hamstrings"},
+  {id:"rp_smith-machine-reverse-grip-bent-over-row",name:"Smith Machine Reverse Grip Bent Over Row",cat:"back",equipment:"machine",pattern:"biceps_brachii"},
+  {id:"rp_smith-machine-reverse-lunge",name:"Smith Machine Reverse Lunge",cat:"glutes",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_smith-machine-shrug",name:"Smith Machine Shrug",cat:"back",equipment:"machine",pattern:"trapezius"},
+  {id:"rp_sphinx-pose",name:"Sphinx Pose",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_spiderman-push-up",name:"Spiderman Push-Up",cat:"chest",equipment:"bodyweight",pattern:"pectoralis_major"},
+  {id:"rp_split-squat",name:"Split Squat",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_spoto-press",name:"Spoto Press",cat:"chest",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_squat-hold",name:"Squat Hold",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_squat-pulse",name:"Squat Pulse",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_stability-ball-hip-bridge",name:"Stability Ball Hip Bridge",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_stability-ball-knee-tuck",name:"Stability Ball Knee Tuck",cat:"core",equipment:"other",pattern:"rectus_abdominis"},
+  {id:"rp_stability-ball-push-up",name:"Stability Ball Push-Up",cat:"chest",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_stability-ball-push-up-hands-on-ball",name:"Stability Ball Push-Up (Hands on Ball)",cat:"chest",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_stability-ball-wall-squat",name:"Stability Ball Wall Squat",cat:"glutes",equipment:"other",pattern:"gluteus_maximus"},
+  {id:"rp_stair-climber",name:"Stair Climber",cat:"cardio",equipment:"machine",pattern:"gluteus_maximus"},
+  {id:"rp_standing-adductor-stretch",name:"Standing Adductor Stretch",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_standing-calf-stretch",name:"Standing Calf Stretch",cat:"mobility",equipment:"bodyweight",pattern:"gastrocnemius"},
+  {id:"rp_standing-forward-fold",name:"Standing Forward Fold",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_standing-forward-fold-to-half-lift",name:"Standing Forward Fold to Half Lift",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_standing-quad-stretch",name:"Standing Quad Stretch",cat:"mobility",equipment:"bodyweight",pattern:"quadriceps"},
+  {id:"rp_standing-side-bend",name:"Standing Side Bend",cat:"mobility",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_standing-side-bend-flow",name:"Standing Side Bend Flow",cat:"mobility",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_standing-split",name:"Standing Split",cat:"mobility",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_stationary-bike",name:"Stationary Bike",cat:"cardio",equipment:"machine",pattern:"quadriceps"},
+  {id:"rp_step-up-to-balance",name:"Step-Up to Balance",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_straight-bar-cable-front-raise",name:"Straight-Bar Cable Front Raise",cat:"shoulders",equipment:"cable",pattern:"anterior_deltoid"},
+  {id:"rp_straight-bar-dips",name:"Straight Bar Dips",cat:"chest",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_strict-curl",name:"Strict Curl",cat:"arms",equipment:"other",pattern:"biceps_brachii"},
+  {id:"rp_supine-spinal-twist",name:"Supine Spinal Twist",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_supported-shoulderstand",name:"Supported Shoulderstand",cat:"core",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_supported-single-leg-stand",name:"Supported Single-Leg Stand",cat:"legs",equipment:"bodyweight",pattern:"gastrocnemius"},
+  {id:"rp_tandem-stance",name:"Tandem Stance",cat:"legs",equipment:"bodyweight",pattern:"gastrocnemius"},
+  {id:"rp_thoracic-bridge",name:"Thoracic Bridge",cat:"core",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_thread-the-needle",name:"Thread the Needle",cat:"mobility",equipment:"bodyweight",pattern:"posterior_deltoid"},
+  {id:"rp_thread-the-needle-flow",name:"Thread the Needle Flow",cat:"mobility",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_three-legged-dog",name:"Three-Legged Downward Dog",cat:"shoulders",equipment:"bodyweight",pattern:"anterior_deltoid"},
+  {id:"rp_thruster",name:"Thruster",cat:"shoulders",equipment:"other",pattern:"anterior_deltoid"},
+  {id:"rp_torso-twists",name:"Torso Twists",cat:"mobility",equipment:"bodyweight",pattern:"obliques"},
+  {id:"rp_treadmill-running",name:"Treadmill Running",cat:"cardio",equipment:"machine",pattern:"gastrocnemius",hx:true},
+  {id:"rp_tree-pose",name:"Tree Pose",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_triangle-pose",name:"Triangle Pose",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_triceps-dip-hold-bars",name:"Triceps Dip Hold on Dip Bars",cat:"arms",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_triceps-dip-hold-bench",name:"Triceps Dip Hold on Bench",cat:"arms",equipment:"bodyweight",pattern:"triceps_brachii"},
+  {id:"rp_trx-bicep-curl",name:"TRX Bicep Curl",cat:"arms",equipment:"trx",pattern:"biceps_brachii"},
+  {id:"rp_trx-chest-press",name:"TRX Chest Press",cat:"chest",equipment:"trx",pattern:"pectoralis_major"},
+  {id:"rp_trx-face-pull",name:"TRX Face Pull",cat:"shoulders",equipment:"trx",pattern:"posterior_deltoid"},
+  {id:"rp_trx-hamstring-curl",name:"TRX Hamstring Curl",cat:"legs",equipment:"trx",pattern:"hamstrings"},
+  {id:"rp_trx-lunge",name:"TRX Lunge",cat:"glutes",equipment:"trx",pattern:"gluteus_maximus"},
+  {id:"rp_trx-pistol-squat",name:"TRX Pistol Squat",cat:"glutes",equipment:"trx",pattern:"gluteus_maximus"},
+  {id:"rp_trx-plank",name:"TRX Plank",cat:"core",equipment:"trx",pattern:"rectus_abdominis"},
+  {id:"rp_trx-row",name:"TRX Row",cat:"back",equipment:"trx",pattern:"latissimus_dorsi"},
+  {id:"rp_trx-side-plank",name:"TRX Side Plank",cat:"core",equipment:"trx",pattern:"obliques"},
+  {id:"rp_trx-squat",name:"TRX Squat",cat:"glutes",equipment:"trx",pattern:"gluteus_maximus"},
+  {id:"rp_trx-tricep-extension",name:"TRX Triceps Extension",cat:"arms",equipment:"trx",pattern:"triceps_brachii"},
+  {id:"rp_trx-y-fly",name:"TRX Y-Fly",cat:"shoulders",equipment:"trx",pattern:"posterior_deltoid"},
+  {id:"rp_upward-dog",name:"Upward-Facing Dog",cat:"mobility",equipment:"bodyweight",pattern:"erector_spinae"},
+  {id:"rp_v-sit",name:"V-Sit",cat:"core",equipment:"bodyweight",pattern:"hip_flexors"},
+  {id:"rp_walking",name:"Walking",cat:"cardio",equipment:"none",pattern:"gastrocnemius"},
+  {id:"rp_wall-ball",name:"Wall Ball",cat:"athletic",equipment:"medicine ball",pattern:"gluteus_maximus",hx:true,track:"reps_time",load:true},
+  {id:"rp_wall-hamstring-stretch",name:"Wall Hamstring Stretch",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_wall-push-ups",name:"Wall Push Ups",cat:"chest",equipment:"bodyweight",pattern:"pectoralis_major"},
+  {id:"rp_wall-sit",name:"Wall Sit",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_warrior-one",name:"Warrior I",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_warrior-three",name:"Warrior III",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_maximus"},
+  {id:"rp_warrior-two",name:"Warrior II",cat:"glutes",equipment:"bodyweight",pattern:"gluteus_medius"},
+  {id:"rp_weighted-dips",name:"Weighted Dips",cat:"chest",equipment:"other",pattern:"pectoralis_major"},
+  {id:"rp_weighted-wall-crunch",name:"Weighted Wall Crunch",cat:"core",equipment:"other",pattern:"rectus_abdominis"},
+  {id:"rp_wide-legged-forward-fold",name:"Wide-Legged Forward Fold",cat:"mobility",equipment:"bodyweight",pattern:"adductors"},
+  {id:"rp_worlds-greatest-stretch",name:"World's Greatest Stretch",cat:"mobility",equipment:"bodyweight",pattern:"hamstrings"},
+  {id:"rp_wrist-curl",name:"Bilateral Dumbbell Wrist Curl",cat:"arms",equipment:"dumbbell",pattern:"forearm_flexors"},
+  {id:"hx_run_1k",name:"Run 1 km",cat:"hyrox",equipment:"none",pattern:"",track:"dist",hx:true},
+  {id:"hx_run_interval",name:"Interval Run",cat:"hyrox",equipment:"none",pattern:"",track:"dist",hx:true},
+  {id:"hx_run_easy",name:"Easy Run",cat:"hyrox",equipment:"none",pattern:"",track:"dist",hx:true},
+  {id:"hx_run_tempo",name:"Tempo Run",cat:"hyrox",equipment:"none",pattern:"",track:"dist",hx:true},
+  {id:"hx_run_long",name:"Long Run",cat:"hyrox",equipment:"none",pattern:"",track:"dist",hx:true},
+  {id:"hx_burpee_broad_jump",name:"Burpee Broad Jump",cat:"hyrox",equipment:"bodyweight",pattern:"",track:"dist",hx:true},
+  {id:"hx_sandbag_lunge",name:"Sandbag Lunges",cat:"hyrox",equipment:"other",pattern:"",track:"dist",load:true,hx:true},
+  {id:"hx_over_bar_burpee",name:"Over-the-Bar Burpee",cat:"athletic",equipment:"barbell",pattern:""},
+  {id:"hx_sandbag_rdl_clean_squat",name:"Sandbag RDL, Clean & Squat",cat:"athletic",equipment:"other",pattern:"",load:true},
+  {id:"hx_devil_press",name:"Dumbbell Devil Press",cat:"athletic",equipment:"dumbbell",pattern:""},
+  {id:"hx_db_squat_press",name:"Dumbbell Squat & Press",cat:"athletic",equipment:"dumbbell",pattern:""},
+  {id:"hx_plank_hip_dip",name:"Plank Hip Dips",cat:"core",equipment:"bodyweight",pattern:"",track:"strength"},
+  {id:"hx_plank_pull_through",name:"Plank Pull-Through",cat:"core",equipment:"dumbbell",pattern:"",track:"strength"},
+  {id:"hx_butterfly_situp",name:"Butterfly Sit-Up",cat:"core",equipment:"bodyweight",pattern:""},
+  {id:"hx_plank_up_down",name:"Plank Up-Down (Military Plank)",cat:"core",equipment:"bodyweight",pattern:"",track:"strength"},
+  {id:"x_half_kneeling_db_press",name:"Half-Kneeling Dumbbell Press",cat:"shoulders",equipment:"dumbbell",pattern:""},
+  {id:"x_mobility_session",name:"Mobility Session",cat:"mobility",equipment:"none",pattern:"",track:"time"},
+  {id:"x_ab_circuit",name:"Ab Circuit (Leg Raise · Plank · Crunch)",cat:"core",equipment:"bodyweight",pattern:"",track:"strength"},
+  {id:"x_cross_body_lat",name:"Cross-Body Lat Pull-Around",cat:"back",equipment:"cable",pattern:""},
+  {id:"x_bayesian_cable_curl",name:"Bayesian Cable Curl",cat:"arms",equipment:"cable",pattern:""},
+  {id:"x_lateral_shuffle_sprint",name:"Lateral Shuffle Sprint",cat:"athletic",equipment:"bodyweight",pattern:"",track:"dist"},
+  {id:"x_single_leg_balance",name:"Single-Leg Balance",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_ytw_raise",name:"Prone Y-T-W Raise",cat:"shoulders",equipment:"dumbbell",pattern:""},
+  {id:"tn_band_er_90flex",name:"Band External Rotation (Arm Forward 90°)",cat:"shoulders",equipment:"bands",pattern:""},
+  {id:"tn_band_er_90abd",name:"Band External Rotation at 90° Abduction",cat:"shoulders",equipment:"bands",pattern:""},
+  {id:"tn_band_ir_90abd",name:"Band Internal Rotation at 90° Abduction",cat:"shoulders",equipment:"bands",pattern:""},
+  {id:"tn_band_d2_flex",name:"Band D2 Diagonal Flexion",cat:"shoulders",equipment:"bands",pattern:""},
+  {id:"tn_band_d2_ext",name:"Band D2 Diagonal Extension",cat:"shoulders",equipment:"bands",pattern:""},
+  {id:"tn_band_reverse_throw",name:"Band Reverse Throw",cat:"shoulders",equipment:"bands",pattern:""},
+  {id:"tn_band_forward_throw",name:"Band Forward Throw",cat:"shoulders",equipment:"bands",pattern:""},
+  {id:"tn_band_wrist_flex_ext",name:"Band Wrist Flexion & Extension",cat:"arms",equipment:"bands",pattern:""},
+  {id:"tn_mb_overhead_throw",name:"Medicine Ball Overhead Throw",cat:"athletic",equipment:"medicine ball",pattern:""},
+  {id:"tn_mb_ear_throw",name:"Medicine Ball Ear Throw (One-Arm)",cat:"athletic",equipment:"medicine ball",pattern:""},
+  {id:"tn_mb_squat_thrust",name:"Medicine Ball Squat to Thrust",cat:"athletic",equipment:"medicine ball",pattern:""},
+  {id:"tn_dynamic_warmup",name:"Dynamic Warm-Up (Arms, Trunk, Wrists)",cat:"mobility",equipment:"none",pattern:"",track:"time"},
+  {id:"tn_stretch_routine",name:"Post-Session Stretch Routine",cat:"mobility",equipment:"none",pattern:"",track:"time"},
+  {id:"tn_radial_dev",name:"Wrist Radial Deviation",cat:"arms",equipment:"dumbbell",pattern:""},
+  {id:"tn_ulnar_dev",name:"Wrist Ulnar Deviation",cat:"arms",equipment:"dumbbell",pattern:""},
+  {id:"tn_ball_dribble",name:"Wall Ball Dribble (Eye Level)",cat:"arms",equipment:"other",pattern:"",track:"time"},
+  {id:"tn_sidelying_er",name:"Side-Lying External Rotation",cat:"shoulders",equipment:"dumbbell",pattern:""},
+  {id:"tn_prone_ha_er",name:"Prone Horizontal Abduction, Thumbs Up (100°)",cat:"shoulders",equipment:"dumbbell",pattern:""},
+  {id:"tn_prone_row",name:"Prone Dumbbell Row",cat:"back",equipment:"dumbbell",pattern:""},
+  {id:"tn_prone_row_er",name:"Prone Row to External Rotation",cat:"shoulders",equipment:"dumbbell",pattern:""},
+  {id:"tn_seated_pressup",name:"Seated Press-Up (Scapular Depression)",cat:"shoulders",equipment:"bodyweight",pattern:""},
+  {id:"tn_forearm_supination",name:"Forearm Supination (Hammer)",cat:"arms",equipment:"other",pattern:""},
+  {id:"tn_forearm_pronation",name:"Forearm Pronation (Hammer)",cat:"arms",equipment:"other",pattern:""},
+  {id:"tn_sleeper_stretch",name:"Sleeper Stretch",cat:"mobility",equipment:"none",pattern:"",track:"time"},
+  {id:"tn_towel_ir_stretch",name:"Towel Internal Rotation Stretch",cat:"mobility",equipment:"other",pattern:"",track:"time"},
+  {id:"tn_lta_warmup",name:"Baseline Warm-Up (Bounce · Jog · Shuffle · Lunge-Twist · Drives)",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_shadow_gear1",name:"Shadow Swings – Gear 1 (Quick Hops)",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_shadow_gear2",name:"Shadow Swings – Gear 2 (Leap Step)",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_shadow_gear3",name:"Shadow Swings – Gear 3 (Explosive Leap)",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_split_squat_rot_jump",name:"Split Squat Rotation Switch Jump",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_fast_feet_shuffle",name:"Fast-Feet Shuffle",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_plank_shoulder_tap",name:"Plank Shoulder Taps",cat:"core",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_squat_jack",name:"Squat Jacks",cat:"athletic",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_low_high_drive",name:"Low-to-High Rotational Drive",cat:"core",equipment:"bodyweight",pattern:"",track:"time"},
+  {id:"tn_lta_cooldown",name:"Cool-Down Stretch (Hamstrings · Calves · Shoulders)",cat:"mobility",equipment:"none",pattern:"",track:"time"}
 ];
 
 const EX_INSTRUCTIONS = {
@@ -1759,1150 +2234,13652 @@ const EX_INSTRUCTIONS = {
   "db_Zottman_Preacher_Curl":{level:"intermediate",instructions:["Grab a dumbbell in each hand and place your upper arms on top of the preacher bench or the incline bench. The dumbbells should be held at shoulder height and the elbows should be flexed. Hold the dumbbells with the palms of your hands facing down. This will be your starting position.","As you breathe in, slowly lower the dumbbells keeping the palms down until your upper arm is extended and your biceps are fully stretched.","Now rotate your wrists once you are at the bottom of the movement so that the palms of the hands are facing up.","As you exhale, use your biceps to curl the weights up until they are fully contracted and the dumbbells are at shoulder height. Again, remember that to ensure full contraction you need to bring that small finger higher than the thumb.","Squeeze the biceps hard for a second at the contracted position and rotate your wrists so that the palms are facing down again.","Repeat for the recommended amount of repetitions."]}
 };
 
+// RepDB free tier — Exercise data by RepDB (repdb.co). License: in-app use with visible attribution; no redistribution as a dataset.
+const REPDB_IMG = "https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@66c4298af8d99b9dc397dad6699e508fb871d249/images/flat/";
+const REPDB = {
+  "rp_90-90-hold":{
+  r:"90-90-hold",
+  im:["90-90-hold-main"],
+  m:["hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Sit on the floor and bend your front leg in front of you so your shin runs across your body and your knee is bent to about 90 degrees.",
+    "Place your back leg out to the side with that knee also bent to about 90 degrees, shin pointing back.",
+    "Put your hands on the floor beside your hips for support.",
+    "Sit up tall, with your chest lifted and both sitting bones as close to the floor as you can manage.",
+    "Hold the position, breathing slowly, feeling the stretch in the outer hip of the front leg and the front of the hip of the back leg.",
+    "Hold for the planned time, then switch the legs and hold on the other side."
+  ],
+  t:[
+    "Keep the trunk upright; slumping takes the stretch out of the hips.",
+    "If the hips are tight, keep more weight on your hands or sit on a folded towel until you can sit taller.",
+    "Ease into the stretch and do not force the knees down; the position should feel strong, not painful."
+  ]
+},
+  "rp_90-90-switch":{
+  r:"90-90-switch",
+  im:["90-90-switch-start","90-90-switch-peak"],
+  m:["hip_flexors"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with the front knee bent at 90 degrees and the back knee bent at 90 degrees, and place your hands behind you for support.",
+    "Sit tall and keep your trunk upright.",
+    "Lift both knees slightly and rotate your legs to the other side in a controlled movement, so that the front leg becomes the back leg.",
+    "Settle into the 90/90 position on the new side, using your hands for balance.",
+    "Switch back to the first side, and repeat for the planned repetitions.",
+    "Keep the movement slow and smooth, without forcing the hips."
+  ],
+  t:[
+    "Keep your trunk tall; leaning back too far takes the work out of the hips.",
+    "Do the 90/90 hold first if you cannot reach the position on both sides.",
+    "Move slowly and stop if you feel pinching in the hip or pain in the knee."
+  ]
+},
+  "m_ab_wheel_rollout":{
+  r:"ab-wheel-rollout",
+  im:["ab-wheel-rollout-start","ab-wheel-rollout-peak"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Kneel on the floor and grip the ab wheel handles shoulder-width.",
+    "Brace the core hard so the lower back stays neutral.",
+    "Roll the wheel slowly forward, extending the body as far as you can control.",
+    "Stop before the hips sag or the back arches.",
+    "Pull the wheel back to the knees by contracting the abs."
+  ],
+  t:["Brace the core before each rep — do not let the lower back arch.","Build range gradually, stopping short of any hip sag.","Drop to a wall stop if you cannot control the bottom."]
+},
+  "rp_air-bike":{
+  r:"air-bike",
+  im:["air-bike-main"],
+  m:["hamstrings","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Sit on the air bike and grip the moving handles.",
+    "Place your feet on the pedals and brace your core.",
+    "Push and pull the handles while pedaling at a steady pace.",
+    "Drive with both arms and legs to maintain power output.",
+    "Continue for the desired duration or distance."
+  ],
+  t:["Keep your torso upright and avoid slumping over the handles.","Breathe rhythmically to sustain effort over longer intervals.","Pull the handles with your back, not just your arms."]
+},
+  "rp_archer-pull-ups":{
+  r:"archer-pull-ups",
+  im:["archer-pull-ups-start","archer-pull-ups-peak"],
+  m:["latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Grip the bar wider than shoulder width with palms facing away.",
+    "Pull yourself up while shifting your body toward one hand.",
+    "Keep the opposite arm straight as a support.",
+    "Lower yourself under control back to the hang.",
+    "Alternate sides each rep or complete reps on one side first."
+  ],
+  t:["Keep the straight arm fully extended and use it only as a guide.","Pull your chin toward the working hand, not straight up.","Master wide-grip pull-ups before progressing to archers."]
+},
+  "m_archer_pushup":{
+  r:"archer-push-ups",
+  im:["archer-push-ups-start","archer-push-ups-peak"],
+  m:["pectoralis_major"],
+  lv:"advanced",
+  i:[
+    "Set up in a wide push-up position with arms straight.",
+    "Lower yourself toward one hand while keeping the other arm straight.",
+    "Keep your core tight and body in a straight line.",
+    "Press back up to the start position.",
+    "Alternate sides each rep for the desired number of reps."
+  ],
+  t:["Keep your hips square to the floor as you shift sideways.","Let the straight arm assist as little as possible.","Start from wide push-ups and shift a little further each session."]
+},
+  "m_arnold_press":{
+  r:"arnold-press",
+  im:["arnold-press-start","arnold-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Hold a pair of dumbbells at shoulder height with palms facing you.",
+    "Press the dumbbells overhead while rotating your palms to face forward.",
+    "Fully extend your arms at the top without locking the elbows.",
+    "Reverse the motion and rotate back to the start.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Time the palm rotation evenly throughout the press, not all at once.","Avoid arching your lower back as the weight goes overhead.","Use a lighter load than a standard press to control the rotation."]
+},
+  "rp_assisted-dips":{
+  r:"assisted-dips",
+  im:["assisted-dips-start","assisted-dips-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Step onto the assisted dip machine with knees on the pad.",
+    "Grip the parallel bars and support your weight with straight arms.",
+    "Lower your body by bending your elbows until shoulders are below elbows.",
+    "Press back up to the start position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your elbows tracking back rather than flaring out wide.","Stop the descent if you feel pinching in the shoulders.","Reduce the assistance gradually as pressing strength improves."]
+},
+  "rp_assisted-pull-ups":{
+  r:"assisted-pull-ups",
+  im:["assisted-pull-ups-start","assisted-pull-ups-peak"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Place your knees on the assisted pull-up machine pad.",
+    "Grip the bar with palms facing away, slightly wider than shoulders.",
+    "Pull your chest toward the bar by driving your elbows down.",
+    "Lower yourself under control to a full hang.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Pull your shoulder blades down before bending your arms.","Avoid swinging or using momentum from the knee pad.","Decrease the assistance over time to progress toward unassisted reps."]
+},
+  "rp_back-extension":{
+  r:"back-extension",
+  im:["back-extension-start","back-extension-peak"],
+  m:["erector_spinae"],
+  lv:"beginner",
+  i:["Lie face down on a hyperextension bench with hips at the pad edge.","Lower your upper body toward the floor.","Raise your torso back up until your body is straight.","Repeat."],
+  t:["Keep movements controlled.","Do not hyperextend beyond neutral spine."]
+},
+  "m_back_lever":{
+  r:"back-lever",
+  im:["back-lever-main"],
+  m:["erector_spinae","latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Hang from a bar with an overhand grip and rotate backward through the arms until inverted.",
+    "Lower the body forward and down until it is horizontal, facing the floor.",
+    "Keep the arms straight and the whole body in one rigid line from head to heels.",
+    "Brace the core and squeeze the glutes so the hips and shoulders do not sag.",
+    "Hold for time, then rotate back up under control."
+  ],
+  t:["Build up with tucked and one-leg progressions before the full straight-body lever.","Depress and retract the shoulder blades to protect the shoulders.","Stay rigid -- any pike or arch collapses the hold."]
+},
+  "rp_balance-dome-crunch":{
+  r:"balance-dome-crunch",
+  im:["balance-dome-crunch-start","balance-dome-crunch-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Place the balance dome on the floor with the domed side up and sit on it, then lie back so your lower back rests on the dome.",
+    "Bend your knees and place your feet flat on the floor, about hip-width apart.",
+    "Put your hands behind your head with your elbows wide, without pulling on your neck.",
+    "Curl your shoulders and upper back up toward your hips by shortening the distance between your ribs and your pelvis.",
+    "Pause briefly at the top and keep your lower back on the dome.",
+    "Lower back slowly to the start and repeat for the planned repetitions."
+  ],
+  t:[
+    "Lead with the ribcage rather than the head; your hands only support your head.",
+    "Do not let the dome roll away; keep your feet planted and your hips still.",
+    "Start with a small range and extend further back over the dome as your control improves."
+  ]
+},
+  "rp_balance-dome-glute-bridge":{
+  r:"balance-dome-glute-bridge",
+  im:["balance-dome-glute-bridge-start","balance-dome-glute-bridge-peak"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back on the floor with your knees bent and place both feet on the top of a balance dome with the domed side up.",
+    "Rest your arms flat on the floor beside you with your palms down.",
+    "Brace your trunk and press through your feet to lift your hips off the floor.",
+    "Raise your hips until your body forms a straight line from your shoulders to your knees.",
+    "Squeeze your glutes at the top and keep your hips level while the dome moves under your feet.",
+    "Lower your hips slowly to the floor and repeat for the planned repetitions."
+  ],
+  t:[
+    "Press your whole foot into the dome rather than only the heel, which keeps the surface steadier.",
+    "Do not arch your lower back at the top; finish the lift with your glutes.",
+    "Master the floor glute bridge first and move your feet closer to the dome only when you can keep your hips level."
+  ]
+},
+  "rp_balance-dome-plank":{
+  r:"balance-dome-plank",
+  im:["balance-dome-plank-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Place the balance dome on a flat floor with the domed side up and kneel behind it.",
+    "Put your forearms on the dome with your elbows under your shoulders.",
+    "Step your feet back into a plank with your body in a straight line from head to heels.",
+    "Squeeze your glutes and brace your abdominals, keeping your neck long.",
+    "Hold the position for the planned time while the dome moves under you.",
+    "Lower your knees to the floor to finish."
+  ],
+  t:[
+    "Do not let your hips sag or pike up; a straight line from head to heels is the target.",
+    "Press your forearms into the dome and keep your shoulders away from your ears.",
+    "Make it easier by widening your feet, or harder by bringing them closer together."
+  ]
+},
+  "rp_balance-dome-push-up":{
+  r:"balance-dome-push-up",
+  im:["balance-dome-push-up-start","balance-dome-push-up-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Turn the balance dome over so that its flat platform faces up, and place your hands on the platform at about shoulder-width.",
+    "Step your feet back into a high plank with your body in a straight line from head to heels.",
+    "Brace your trunk and lower your chest toward the platform by bending your elbows.",
+    "Lower until your chest is just above the platform, keeping your elbows about 45 degrees from your body.",
+    "Press the platform away to straighten your arms, keeping the dome as level as you can.",
+    "Repeat for the planned repetitions."
+  ],
+  t:[
+    "Do plain push-ups first; the dome adds instability to a movement you should already control.",
+    "Keep your hips level and do not let the dome tilt to one side; look slightly ahead of your hands.",
+    "Place the dome on a non-slip floor and make sure the platform is flat before you put your weight on it."
+  ]
+},
+  "rp_balance-dome-single-leg-stand":{
+  r:"balance-dome-single-leg-stand",
+  im:["balance-dome-single-leg-stand-main"],
+  m:["gastrocnemius","soleus"],
+  lv:"advanced",
+  i:[
+    "Place the balance dome on a flat floor with the domed side up, next to a wall or a sturdy support.",
+    "Step onto the middle of the dome with one foot and stand tall with your knee slightly bent.",
+    "Shift your weight onto that leg and lift the other knee in front of you until the thigh is about hip height.",
+    "Keep your hips level, your chest tall and your eyes on a fixed point ahead.",
+    "Hold for the planned time, letting your ankle and calf make small corrections.",
+    "Lower the foot, rest and repeat on the other leg."
+  ],
+  t:[
+    "Learn the two-foot balance dome stand first and keep a wall within reach.",
+    "Press the whole foot into the dome and let your toes spread; do not grip the surface with them.",
+    "Do not look down at your feet; a fixed point ahead helps your balance."
+  ]
+},
+  "rp_balance-dome-squat":{
+  r:"balance-dome-squat",
+  im:["balance-dome-squat-start","balance-dome-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Place the balance dome on a flat floor with the domed side up and step onto the middle of it with both feet, about hip-width apart.",
+    "Find your balance and reach your arms straight out in front of you.",
+    "Push your hips back and bend your knees, lowering until your thighs are close to parallel with the floor.",
+    "Keep your chest up and your knees in line with your toes.",
+    "Press through your whole foot to stand back up.",
+    "Repeat for the planned repetitions and step off one foot at a time."
+  ],
+  t:[
+    "Do the balance dome stand and squat hold first; the moving squat adds change of position to an unstable surface.",
+    "Keep your weight spread over the whole foot; heels lifting or knees caving inward are signs the surface is too hard for now.",
+    "Hold a wall or a rack with one hand until the movement feels steady."
+  ]
+},
+  "rp_balance-dome-squat-hold":{
+  r:"balance-dome-squat-hold",
+  im:["balance-dome-squat-hold-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Place the balance dome on a flat floor with the domed side up and step onto the middle of it with both feet, about hip-width apart.",
+    "Stand tall and find your balance before you start to squat.",
+    "Push your hips back and bend your knees until your thighs are close to parallel with the floor.",
+    "Reach your arms straight out in front of you to counterbalance and keep your chest up.",
+    "Hold the position for the planned time, keeping your knees in line with your toes.",
+    "Stand up slowly and step off one foot at a time."
+  ],
+  t:[
+    "Master the plain balance dome stand first; the squat adds load to an unstable surface.",
+    "Spread your weight across the whole foot and do not let your heels lift or your knees cave inward.",
+    "Hold a wall or a rack with one hand while you learn the position."
+  ]
+},
+  "rp_balance-dome-stand":{
+  r:"balance-dome-stand",
+  im:["balance-dome-stand-main"],
+  m:["gastrocnemius","soleus"],
+  lv:"beginner",
+  i:[
+    "Place the balance dome on a flat floor with the domed side up and stand next to it.",
+    "Step onto the middle of the dome with one foot, then bring the other foot up beside it, about hip-width apart.",
+    "Stand tall with your arms relaxed at your sides and your knees slightly bent.",
+    "Keep your weight even across both feet and look at a point straight ahead.",
+    "Hold the position for the planned time, letting your ankles and calves make small corrections.",
+    "Step off one foot at a time to finish."
+  ],
+  t:[
+    "Stand next to a wall or a sturdy support the first few times so you can steady yourself.",
+    "Grip the dome with the whole foot and keep your toes relaxed; clenching them makes the balance harder.",
+    "Do not stare at your feet; a fixed point ahead of you helps your balance."
+  ]
+},
+  "rp_balance-dome-step-up":{
+  r:"balance-dome-step-up",
+  im:["balance-dome-step-up-start","balance-dome-step-up-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand facing the balance dome, placed domed side up on a flat floor.",
+    "Place one foot flat in the middle of the dome.",
+    "Press through the whole foot and straighten that leg to stand up on the dome, bringing your other foot beside it.",
+    "Stand tall for a moment and keep your weight centred over the dome.",
+    "Step back down with the other foot first, then the working foot.",
+    "Complete the planned repetitions on one leg, then switch legs."
+  ],
+  t:[
+    "Put your foot in the middle of the dome; stepping near the edge makes it tip.",
+    "Push through the heel and the whole foot rather than hopping up from the back leg.",
+    "Hold a wall or a rack with one hand until you can step up and down smoothly."
+  ]
+},
+  "db_Ball_Leg_Curl":{
+  r:"ball-leg-curl",
+  im:["ball-leg-curl-start","ball-leg-curl-peak"],
+  m:["hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Lie face-up on the floor with your heels and lower calves on top of a stability ball, arms out for balance.",
+    "Press through the heels to raise your hips into a straight line from shoulders to ankles.",
+    "Keeping the hips up, bend the knees to roll the ball toward your glutes.",
+    "Extend the legs back out under control without dropping the hips.",
+    "Complete all reps, then lower the hips and step off the ball."
+  ],
+  t:["Hips stay up for the whole set — this is a combo bridge plus curl.","Start with both feet; progress to single-leg when it becomes easy."]
+},
+  "rp_ball-pike":{
+  r:"ball-pike",
+  im:["ball-pike-start","ball-pike-peak"],
+  m:["obliques","rectus_abdominis"],
+  lv:"advanced",
+  i:[
+    "Place the shins on a stability ball and hands on the floor in a high plank.",
+    "Brace the core and keep the legs straight.",
+    "Pike the hips up, rolling the ball toward the chest as the body forms an inverted V.",
+    "Pause briefly at the top.",
+    "Roll the ball back out to the starting plank."
+  ],
+  t:["Keep the legs straight throughout — no knee bend.","Move at the hips, not the lower back.","Build up with knee tucks first if the pike is too hard."]
+},
+  "m_band_assisted_pullup":{
+  r:"band-assisted-pull-ups",
+  im:["band-assisted-pull-ups-start","band-assisted-pull-ups-peak"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Loop a resistance band over the pull-up bar and step one foot into it.",
+    "Grip the bar with palms facing away, shoulder-width apart.",
+    "Pull your chest toward the bar by driving your elbows down.",
+    "Lower yourself under control to a full hang.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Avoid letting the band's recoil bounce you out of the bottom.","Keep the banded foot steady so the band cannot slip off.","Progress to thinner bands as your pulling strength increases."]
+},
+  "m_band_pull_apart":{
+  r:"band-pull-apart",
+  im:["band-pull-apart-start","band-pull-apart-peak"],
+  m:["posterior_deltoid"],
+  lv:"beginner",
+  i:[
+    "Stand holding a light resistance band with both hands, arms extended straight in front at shoulder height.",
+    "Hands start shoulder-width apart, palms facing down.",
+    "Keeping arms straight, pull the band apart by driving the hands out to the sides.",
+    "Finish with the band touching your chest and the shoulder blades squeezed together.",
+    "Return slowly to the starting position and repeat."
+  ],
+  t:["Lead the movement with the little fingers — this externally rotates the shoulders.","Use a band light enough to do 15–30 clean reps; this is a high-rep prehab exercise."]
+},
+  "rp_banded-adductor-stretch":{
+  r:"banded-adductor-stretch",
+  im:["banded-adductor-stretch-main"],
+  m:["adductors"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with a band looped around one foot.",
+    "Raise that leg and let it open out to the side.",
+    "Hold the band to control how far the leg lowers.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep your hips flat and both glutes on the floor.","Stretch to mild tension, never to pain."]
+},
+  "rp_banded-ankle-stretch":{
+  r:"banded-ankle-stretch",
+  im:["banded-ankle-stretch-main"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:["Sit with one leg extended and a band around the forefoot.","Hold the band in both hands.","Pull so the toes draw back toward your shin.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Keep the leg straight and relaxed.","Stretch to mild tension, never to pain."]
+},
+  "rp_banded-calf-stretch":{
+  r:"banded-calf-stretch",
+  im:["banded-calf-stretch-main"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:[
+    "Lie on your back and loop a band around the ball of one foot.",
+    "Raise the leg and keep it fairly straight.",
+    "Pull the band so your toes draw back toward your shin.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep the pull steady, not jerky.","Keep the knee softly straight."]
+},
+  "rp_banded-chest-stretch":{
+  r:"banded-chest-stretch",
+  im:["banded-chest-stretch-main"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:["Hold a band behind your back with both hands.","Straighten your arms and draw them apart.","Lift your chest and squeeze your shoulder blades.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Keep your shoulders down away from your ears.","Stretch to mild tension, never to pain."]
+},
+  "m_resistance_band_clamshell":{
+  r:"banded-clamshell",
+  im:["banded-clamshell-start","banded-clamshell-peak"],
+  m:["gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Lie on your side with hips and knees bent to roughly 45 degrees, feet stacked.",
+    "Place a loop band around both legs above the knees.",
+    "Keep the feet pressed together and the pelvis stable — do not roll back as you move.",
+    "Open the top knee upward against the band, like a clamshell opening, until you feel the glute fire.",
+    "Pause briefly at the top, then lower under control to the start.",
+    "Complete all reps on one side, then switch."
+  ],
+  t:[
+    "The pelvis stays stacked — the moment you start rocking back, the glute disengages.",
+    "Slow controlled tempo beats heavy band; this is a stability drill, not a strength PR.",
+    "If you cramp in the side of the hip, that is exactly the right muscle. Shorten the set."
+  ]
+},
+  "rp_banded-figure-4-stretch":{
+  r:"banded-figure-4-stretch",
+  im:["banded-figure-4-stretch-main"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Lie on your back and cross one ankle over the opposite thigh.",
+    "Loop a band around the supporting thigh.",
+    "Pull both legs toward your chest with the band.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep your head and shoulders relaxed on the floor.","Let the crossed knee fall open."]
+},
+  "rp_banded-fire-hydrant":{
+  r:"banded-fire-hydrant",
+  im:["banded-fire-hydrant-start","banded-fire-hydrant-peak"],
+  m:["gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Place a loop band just above your knees and assume a quadruped position with hands under shoulders and knees under hips.",
+    "Keep your core engaged and back flat, maintaining a neutral spine throughout the movement.",
+    "Slowly lift one knee out to the side, keeping the knee bent at 90 degrees, until your thigh is parallel to the floor.",
+    "Hold briefly at the top, squeezing your glute, then slowly lower your leg back to the starting position with control.",
+    "Complete all repetitions on one side before switching to the other side."
+  ],
+  t:["Focus on controlled movement; avoid using momentum to lift your leg.","Keep your hips stable and prevent your torso from rotating or leaning.","Ensure the band stays taut throughout the entire range of motion."]
+},
+  "rp_banded-glute-bridge":{
+  r:"banded-glute-bridge",
+  im:["banded-glute-bridge-start","banded-glute-bridge-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with the knees bent and feet flat on the floor, shoulder-width apart.",
+    "Place a loop band around both legs just above the knees.",
+    "Press the lower back into the floor and brace the core.",
+    "Drive through the heels and squeeze the glutes to lift the hips into a bridge — keep the band tension by pushing the knees outward.",
+    "At the top, the body forms a straight line from shoulders to knees. Pause briefly.",
+    "Lower under control to the start and repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "The knees want to cave inward — that is the band telling you to push them out.",
+    "Stop the lift when your hips are level with your shoulders and knees; do not hyperextend the lower back.",
+    "Squeeze hard at the top — a fast, half-rep bridge feels easy because it is."
+  ]
+},
+  "db_Band_Good_Morning":{
+  r:"banded-good-morning",
+  im:["banded-good-morning-start","banded-good-morning-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand on a loop band with both feet and pass it over the back of your neck.",
+    "Set feet hip-width with a soft bend in the knees.",
+    "Hinge at the hips, pushing them back with a flat back.",
+    "Lower until you feel a stretch in the hamstrings.",
+    "Drive the hips forward to return to standing."
+  ],
+  t:["Move from the hips, not the lower back.","Keep the chest up and the back flat throughout.","Use a band light enough to allow full range of motion."]
+},
+  "rp_banded-hamstring-stretch":{
+  r:"banded-hamstring-stretch",
+  im:["banded-hamstring-stretch-main"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Lie on your back and loop a band around one foot.",
+    "Raise that leg straight up, holding the band in both hands.",
+    "Gently pull the band to draw the leg toward you.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep the raised leg as straight as you can.","Keep the other leg flat on the floor."]
+},
+  "rp_banded-hip-thrust":{
+  r:"banded-hip-thrust",
+  im:["banded-hip-thrust-start","banded-hip-thrust-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Place a loop band just above your knees and sit on the floor with your upper back against a bench.",
+    "Bend your knees, plant your feet hip-width apart, and position the band to create tension.",
+    "Drive through your heels, extend your hips, and lift your glutes off the floor until your body forms a straight line from shoulders to knees.",
+    "Squeeze your glutes forcefully at the top, ensuring your knees are pushed out against the band.",
+    "Slowly lower your hips back to the starting position with control."
+  ],
+  t:[
+    "Maintain constant tension on the band throughout the movement.",
+    "Focus on a strong glute contraction at the peak of the thrust.",
+    "Keep your chin tucked and gaze forward to maintain a neutral spine.",
+    "Ensure your shins are vertical at the top of the movement."
+  ]
+},
+  "rp_banded-it-band-stretch":{
+  r:"banded-it-band-stretch",
+  im:["banded-it-band-stretch-main"],
+  m:["abductors"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with a band around one raised foot.",
+    "Hold the band with the opposite hand.",
+    "Draw the straight leg across your body toward the floor.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep both shoulders down on the floor.","Stop when you feel a stretch along the outer thigh."]
+},
+  "rp_banded-kneeling-hip-thrust":{
+  r:"banded-kneeling-hip-thrust",
+  im:["banded-kneeling-hip-thrust-start","banded-kneeling-hip-thrust-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Anchor a band low on a sturdy post, at the height of your hips when kneeling, and loop it around your hips. Kneel facing away from the post, torso upright and knees hip-width apart, far enough forward that the band is taut.",
+    "Sit your hips back toward your heels, leaning slightly forward with your back straight and core braced.",
+    "Initiate the movement by squeezing your glutes, driving your hips forward until your torso is upright.",
+    "Squeeze your glutes hard at the top, maintaining tension on the band.",
+    "Slowly reverse the movement, controlling the band's resistance as you return to the starting position."
+  ],
+  t:["Focus on a strong glute contraction at the top of the movement.","Keep your core engaged throughout to prevent arching your lower back.","Kneel far enough from the post that the band stays taut even at the bottom."]
+},
+  "rp_banded-lat-stretch":{
+  r:"banded-lat-stretch",
+  im:["banded-lat-stretch-main"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Hold a band overhead with both hands under light tension.",
+    "Hinge forward at the hips with your arms reaching ahead.",
+    "Let your chest sink to lengthen the sides of your back.",
+    "Hold for 20 to 30 seconds, breathing steadily."
+  ],
+  t:["Keep your arms straight and shoulders relaxed.","Relax and keep breathing throughout."]
+},
+  "rp_banded-lateral-walk":{
+  r:"banded-lateral-walk",
+  im:["banded-lateral-walk-start","banded-lateral-walk-peak"],
+  m:["gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Place a loop band around the legs above the knees (or around the ankles for a harder version).",
+    "Stand in a quarter-squat: feet shoulder-width, hips back, chest up, knees tracking over the toes.",
+    "Step one foot directly out to the side against the band tension.",
+    "Bring the trailing foot in toward the lead — keep tension on the band the entire time, do not let the feet snap together.",
+    "Continue side-stepping in one direction for the prescribed reps or distance, then reverse.",
+    "Stay low throughout; do not pop up between steps."
+  ],
+  t:["Keep the toes pointing straight forward — do not let the lead foot turn out.","Hips stay level; do not rock side-to-side as you step.","If the knees cave inward, the band is too strong — drop to a lighter one."]
+},
+  "rp_banded-rear-delt-stretch":{
+  r:"banded-rear-delt-stretch",
+  im:["banded-rear-delt-stretch-main"],
+  m:["posterior_deltoid"],
+  lv:"beginner",
+  i:[
+    "Loop a band around one arm and hold the other end.",
+    "Draw that arm horizontally across your chest.",
+    "Use the band to deepen the pull gently.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep the working shoulder relaxed and down.","Relax and keep breathing throughout."]
+},
+  "rp_banded-romanian-deadlift":{
+  r:"banded-romanian-deadlift",
+  im:["banded-romanian-deadlift-start","banded-romanian-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand on a loop band with both feet and grip the top of the band.",
+    "Set feet hip-width with a soft bend in the knees.",
+    "Hinge at the hips, sliding the hands down the legs.",
+    "Lower until you feel a stretch in the hamstrings.",
+    "Drive the hips forward to return to standing."
+  ],
+  t:["Keep the band close to the legs throughout.","Stop at the bottom of your clean range — no rounded back.","The movement is a hinge, not a squat — knees barely bend."]
+},
+  "rp_banded-seated-hip-abduction":{
+  r:"banded-seated-hip-abduction",
+  im:["banded-seated-hip-abduction-start","banded-seated-hip-abduction-peak"],
+  m:["gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench or chair with a loop band around your knees.",
+    "Keep your feet flat on the floor, hip-width apart, and maintain an upright posture.",
+    "Push your knees outwards against the band, engaging your glutes.",
+    "Hold the peak contraction briefly, then slowly return your knees to the starting position.",
+    "Control the movement throughout the entire range of motion."
+  ],
+  t:[
+    "Focus on squeezing your glutes to initiate the movement.",
+    "Avoid leaning back or using momentum; keep your torso stable.",
+    "Choose a band resistance that allows for controlled movement.",
+    "Maintain tension on the band even in the starting position."
+  ]
+},
+  "rp_banded-shoulder-stretch":{
+  r:"banded-shoulder-stretch",
+  im:["banded-shoulder-stretch-main"],
+  m:["anterior_deltoid"],
+  lv:"beginner",
+  i:["Hold a band behind your back, one hand high and one low.","Keep light tension in the band.","Open your chest and draw your shoulders gently back.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Keep your ribs down and avoid arching your back.","Move your hands farther apart to ease the stretch."]
+},
+  "rp_banded-squat":{
+  r:"banded-squat",
+  im:["banded-squat-start","banded-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Place a loop band just above the knees.",
+    "Stand with feet shoulder-width apart, toes slightly out.",
+    "Push the knees out against the band as you squat down.",
+    "Descend until thighs are parallel or below.",
+    "Drive through the heels to stand back up."
+  ],
+  t:["Push the knees out against the band the whole rep.","Keep the chest up and the back flat.","Do not let the knees collapse inward."]
+},
+  "rp_banded-standing-curl":{
+  r:"banded-standing-curl",
+  im:["banded-standing-curl-start","banded-standing-curl-peak"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Loop a resistance band around one ankle and anchor the other end under your standing foot or a fixed point in front of you.",
+    "Stand tall, holding onto something for balance if needed, with a slight bend in the standing knee.",
+    "Curl the banded heel up and back toward your glute, keeping the thigh still.",
+    "Squeeze the hamstring at the top, then lower under control to a full stretch.",
+    "Complete all reps on one side, then switch legs."
+  ],
+  t:["Keep the thigh stationary — only the lower leg should move.","Avoid swinging the hips to generate momentum.","Use a lighter band if you can't control the descent."]
+},
+  "rp_banded-standing-hip-abduction":{
+  r:"banded-standing-hip-abduction",
+  im:["banded-standing-hip-abduction-start","banded-standing-hip-abduction-peak"],
+  m:["gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Place a loop band around your ankles or just above your knees.",
+    "Stand tall with a slight bend in your knees and brace your core.",
+    "Shift your weight onto one leg, maintaining a stable torso.",
+    "Slowly abduct the free leg out to the side, feeling the glute contract.",
+    "Control the movement as you return the leg to the starting position.",
+    "Complete all reps per side before switching."
+  ],
+  t:[
+    "Keep your torso upright and avoid leaning to the side.",
+    "Focus on a controlled movement, not momentum.",
+    "Ensure the band maintains tension throughout the entire range of motion.",
+    "Initiate the movement from your hip, not your foot."
+  ]
+},
+  "rp_banded-standing-hip-adduction":{
+  r:"banded-standing-hip-adduction",
+  im:["banded-standing-hip-adduction-start","banded-standing-hip-adduction-peak"],
+  m:["adductors"],
+  lv:"beginner",
+  i:[
+    "Anchor a loop band to a sturdy upright at ankle height.",
+    "Step into the loop with the working leg facing the anchor side.",
+    "Stand a few feet away so the band has tension.",
+    "Sweep the working leg across the body toward the standing leg.",
+    "Return slowly to the start. Complete reps per side, then switch."
+  ],
+  t:["Keep the standing leg slightly bent for stability.","Move only the working leg — torso stays still.","Control the eccentric for full adductor stretch."]
+},
+  "rp_banded-sumo-walk":{
+  r:"banded-sumo-walk",
+  im:["banded-sumo-walk-start","banded-sumo-walk-peak"],
+  m:["gluteus_maximus","gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Place a loop band around your lower legs, just above the ankles.",
+    "Drop into a quarter squat with feet wider than shoulder-width.",
+    "Step sideways in a wide stance, keeping tension on the band.",
+    "Bring the trailing foot in only partway so the band stays taut, and keep stepping for the prescribed distance before leading with the other leg.",
+    "Stay low throughout — do not stand up between steps."
+  ],
+  t:["Keep tension on the band the entire set.","Stay in a quarter-squat — do not stand tall between steps.","Take small, controlled steps with toes pointed slightly out."]
+},
+  "rp_banded-terminal-knee-extension":{
+  r:"banded-terminal-knee-extension",
+  im:["banded-terminal-knee-extension-start","banded-terminal-knee-extension-peak"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Anchor a loop band to a sturdy upright at knee height.",
+    "Step into the loop so the band sits behind one knee.",
+    "Step back so the band pulls the knee into a slight bend.",
+    "Extend the knee fully against the band, contracting the quad.",
+    "Return slowly. Complete reps per side, then switch."
+  ],
+  t:["Squeeze the quadriceps hard at full extension.","Keep the foot flat — do not lift the heel.","Move only at the knee — the hip stays still."]
+},
+  "rp_banded-triceps-stretch":{
+  r:"banded-triceps-stretch",
+  im:["banded-triceps-stretch-main"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Hold a band that runs down your back, top hand behind your head.",
+    "Anchor the lower hand at your lower back.",
+    "Reach the top hand down to feel the triceps lengthen.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep your head upright and ribs down.","Relax and keep breathing throughout."]
+},
+  "db_Barbell_Ab_Rollout":{
+  r:"barbell-ab-rollout",
+  im:["barbell-ab-rollout-start","barbell-ab-rollout-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Load plates of equal size on both ends of a barbell and place it on the floor.",
+    "Kneel behind the bar and grip it shoulder-width, arms extended.",
+    "Brace the core hard, then roll the bar forward away from your body.",
+    "Go as far as you can keep a neutral spine — stop before the hips sag.",
+    "Pull the bar back to the starting position by contracting the abs and lats.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Start with small plates for a limited range; graduate to 45s for full rollouts.","The moment the lower back arches or drops, stop — you've exceeded your range."]
+},
+  "rp_barbell-box-squat":{
+  r:"barbell-box-squat",
+  im:["barbell-box-squat-start","barbell-box-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Set a box or bench behind you at a height where your thighs end up about parallel to the floor when you sit on it.",
+    "Take the barbell on your upper back, step back and stand with your feet a little wider than shoulder-width.",
+    "Brace your trunk and push your hips back, then lower yourself under control toward the box.",
+    "Sit onto the box without dropping onto it, keeping your chest up and your shins close to vertical.",
+    "Pause briefly with your muscles still tight, without relaxing your back.",
+    "Drive through your whole foot to stand up, and repeat for the planned repetitions."
+  ],
+  t:[
+    "Sit back rather than down; the box should be touched with your hips, not rested on with your weight.",
+    "Keep the torso tight in the pause; relaxing on the box is where most back injuries happen.",
+    "Use a box that cannot slide, and lower it as you progress until you can squat to full depth."
+  ]
+},
+  "m_barbell_bulgarian_split_squat":{
+  r:"barbell-bulgarian-split-squat",
+  im:["barbell-bulgarian-split-squat-start","barbell-bulgarian-split-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Set a barbell across the upper back and stand about two feet in front of a flat bench, facing away from it.",
+    "Place the top of one foot on the bench behind you, with the front foot far enough forward to keep the shin close to vertical when you lower.",
+    "Brace the trunk and lower the back knee toward the floor by bending the front hip and knee.",
+    "Descend until the front thigh is about parallel to the floor, keeping the chest up.",
+    "Drive through the middle of the front foot to return to the start.",
+    "Complete the repetitions on one leg, then switch."
+  ],
+  t:[
+    "Keep most of the weight on the front leg; the back foot is only there for balance.",
+    "Keep the front knee tracking over the toes and the torso upright.",
+    "Use a lighter load than in a regular back squat, and set up the bar and a safe way to drop it before you step into position."
+  ]
+},
+  "m_barbell_calf_raise":{
+  r:"barbell-calf-raise",
+  im:["barbell-calf-raise-start","barbell-calf-raise-peak"],
+  m:["gastrocnemius"],
+  lv:"intermediate",
+  i:[
+    "Place a barbell across your upper back as in a squat.",
+    "Stand with the balls of your feet on a raised platform.",
+    "Push up onto your toes as high as possible.",
+    "Pause and squeeze your calves at the top.",
+    "Lower your heels below the platform and repeat."
+  ],
+  t:["Avoid bouncing out of the bottom stretch position.","Keep your knees straight but not locked throughout the set.","Move slowly to stay balanced under the bar."]
+},
+  "m_barbell_curl":{
+  r:"barbell-curl",
+  im:["barbell-curl-start","barbell-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:["Stand holding a barbell with a shoulder-width underhand grip.","Curl the bar up toward your shoulders.","Squeeze at the top, then lower under control.","Repeat."],
+  t:["Avoid swinging the torso.","Keep elbows pinned at your sides."]
+},
+  "m_barbell_front_raise":{
+  r:"barbell-front-raise",
+  im:["barbell-front-raise-start","barbell-front-raise-peak"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a barbell with an overhand grip at thigh level.",
+    "Keep your arms straight and core braced.",
+    "Raise the barbell in front of you to shoulder height.",
+    "Pause briefly at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Use a light weight to avoid swinging the bar up.","Avoid leaning back as the bar rises.","Keep your wrists neutral rather than letting them bend backward."]
+},
+  "m_barbell_glute_bridge":{
+  r:"barbell-glute-bridge",
+  im:["barbell-glute-bridge-start","barbell-glute-bridge-peak"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:["Lie on the floor with a barbell across your hips and knees bent.","Drive your hips up by squeezing your glutes.","Hold at the top with hips fully extended.","Lower with control.","Repeat."],
+  t:["Drive through your heels rather than your toes.","Finish with your ribs down to avoid arching the lower back.","Keep your knees in line with your feet, not caving inward."]
+},
+  "rp_barbell-isometric-squat-hold":{
+  r:"barbell-isometric-squat-hold",
+  im:["barbell-isometric-squat-hold-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Set the bar on your upper back, grip it just outside your shoulders and step back from the rack with your feet about shoulder-width apart.",
+    "Take a big breath into your belly, brace your core and keep your chest tall.",
+    "Sit down and back until your thighs are about parallel to the floor or a little below, with your knees tracking over your toes.",
+    "Stop at the bottom and hold the position, with your weight over the middle of your feet.",
+    "Keep your back flat and your knees pushed out while you hold for the planned time.",
+    "Drive up through your feet to stand, then rack the bar."
+  ],
+  t:[
+    "Use safety arms or pins set just below your bottom position, since a long hold at depth is tiring.",
+    "Choose a lighter bar than your working squat weight; holding for time is harder than it looks.",
+    "Keep the knees pushed out over the toes instead of letting them collapse inward as you tire."
+  ]
+},
+  "m_barbell_lunge":{
+  r:"barbell-lunge",
+  im:["barbell-lunge-start","barbell-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Place a barbell across your upper back and stand tall.",
+    "Step forward with one leg into a long stride.",
+    "Lower your back knee toward the ground until your front thigh is parallel.",
+    "Drive through your front heel to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Take a stride long enough that your front knee stays over your ankle.","Keep your torso upright and core braced under the bar.","Push the floor away through the front heel, not the toes."]
+},
+  "m_barbell_overhead_tricep_extension":{
+  r:"barbell-overhead-extension",
+  im:["barbell-overhead-extension-start","barbell-overhead-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Load a barbell with an appropriate weight and stand or sit with a neutral spine.",
+    "Grip the barbell with an overhand, shoulder-width grip, and press it overhead.",
+    "Slowly lower the barbell behind your head by flexing your elbows, keeping your upper arms stable.",
+    "Extend your elbows to press the barbell back to the starting overhead position, squeezing your triceps.",
+    "Maintain control throughout the movement, avoiding momentum."
+  ],
+  t:[
+    "Keep your elbows tucked in and pointing forward to maximize triceps engagement and protect your shoulders.",
+    "Control the eccentric (lowering) phase to enhance muscle tension and growth.",
+    "Avoid arching your lower back excessively; brace your core to maintain stability."
+  ]
+},
+  "m_barbell_preacher_curl":{
+  r:"barbell-preacher-curl",
+  im:["barbell-preacher-curl-start","barbell-preacher-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Sit on a preacher bench with your chest against the pad, gripping a barbell with an underhand, shoulder-width grip.",
+    "Position your upper arms firmly against the pad, ensuring your elbows are slightly bent at the start.",
+    "Curl the barbell upwards by contracting your biceps, keeping your upper arms stationary on the pad.",
+    "Squeeze your biceps at the top of the movement, focusing on peak contraction.",
+    "Slowly lower the barbell back to the starting position, controlling the eccentric phase.",
+    "Lower until your arms are almost fully extended to get a full stretch in the biceps."
+  ],
+  t:[
+    "Maintain constant tension on the biceps throughout the entire range of motion.",
+    "Avoid lifting your elbows off the pad; this indicates you're using too much weight or momentum.",
+    "Lower the bar slowly and under control; the stretched bottom position is where the elbows are most exposed.",
+    "Keep your wrists straight and aligned with your forearms to prevent strain."
+  ]
+},
+  "m_barbell_pullover":{
+  r:"barbell-pullover",
+  im:["barbell-pullover-start","barbell-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie across a bench with a barbell held over your chest.","Lower the bar back over your head in an arc.","Pull it back to the start over your chest.","Repeat."],
+  t:["Keep a slight bend in the elbows.","Engage the lats to drive the bar back."]
+},
+  "db_Barbell_Rear_Delt_Row":{
+  r:"barbell-rear-delt-row",
+  im:["barbell-rear-delt-row-start","barbell-rear-delt-row-peak"],
+  m:["posterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Hinge at the hips with a flat back until your torso is nearly parallel to the floor.",
+    "Hold a barbell with an overhand, wider-than-shoulder-width grip, arms hanging.",
+    "Row the bar up toward your upper chest with the elbows flaring out to the sides.",
+    "Pause and squeeze the rear delts and upper back at the top.",
+    "Lower the bar under control and repeat."
+  ],
+  t:["Pull with the elbows, not the hands — think of driving them up and out.","Use a lighter load than a standard row; the wide grip reduces leverage."]
+},
+  "rp_barbell-reverse-lunge":{
+  r:"barbell-reverse-lunge",
+  im:["barbell-reverse-lunge-start","barbell-reverse-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Place a barbell across your upper back and stand tall.",
+    "Step one foot backward into a long stride.",
+    "Lower your back knee toward the ground under control.",
+    "Drive through your front heel to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Step back far enough to keep your front shin close to vertical.","Lower the back knee straight down rather than leaning forward.","Keep your chest tall and hips square throughout."]
+},
+  "db_Bent_Over_Barbell_Row":{
+  r:"barbell-row",
+  im:["barbell-row-start","barbell-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:["Hinge at the hips with a slight knee bend.","Grip the bar slightly wider than shoulder-width.","Pull the bar to your lower chest, squeezing your shoulder blades.","Lower the bar under control.","Repeat."],
+  t:["Keep your torso at roughly 45 degrees.","Do not use momentum to swing the weight."]
+},
+  "m_wrist_curl":{
+  r:"barbell-wrist-curl",
+  im:["barbell-wrist-curl-start","barbell-wrist-curl-peak"],
+  m:["forearm_flexors"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with forearms resting on the thighs, palms up.",
+    "Hold a barbell with hands shoulder-width, wrists hanging off the knees.",
+    "Let the bar roll down to the fingertips at the bottom.",
+    "Curl the bar up by flexing the wrists.",
+    "Lower under control."
+  ],
+  t:["Move only at the wrist — keep the forearms still.","Roll the bar to the fingertips for full range.","Use a thumbless grip if it helps wrist comfort."]
+},
+  "rp_barbell-zercher-hold":{
+  r:"barbell-zercher-hold",
+  im:["barbell-zercher-hold-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"advanced",
+  i:[
+    "Set a barbell on a rack at about the height of your lower ribs and place the crooks of your elbows under the bar.",
+    "Fold your arms and clasp your hands together in front of your chest to lock the bar against your body.",
+    "Lift the bar off the rack and step back, standing with your feet about shoulder-width apart.",
+    "Stand tall, brace your abs and keep your ribs down, so that the bar rests against your abdomen without pulling you forward.",
+    "Hold the position for the planned time, breathing slowly and keeping your elbows pressed together.",
+    "Return the bar to the rack, or lower it to the floor with control."
+  ],
+  t:[
+    "Wrap a towel or a barbell pad around the bar, since it presses into the elbows and the abdomen.",
+    "Keep the bar close to your body and do not lean back to carry it; if you do, the weight is too heavy.",
+    "Start with a bar a little lighter than your Zercher squat load, since the bar rests on your arms for the whole hold."
+  ]
+},
+  "rp_barbell-zercher-squat-hold":{
+  r:"barbell-zercher-squat-hold",
+  im:["barbell-zercher-squat-hold-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Set a barbell on a rack at about the height of your lower ribs, place the crooks of your elbows under the bar and clasp your hands in front of your chest.",
+    "Lift the bar off the rack, step back and stand with your feet about shoulder-width apart.",
+    "Brace your abs and keep your chest tall, then sit down and back until your thighs are about parallel to the floor.",
+    "Stop at the bottom and hold, with your elbows resting inside your knees and your knees pushed out over your toes.",
+    "Keep the bar close to your abdomen and your back straight while you hold for the planned time.",
+    "Drive up through your feet to stand and return the bar to the rack."
+  ],
+  t:[
+    "Wrap a towel or a barbell pad around the bar, since it presses into the elbows and the abdomen.",
+    "Use safety pins set just below your bottom position, since a long hold at depth is tiring.",
+    "Keep the chest tall; if the bar pulls you forward and your back rounds, the weight is too heavy."
+  ]
+},
+  "rp_battle-rope-double-slam":{
+  r:"battle-rope-double-slam",
+  im:["battle-rope-double-slam-start","battle-rope-double-slam-peak"],
+  m:["anterior_deltoid","latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Take one rope end in each hand and face the anchor, standing far enough back that the ropes have a slight slack.",
+    "Set your feet slightly wider than your hips and sit into a quarter squat with your chest up.",
+    "Swing both arms up together, letting the ropes rise in front of you as you extend through the hips.",
+    "Slam both ends down to the floor at the same time, hinging at the hips and driving through your lats.",
+    "Ride the rebound straight back into the next slam, keeping both arms moving in unison rather than alternating.",
+    "Keep slamming for the desired time or number of reps."
+  ],
+  t:[
+    "Both arms move together — the moment they start alternating you are doing the standard wave drill, which is a different exercise.",
+    "Drive the slam with your hips and lats rather than your arms, or your shoulders will burn out long before your lungs do.",
+    "Stand at the right distance from the anchor: too close and the rope goes slack, too far and you cannot get a wave into it at all."
+  ]
+},
+  "m_battle_ropes":{
+  r:"battle-ropes",
+  im:["battle-ropes-main"],
+  m:["anterior_deltoid","lateral_deltoid","latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Anchor the ropes to a fixed point and grab one end in each hand.",
+    "Step back so the ropes have moderate slack.",
+    "Drop into a quarter squat with feet shoulder-width.",
+    "Drive each arm up and down rapidly to send waves through the ropes.",
+    "Continue for the prescribed work interval."
+  ],
+  t:["Stay in the quarter-squat the entire interval.","Drive force from the legs and hips, not just the arms.","Keep the waves consistent and tight."]
+},
+  "m_bear_crawl":{
+  r:"bear-crawl",
+  im:["bear-crawl-start","bear-crawl-peak"],
+  m:["anterior_deltoid","rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Start on all fours with your hands under your shoulders and knees under your hips.",
+    "Tuck your toes and lift your knees a few centimeters off the floor.",
+    "Keeping your back flat and hips low, step your right hand and left foot forward together.",
+    "Then move your left hand and right foot, crawling forward in a controlled rhythm.",
+    "Keep your core braced and your hips from swaying side to side."
+  ],
+  t:["Move opposite hand and foot together, like an exaggerated crawl.","Keep your knees low and hips level — do not let them pop up or rock."]
+},
+  "rp_bear-plank-hold":{
+  r:"bear-plank-hold",
+  im:["bear-plank-hold-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"beginner",
+  i:[
+    "Start on hands and knees with the hands under the shoulders and the knees under the hips.",
+    "Tuck the toes under and brace the abdominals so the back is flat.",
+    "Press into the hands and lift the knees a couple of inches off the floor.",
+    "Hold the position with the hips level and the head in line with the spine.",
+    "Breathe steadily, then lower the knees to rest."
+  ],
+  t:[
+    "Keep the knees close to the floor; lifting them higher turns the hold into a pike.",
+    "Spread the fingers and push the floor away so the shoulders do not collapse.",
+    "Keep the neck long and look at the floor slightly ahead of the hands."
+  ]
+},
+  "m_behind_the_back_barbell_shrug":{
+  r:"behind-the-back-barbell-shrug",
+  im:["behind-the-back-barbell-shrug-start","behind-the-back-barbell-shrug-peak"],
+  m:["trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a barbell behind your back with an overhand grip.",
+    "Keep your arms straight and chest up.",
+    "Shrug your shoulders straight up toward your ears.",
+    "Pause and squeeze at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Lift straight up and down without rolling the shoulders.","Avoid bending your elbows to heave the weight higher.","Stand tall with a neutral neck and look straight ahead."]
+},
+  "rp_behind-the-neck-lat-pulldown":{
+  r:"behind-the-neck-lat-pulldown",
+  im:["behind-the-neck-lat-pulldown-start","behind-the-neck-lat-pulldown-peak"],
+  m:["latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Sit at a lat pulldown station with thighs secured under the pad.",
+    "Grip the bar with a wide, overhand grip — wider than shoulder-width.",
+    "Keep the torso upright and tuck the chin slightly forward.",
+    "Pull the bar down behind the head until it touches the base of the neck.",
+    "Return under control to the full overhead stretch.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Only perform this if you have full, pain-free overhead shoulder mobility.","Use a moderate load — this is not a strength lift, it's a hypertrophy accessory."]
+},
+  "rp_behind-the-neck-press":{
+  r:"behind-the-neck-press",
+  im:["behind-the-neck-press-start","behind-the-neck-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Sit or stand with a barbell resting on your upper traps behind your neck.",
+    "Grip the bar wider than shoulder width.",
+    "Press the bar straight up overhead until your arms are extended.",
+    "Lower the bar back to the starting position under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Lower the bar only as far as your shoulders allow comfortably.","Keep your forearms vertical under the bar throughout the press.","Brace your core to avoid arching the lower back overhead."]
+},
+  "rp_behind-the-neck-pull-ups":{
+  r:"behind-the-neck-pull-ups",
+  im:["behind-the-neck-pull-ups-start","behind-the-neck-pull-ups-peak"],
+  m:["latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Grip the pull-up bar with an overhand grip wider than shoulder-width and hang at full arm extension with your legs together.",
+    "Keep your torso vertical rather than leaning back, and pull your elbows down and out to the sides.",
+    "Continue pulling until the bar passes behind your head and the back of your neck comes level with it, without letting the bar touch your neck.",
+    "Lower yourself under control back to a full dead hang, keeping your head still rather than letting it snap forward.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "This variation is widely discouraged. Finishing behind the head loads the shoulder at the end of its external rotation, where the joint has the least capacity to protect itself, and any contact between the bar and the neck puts that load through the cervical spine.",
+    "A standard or wide-grip pull-up trains the same muscles through the same shoulder range — nothing about back development requires the bar to travel behind the head, so there is no benefit here to trade the risk against.",
+    "If you perform it anyway, stop well short of touching the bar to your neck and leave it out entirely if you lack full pain-free overhead shoulder mobility or have any history of shoulder or neck problems."
+  ]
+},
+  "rp_bench-adductor-stretch":{
+  r:"bench-adductor-stretch",
+  im:["bench-adductor-stretch-main"],
+  m:["adductors"],
+  lv:"beginner",
+  i:[
+    "Stand side-on to a bench.",
+    "Rest one straight leg up on the bench out to the side.",
+    "Keep your torso upright and shift gently toward the bench.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep both legs straight.","Keep the standing foot pointing forward."]
+},
+  "rp_bench-ankle-stretch":{
+  r:"bench-ankle-stretch",
+  im:["bench-ankle-stretch-main"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:["Place one whole foot flat on top of a bench.","Keep your torso upright.","Drive that knee forward over your toes.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Keep your heel down on the bench.","Move slowly and keep the foot flat."]
+},
+  "rp_bench-bulgarian-split-stretch":{
+  r:"bench-bulgarian-split-stretch",
+  im:["bench-bulgarian-split-stretch-main"],
+  m:["hip_flexors","quadriceps"],
+  lv:"beginner",
+  i:["Rest the top of your rear foot on a bench behind you.","Set the front foot flat and bend that knee.","Sink your hips straight down.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Hold a wall for balance if needed.","Keep your torso upright."]
+},
+  "rp_bench-calf-stretch":{
+  r:"bench-calf-stretch",
+  im:["bench-calf-stretch-main"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:["Place the ball of one foot on the edge of a bench.","Keep that knee straight.","Let your heel drop down below the toes.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Hold the bench or a wall for balance.","Keep the movement slow and controlled."]
+},
+  "rp_bench-chest-stretch":{
+  r:"bench-chest-stretch",
+  im:["bench-chest-stretch-main"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:["Kneel with your back to a bench.","Place both hands behind you on the edge of the bench.","Sink your hips down to open the chest.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Keep your shoulders down away from your ears.","Stretch to mild tension, never to pain."]
+},
+  "rp_bench-childs-pose":{
+  r:"bench-childs-pose",
+  im:["bench-childs-pose-main"],
+  m:["erector_spinae","latissimus_dorsi"],
+  lv:"beginner",
+  i:["Kneel on the floor in front of a bench.","Extend both arms forward and rest them on the bench.","Sit your hips back toward your heels and let the chest sink.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Keep your arms straight and relax your neck.","Relax and keep breathing throughout."]
+},
+  "rp_bench-couch-stretch":{
+  r:"bench-couch-stretch",
+  im:["bench-couch-stretch-main"],
+  m:["hip_flexors","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Kneel with your rear shin against the front of a bench.",
+    "Place the front foot flat on the floor.",
+    "Bring your torso upright until the front of the thigh stretches.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Squeeze the rear glute to protect your lower back.","Pad the rear knee on a cushion for comfort."]
+},
+  "rp_bench-decline-plank-hold":{
+  r:"bench-decline-plank-hold",
+  im:["bench-decline-plank-hold-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Place a bench behind you and put the tops of your feet on it, then put your hands on the floor under your shoulders with your arms straight.",
+    "Walk your hands to a position where your body is in one straight line from your head to your heels.",
+    "Squeeze your glutes, brace your abs and push the floor away so that your shoulders do not sink between your shoulder blades.",
+    "Keep your neck in line with your spine and look at the floor between your hands.",
+    "Hold the position for the planned time, breathing slowly.",
+    "Lower your knees to the floor and rest."
+  ],
+  t:[
+    "Do not let the hips sag or rise above the line; stop the set when the line breaks.",
+    "Keep your hands directly under your shoulders so that the weight is carried by the skeleton, not by sore wrists.",
+    "Use a lower step if the bench is too high to keep a straight line."
+  ]
+},
+  "m_bench_dip":{
+  r:"bench-dips",
+  im:["bench-dips-start","bench-dips-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Sit on a bench and place your hands on the edge beside your hips.",
+    "Slide your hips off the bench with legs extended.",
+    "Lower your body by bending your elbows to 90 degrees.",
+    "Press through your palms to return to the start.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your hips close to the bench as you lower.","Avoid letting your shoulders roll forward at the bottom.","Bend your knees to make the movement easier."]
+},
+  "rp_bench-figure-4-glute-stretch":{
+  r:"bench-figure-4-glute-stretch",
+  im:["bench-figure-4-glute-stretch-main"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:["Sit on the end of a bench.","Cross one ankle over the opposite knee.","Keep your back flat and hinge forward over the crossed leg.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Let the crossed knee fall open.","Hinge from the hips, keeping the chest open."]
+},
+  "rp_bench-hamstring-stretch":{
+  r:"bench-hamstring-stretch",
+  im:["bench-hamstring-stretch-main"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:["Place one heel on a bench with that leg straight.","Stand tall on the supporting leg.","Hinge forward from the hips over the raised leg.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Keep your back flat as you fold forward.","Keep the raised leg straight, toes up."]
+},
+  "rp_bench-hollow-hold":{
+  r:"bench-hollow-hold",
+  im:["bench-hollow-hold-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back on a flat bench with the glutes and lower back on the pad and the legs extended.",
+    "Reach the arms overhead beside the ears.",
+    "Brace the abdominals and press the lower back into the bench.",
+    "Lift the shoulders and the straight legs a few inches to form a shallow hollow.",
+    "Hold the position while breathing steadily, then lower to rest."
+  ],
+  t:["If the lower back arches off the pad, raise the legs higher or bend the knees slightly.","Keep the ribs pulled down and the neck relaxed.","Hold only as long as you can keep the lower back flat."]
+},
+  "rp_bench-lat-stretch":{
+  r:"bench-lat-stretch",
+  im:["bench-lat-stretch-main"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:["Kneel on the floor in front of a bench.","Place both hands on top of the bench.","Sit your hips back and let your chest sink down.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Keep your arms straight and head between your arms.","Relax and keep breathing throughout."]
+},
+  "db_Flat_Bench_Leg_Pull-In":{
+  r:"bench-leg-pull-in",
+  im:["bench-leg-pull-in-start","bench-leg-pull-in-peak"],
+  m:["rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Sit on a flat bench, grip its edges beside or just behind your hips and lean your torso back slightly.",
+    "Extend your legs out in front of you with your feet off the floor.",
+    "Pull your knees toward your chest, bringing the torso slightly forward to meet them.",
+    "Extend the legs back out under control without letting your feet touch the floor.",
+    "Repeat for the desired number of repetitions."
+  ],
+  t:["Keep your chest lifted and your back straight; do not round forward.","Control the eccentric; do not let gravity drop the legs.","Squeeze the abs at the top of each rep for a stronger contraction."]
+},
+  "m_flat_barbell_bench_press":{
+  r:"bench-press",
+  im:["bench-press-start","bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie flat on a bench with your eyes under the bar.",
+    "Grip the bar slightly wider than shoulder-width.",
+    "Unrack the bar and lower it to your mid-chest.",
+    "Press the bar back up to full arm extension.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your feet flat on the floor.","Maintain a slight arch in your lower back.","Drive through your legs for stability."]
+},
+  "rp_bench-pull":{
+  r:"bench-pull",
+  im:["bench-pull-start","bench-pull-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Lie face down on an elevated bench with arms hanging straight down.",
+    "Grip a barbell or dumbbells below you.",
+    "Row the weight up to the underside of the bench.",
+    "Squeeze your shoulder blades at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Keep your chest glued to the bench to prevent cheating.","Reach a full stretch at the bottom before each pull.","Drive your elbows up and back rather than curling the weight."]
+},
+  "db_Bent-Arm_Barbell_Pullover":{
+  r:"bent-arm-barbell-pullover",
+  im:["bent-arm-barbell-pullover-start","bent-arm-barbell-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on a bench holding a barbell above your chest with bent elbows.",
+    "Keep your elbows bent throughout the movement.",
+    "Lower the barbell behind your head in an arc.",
+    "Pull the barbell back over your chest using your lats.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your ribs down and avoid arching your lower back.","Limit the stretch to a range your shoulders can control.","Breathe in deeply as the bar lowers behind your head."]
+},
+  "rp_bent-arm-ez-bar-pullover":{
+  r:"bent-arm-ez-bar-pullover",
+  im:["bent-arm-ez-bar-pullover-start","bent-arm-ez-bar-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on a flat bench holding an EZ-bar with a narrow overhand grip on the inner bends.",
+    "Start with the bar above your chest, elbows bent to roughly 90 degrees.",
+    "Keep the elbow angle fixed and lower the bar back in an arc overhead until a deep stretch is felt in the lats and pecs.",
+    "Pull the bar back over the chest along the same arc, without straightening the elbows.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "The elbow angle stays fixed — only the shoulder moves.",
+    "Bent elbows shorten the lever, so you can usually handle a little more weight than in a straight-arm pullover.",
+    "If the lower back arches, plant the feet more firmly and brace the abs."
+  ]
+},
+  "rp_bent-knee-copenhagen-raises":{
+  r:"bent-knee-copenhagen-raises",
+  im:["bent-knee-copenhagen-raises-start","bent-knee-copenhagen-raises-peak"],
+  m:["adductors","obliques"],
+  lv:"intermediate",
+  i:[
+    "Lie on your side next to a flat bench and place the inside of your top leg or foot on it, with the top knee slightly bent or straight.",
+    "Prop yourself up on the elbow of your lower arm, directly under your shoulder.",
+    "Lift your hips so that your body forms a straight line from your head to your top leg, and bend the knee of your lower leg under you.",
+    "Raise the bent lower knee up toward the bench, keeping your hips high.",
+    "Lower the knee slowly without letting your hips drop, and repeat for the planned repetitions.",
+    "Rest, then switch sides."
+  ],
+  t:[
+    "Use this version to build up to the straight-leg Copenhagen raise; the bent knee shortens the lever and lowers the load.",
+    "Keep your hips high and your body in one line; dropping the hips takes the load off the inner thighs.",
+    "Move slowly and stop if you feel a sharp pull in the groin; the adductors need a gentle build-up."
+  ]
+},
+  "db_Bent_Over_Two-Dumbbell_Row":{
+  r:"bent-over-db-row",
+  im:["bent-over-db-row-start","bent-over-db-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet hip-width, holding a dumbbell in each hand at the sides, palms facing in.",
+    "Hinge at the hips with a flat back until the torso is roughly 30–45 degrees from horizontal, dumbbells hanging directly below the shoulders.",
+    "Brace the core and pull both dumbbells up and slightly back, driving the elbows past the ribs.",
+    "Squeeze the upper back at the top, keeping the elbows tucked.",
+    "Lower under control to the starting position with the arms fully extended.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "The torso angle stays fixed throughout — no rocking up to help the dumbbells.",
+    "Pull to the lower ribs/belly, not to the chest; that line keeps the lats loaded.",
+    "If the lower back rounds, hinge less and reset before the next set."
+  ]
+},
+  "rp_bent-over-ez-bar-row":{
+  r:"bent-over-ez-bar-row",
+  im:["bent-over-ez-bar-row-start","bent-over-ez-bar-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:["Hold an EZ-bar with an overhand grip, hinge at the hips to 45 degrees.","Pull the bar to your lower ribcage.","Lower under control.","Repeat."],
+  t:["Keep your back flat throughout.","Initiate with the elbows, not the hands."]
+},
+  "db_Dumbbell_Bicep_Curl":{
+  r:"bicep-curl",
+  im:["bicep-curl-start","bicep-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:["Stand holding dumbbells at your sides, palms forward.","Curl the weights up toward your shoulders.","Squeeze at the top, then lower under control.","Repeat."],
+  t:["Keep your elbows pinned to your sides.","Avoid swinging the weights."]
+},
+  "m_bicycle_crunch":{
+  r:"bicycle-crunch",
+  im:["bicycle-crunch-start","bicycle-crunch-peak"],
+  m:["obliques","rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with hands behind your head and legs raised.",
+    "Bring one knee toward your chest while rotating your torso to meet it with the opposite elbow.",
+    "Extend that leg while bringing the other knee in.",
+    "Continue alternating in a pedaling motion.",
+    "Repeat."
+  ],
+  t:["Avoid pulling on your neck with your hands.","Lead the rotation with your shoulder, not your elbow.","Move slowly and deliberately rather than racing through reps."]
+},
+  "m_bird_dog":{
+  r:"bird-dog",
+  im:["bird-dog-start","bird-dog-peak"],
+  m:["erector_spinae","transverse_abdominis"],
+  lv:"beginner",
+  i:["Start on all fours with a neutral spine.","Extend your right arm forward and left leg back simultaneously.","Hold for a moment, then return.","Repeat on the other side.","Alternate."],
+  t:["Move slowly and with control.","Keep hips level throughout."]
+},
+  "rp_bird-dog-hold":{
+  r:"bird-dog-hold",
+  im:["bird-dog-hold-main"],
+  m:["erector_spinae","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Start on all fours with hands under shoulders and knees under hips.",
+    "Extend one arm forward and the opposite leg back.",
+    "Keep your core tight and body level.",
+    "Hold the position without rotating your torso.",
+    "Hold for time. Complete on one side, then switch."
+  ],
+  t:["Reach long through your fingertips and heel in opposite directions.","Push the floor away with your supporting hand to stay stable.","Breathe steadily instead of holding your breath."]
+},
+  "rp_boat-pose":{
+  r:"boat-pose",
+  im:["boat-pose-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with the knees bent and the feet flat, hands resting behind the thighs.",
+    "Lean back until you balance just behind the sit bones and lift the chest so the spine stays long.",
+    "Lift the shins until they are parallel to the floor, then straighten the legs as far as the back stays flat.",
+    "Reach the arms forward beside the legs and hold the position for the prescribed time.",
+    "Lower the feet under control to finish."
+  ],
+  t:["Keep the chest lifted; the moment the back rounds, bend the knees again.","Hold behind the thighs if the hamstrings limit you more than the core does.","Breathe steadily instead of bracing against a held breath."]
+},
+  "rp_bodyweight-calf-raise":{
+  r:"bodyweight-calf-raise",
+  im:["bodyweight-calf-raise-start","bodyweight-calf-raise-peak"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:[
+    "Stand with feet hip-width apart on a flat surface.",
+    "Push up onto the balls of your feet as high as possible.",
+    "Squeeze your calves at the top.",
+    "Lower your heels back to the floor under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Use light fingertip support for balance if needed.","Control the lowering phase instead of dropping your heels quickly.","Keep your ankles from rolling outward as you rise."]
+},
+  "m_good_morning":{
+  r:"bodyweight-good-morning",
+  im:["bodyweight-good-morning-start","bodyweight-good-morning-peak"],
+  m:["erector_spinae","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand with feet hip-width apart and hands behind your head.",
+    "Keep a slight bend in your knees and brace your core.",
+    "Hinge at the hips and lower your torso toward parallel.",
+    "Drive your hips forward to return to standing.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Push your hips back as if closing a door behind you.","Keep your spine neutral from head to tailbone throughout.","Stop the descent when your hamstrings reach their stretch limit."]
+},
+  "rp_bodyweight-lateral-raise":{
+  r:"bodyweight-lateral-raise",
+  im:["bodyweight-lateral-raise-start","bodyweight-lateral-raise-peak"],
+  m:["lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Stand upright with arms hanging at your sides.",
+    "Raise both arms out to the sides with a slight elbow bend until parallel with the floor.",
+    "Pause briefly at the top.",
+    "Lower slowly back to the starting position.",
+    "Repeat for the desired reps."
+  ],
+  t:["Lead with your elbows, not your hands.","Avoid shrugging your shoulders at the top.","Control the descent to maximize time under tension."]
+},
+  "rp_bodyweight-overhead-press":{
+  r:"bodyweight-overhead-press",
+  im:["bodyweight-overhead-press-start","bodyweight-overhead-press-peak"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your feet hip-width apart and your hands in loose fists at shoulder height, palms facing forward and elbows under the wrists.",
+    "Brace your core and squeeze your glutes so your ribs stay down.",
+    "Press both arms straight up until the elbows are fully extended and the upper arms are beside your ears.",
+    "Lower your hands back to shoulder height under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Finish with your hands directly over your shoulders, not in front of your face.",
+    "Do not lean back or arch your lower back to get the arms higher.",
+    "Once the pattern feels smooth, hold light dumbbells or a band to add load."
+  ]
+},
+  "m_reverse_lunge":{
+  r:"bodyweight-reverse-lunge",
+  im:["bodyweight-reverse-lunge-start","bodyweight-reverse-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your feet hip-width apart.",
+    "Step one leg back and lower your knee toward the floor.",
+    "Lower until your front thigh is parallel to the floor.",
+    "Push through your front heel to return to standing.",
+    "Repeat on both sides."
+  ],
+  t:["No weight needed -- focus on balance and a controlled descent.","Keep your torso upright instead of leaning forward.","Step back far enough that your front knee stays behind your toes."]
+},
+  "m_bodyweight_squat":{
+  r:"bodyweight-squat",
+  im:["bodyweight-squat-start","bodyweight-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with feet shoulder-width apart and arms extended forward.",
+    "Sit back and down by bending your hips and knees.",
+    "Lower until your thighs are parallel to the floor.",
+    "Drive through your heels to return to standing.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your weight spread across your whole foot.","Track your knees in line with your toes.","Keep your chest up to avoid rounding the upper back."]
+},
+  "rp_bow-pose":{
+  r:"bow-pose",
+  im:["bow-pose-main"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Lie face down with the arms beside the body and the forehead resting on the mat.",
+    "Bend the knees and take hold of the outside of both ankles.",
+    "Press the shins back into the hands so the chest and thighs lift away from the floor.",
+    "Hold the lifted position for the prescribed time, keeping the neck long and the gaze forward.",
+    "Release the ankles and lower down under control."
+  ],
+  t:[
+    "Drive the lift from the legs pressing into the hands, not from pulling with the arms.",
+    "Keep the knees roughly hip-width apart rather than letting them splay.",
+    "If the shoulders feel pinched, lift less and keep the chest open instead."
+  ]
+},
+  "m_box_jump":{
+  r:"box-jump",
+  im:["box-jump-start","box-jump-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand a foot in front of a sturdy box with feet shoulder-width.",
+    "Drop into a quarter-squat and swing the arms back.",
+    "Drive the arms up and explode off the floor onto the box.",
+    "Land softly with both feet flat and knees bent.",
+    "Step down — do not jump down — and reset."
+  ],
+  t:["Always step down — repeated drop-landings stress the Achilles.","Land softly with the whole foot, knees tracking over the toes.","Pick a box height you can clear cleanly without piking the hips."]
+},
+  "m_box_squat":{
+  r:"box-squat",
+  im:["box-squat-start","box-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand in front of a box or bench, feet shoulder-width apart, with your arms extended forward for balance.",
+    "Push your hips back and bend your knees, sitting back toward the box rather than straight down.",
+    "Touch the box lightly with your glutes without collapsing onto it.",
+    "Drive through your feet to stand back up, squeezing your glutes at the top.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Use a box height that lets your thighs reach about parallel to the floor and lower it as mobility improves.",
+    "Keep your weight through the middle of your feet — do not rock onto your toes.",
+    "Touch and go: fully relaxing onto the box loses core tension and stresses the spine."
+  ]
+},
+  "m_bulgarian_split_squat":{
+  r:"bulgarian-split-squat",
+  im:["bulgarian-split-squat-start","bulgarian-split-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand in front of a bench, place one foot behind you on the bench.",
+    "Hold dumbbells at your sides.",
+    "Lower your body until your front thigh is parallel to the floor.",
+    "Push through your front heel to stand back up.",
+    "Repeat on both sides."
+  ],
+  t:["Keep most of your weight on the front leg.","Track your front knee over your toes without letting it cave inward.","Square your hips forward and avoid rotating toward the bench."]
+},
+  "m_burpee":{
+  r:"burpees",
+  im:["burpees-main"],
+  m:["gluteus_maximus","pectoralis_major","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart.",
+    "Squat down and place the hands on the floor in front of you.",
+    "Jump or step the feet back into a plank, then perform a push-up.",
+    "Jump or step the feet forward to the hands.",
+    "Stand up and jump explosively, reaching the arms overhead."
+  ],
+  t:["Keep the back flat in the plank — do not let the hips sag.","Land softly from the jump.","Scale by stepping the feet back instead of jumping."]
+},
+  "rp_butterfly-stretch":{
+  r:"butterfly-stretch",
+  im:["butterfly-stretch-main"],
+  m:["adductors"],
+  lv:"beginner",
+  i:["Sit tall and press the soles of your feet together.","Let your knees drop out toward the floor.","Hold your feet and sit up tall.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Gently press the knees down with your elbows for more stretch.","Bring your heels closer to your body to increase intensity."]
+},
+  "rp_cable-bent-over-row":{
+  r:"cable-bent-over-row",
+  im:["cable-bent-over-row-start","cable-bent-over-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:["Attach a straight or V-bar to a low cable pulley.","Hinge at the hips with knees slightly bent.","Pull the handle toward your lower chest.","Squeeze your shoulder blades at the top.","Lower with control and repeat."],
+  t:["Hold the hinge position steady instead of standing up as you pull.","Keep your back flat from head to hips throughout.","Resist the cable's pull on the way back to full stretch."]
+},
+  "db_Cable_Chest_Press":{
+  r:"cable-chest-press",
+  im:["cable-chest-press-start","cable-chest-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Set the cables to chest height and face away from the machine.",
+    "Grip a handle in each hand and step forward into a staggered stance.",
+    "Press the handles forward until your arms are extended.",
+    "Squeeze your chest at the top.",
+    "Return under control and repeat."
+  ],
+  t:["Press both handles evenly to avoid twisting your torso.","Brace your core against the backward pull of the stack.","Step forward enough that the cables stay taut throughout each rep."]
+},
+  "m_cable_crunch":{
+  r:"cable-crunch",
+  im:["cable-crunch-start","cable-crunch-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Kneel in front of a cable machine with a rope attachment at the top.",
+    "Hold the rope near your forehead with elbows bent.",
+    "Crunch down by flexing your spine and bringing your elbows to your thighs.",
+    "Squeeze your abs hard at the bottom.",
+    "Return to the start position and repeat."
+  ],
+  t:["Avoid pulling the rope down with your arms.","Keep your hips fixed so movement comes from the spine.","Exhale fully as you crunch down."]
+},
+  "m_cable_curl":{
+  r:"cable-curl",
+  im:["cable-curl-start","cable-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:["Stand facing a low cable pulley with a straight bar or EZ-bar attachment.","Grip the bar with an underhand grip, elbows at your sides.","Curl the bar up toward your shoulders.","Lower with control.","Repeat."],
+  t:["Keep your elbows from drifting forward as you curl.","Straighten your arms fully at the bottom of each rep.","Avoid leaning back to help lift the weight."]
+},
+  "m_cable_external_rotation":{
+  r:"cable-external-rotation",
+  im:["cable-external-rotation-start","cable-external-rotation-peak"],
+  m:["infraspinatus_teres_minor"],
+  lv:"intermediate",
+  i:[
+    "Set a cable pulley to elbow height and grip the handle.",
+    "Stand side-on to the machine with your working elbow bent at 90 degrees.",
+    "Keep your elbow glued to your side and rotate your forearm outward.",
+    "Pause at the end of the movement.",
+    "Return under control. Complete reps on one side, then switch."
+  ],
+  t:["Use a light weight to keep the rotation strict and controlled.","Keep your wrist straight and in line with your forearm.","Avoid shrugging your shoulder or twisting your torso during the movement."]
+},
+  "m_cable_crossover":{
+  r:"cable-fly",
+  im:["cable-fly-start","cable-fly-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Stand between two cable columns with handles attached to high pulleys.",
+    "With a slight bend in your elbows, open your arms wide.",
+    "Bring your hands together in front of your chest in a hugging motion.",
+    "Slowly return to the starting position.",
+    "Repeat."
+  ],
+  t:["Maintain the same elbow bend throughout; do not press the weight.","Step one foot forward for a stable, balanced stance.","Control the stretch; do not let the cables yank your arms back."]
+},
+  "m_cable_front_raise":{
+  r:"cable-front-raise",
+  im:["cable-front-raise-start","cable-front-raise-peak"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Stand facing away from a low cable pulley with a handle attachment.",
+    "Hold the handle with arm extended at your thigh.",
+    "Raise your arm forward to shoulder height keeping it straight.",
+    "Pause at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Avoid swinging or using momentum to lift the handle.","Keep your torso upright; do not lean back as the arm rises.","Brace your core and keep your wrist neutral throughout."]
+},
+  "m_cable_hammer_curl":{
+  r:"cable-hammer-curl",
+  im:["cable-hammer-curl-start","cable-hammer-curl-peak"],
+  m:["biceps_brachii","brachialis","brachioradialis"],
+  lv:"intermediate",
+  i:[
+    "Attach a rope to a low cable pulley and stand facing the machine.",
+    "Grip the rope with a neutral (hammer) grip, palms facing each other.",
+    "Curl the rope upward toward your shoulders, keeping elbows pinned at your sides.",
+    "Squeeze at the top, then lower slowly to full extension.",
+    "Repeat for the desired reps."
+  ],
+  t:["Keep your elbows stationary throughout the movement.","Pull the rope ends apart slightly at the top to increase contraction.","Avoid swinging the torso."]
+},
+  "rp_cable-kickback":{
+  r:"cable-kickback",
+  im:["cable-kickback-start","cable-kickback-peak"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Attach an ankle cuff to a low cable pulley and fasten it around one ankle.",
+    "Stand facing the machine, holding the frame lightly for balance, and hinge slightly forward at the hips.",
+    "Kick the cuffed leg straight back, extending the hip fully while keeping the knee nearly straight.",
+    "Squeeze the glute at full hip extension, then return the foot slowly to the start.",
+    "Complete all reps on one side before switching."
+  ],
+  t:["Lead with the heel to maximize glute activation over hamstrings.","Keep the hips square; avoid rotating the pelvis as the leg kicks back.","The movement comes entirely from the hip — keep the back and torso still."]
+},
+  "m_cable_lateral_raise":{
+  r:"cable-lateral-raise",
+  im:["cable-lateral-raise-start","cable-lateral-raise-peak"],
+  m:["lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Stand sideways to a low pulley and grip the handle with the hand farther from the machine.",
+    "Keep a soft bend in the elbow and let the cable run across the front of your body.",
+    "Raise the arm out to the side until parallel to the floor.",
+    "Lower under control. Complete reps per side, then switch.",
+    "Maintain tension — do not let the weight rest at the bottom."
+  ],
+  t:["Lead with the elbow, not the hand.","Pause briefly at the top, do not swing.","Use a lighter load than for dumbbell — cable tension is constant."]
+},
+  "m_overhead_cable_tricep_extension":{
+  r:"cable-overhead-tricep-extension",
+  im:["cable-overhead-tricep-extension-start","cable-overhead-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Attach a rope to the low pulley and select a light weight.",
+    "Take the rope in both hands, turn away from the stack and step forward into a staggered stance so the cable pulls you back.",
+    "Raise the rope overhead with your elbows bent and your upper arms close to your ears, so your hands are behind your head.",
+    "Brace your trunk and keep your upper arms still, then straighten your elbows to push the rope up until your arms are fully extended overhead.",
+    "Pause briefly at the top, then bend your elbows to lower the rope back behind your head under control.",
+    "Repeat for the planned repetitions."
+  ],
+  t:[
+    "Keep the elbows pointing forward and the upper arms still; letting them flare out or drift turns the extension into a press.",
+    "Step far enough forward that the cable holds you steady, and avoid arching your lower back as the arms go overhead.",
+    "Use a weight you can control through the full stretch; heavy loads pull the elbows apart."
+  ]
+},
+  "m_pallof_press":{
+  r:"cable-pallof-press",
+  im:["cable-pallof-press-start","cable-pallof-press-peak"],
+  m:["obliques","transverse_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Set a cable at chest height and take the handle in both hands, standing side-on to the machine.",
+    "Step away until there is real tension on the cable, with your feet about shoulder-width apart and knees softly bent.",
+    "Bring the handle to the centre of your chest and brace your trunk and glutes.",
+    "Press the handle straight out in front of you until your arms are extended, resisting the pull that wants to rotate you toward the machine.",
+    "Hold the extended position for a moment, then bring the handle back to your chest under control.",
+    "Complete the desired reps, then turn around and repeat facing the other way."
+  ],
+  t:[
+    "Nothing should rotate. If your shoulders turn toward the cable as you press, reduce the weight — the point is the rotation that does not happen.",
+    "The further you step from the machine, the longer the lever and the harder it gets, so you can change difficulty without touching the weight stack.",
+    "Keep your arms level with your chest and your shoulders down; letting the handle drift up turns it into a front raise."
+  ]
+},
+  "m_cable_pull_through":{
+  r:"cable-pull-through",
+  im:["cable-pull-through-start","cable-pull-through-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Attach a rope to the low pulley and stand facing away from the machine with the rope between the legs.",
+    "Step forward until the cable is taut, then brace the trunk and soften the knees.",
+    "Push the hips back while keeping the spine neutral and the arms long.",
+    "Drive the hips forward and squeeze the glutes to stand tall.",
+    "Reverse into the next hinge without letting the weight stack slam down."
+  ],
+  t:["Think hips back and hips through; the arms only hold the rope.","Keep the shins nearly vertical so the movement stays a hinge rather than a squat.","Finish tall without leaning backwards at lockout."]
+},
+  "m_cable_rear_delt_fly":{
+  r:"cable-reverse-fly",
+  im:["cable-reverse-fly-start","cable-reverse-fly-peak"],
+  m:["posterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Set both pulleys at about shoulder height and stand centred between the two cable towers.",
+    "Take the left handle in your right hand and the right handle in your left hand, so the cables cross in front of you.",
+    "Stand tall with your arms reaching forward at shoulder height and a slight bend in the elbows.",
+    "Sweep your arms out and back in a wide arc, leading with the elbows, until they are in line with your shoulders.",
+    "Squeeze your shoulder blades together briefly without arching your lower back.",
+    "Bring the handles back to the crossed start position slowly and repeat for the planned repetitions."
+  ],
+  t:[
+    "Keep the elbows soft and fixed; bending and straightening them turns the fly into a row.",
+    "Keep your shoulders down and your neck relaxed so the rear deltoids do the work, not the upper trapezius.",
+    "Use a light weight and a slow return; the cables pull hardest at the end of the arc, so control that position."
+  ]
+},
+  "m_cable_tricep_kickback":{
+  r:"cable-tricep-kickback",
+  im:["cable-tricep-kickback-start","cable-tricep-kickback-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Attach a handle to a low cable and hinge forward at the hips.",
+    "Tuck your upper arm against your side with elbow bent 90 degrees.",
+    "Extend your elbow to push the handle back behind you.",
+    "Squeeze your triceps at the end of the movement.",
+    "Return under control. Complete reps on one side, then switch."
+  ],
+  t:["Move only your forearm; keep the upper arm completely still.","Avoid rounding your back while holding the hinged position.","Use a light weight to reach full lockout without swinging."]
+},
+  "m_cable_upright_row":{
+  r:"cable-upright-row",
+  im:["cable-upright-row-start","cable-upright-row-peak"],
+  m:["lateral_deltoid","trapezius"],
+  lv:"intermediate",
+  i:["Stand in front of a cable machine and grip a straight bar or rope at thigh height.","Pull the bar up toward your chin, leading with your elbows.","Lower under control.","Repeat."],
+  t:["Keep elbows higher than your wrists.","Avoid shrugging excessively."]
+},
+  "db_Cable_Wrist_Curl":{
+  r:"cable-wrist-curl",
+  im:["cable-wrist-curl-start","cable-wrist-curl-peak"],
+  m:["forearm_flexors"],
+  lv:"intermediate",
+  i:[
+    "Attach a short straight bar to a low cable pulley and sit on a flat bench facing the pulley, feet flat on the floor.",
+    "Take the bar with an underhand grip, palms facing up, hands about shoulder-width apart.",
+    "Rest your forearms on your thighs so that your wrists and hands reach just past your knees.",
+    "Let the cable pull your wrists down until you feel a stretch in your forearms.",
+    "Curl the bar up by flexing your wrists, keeping your forearms on your thighs.",
+    "Lower the bar under control and repeat for the planned repetitions."
+  ],
+  t:["Move only at the wrists; keep your forearms pressed against your thighs.","Perform the reps slowly to avoid straining your wrists.","Pause briefly at the top of each rep for a stronger contraction."]
+},
+  "rp_calf-raise-hold":{
+  r:"calf-raise-hold",
+  im:["calf-raise-hold-main"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your feet about hip-width apart and your arms relaxed at your sides.",
+    "Push through the balls of your feet and rise onto your toes as high as you can.",
+    "Keep your knees straight and your weight over the middle of your feet, not rolling out to the little toes.",
+    "Stop at the top and hold the position, heels as high as possible.",
+    "Keep your hips level, your chest tall and your breathing slow while you hold for the planned time.",
+    "Lower your heels slowly to the floor and rest."
+  ],
+  t:[
+    "Hold on to a wall or a rack with one hand if you wobble; the aim is the calf contraction, not the balance.",
+    "Do not let the heels sink during the hold; if they drop, end the set instead of bouncing back up.",
+    "Add a pair of dumbbells or a loaded backpack once you can hold bodyweight for a full minute."
+  ]
+},
+  "rp_camel-pose":{
+  r:"camel-pose",
+  im:["camel-pose-main"],
+  m:["erector_spinae","hip_flexors"],
+  lv:"intermediate",
+  i:[
+    "Kneel with the knees hip-width apart and the hips stacked over the knees.",
+    "Place the hands on the back of the pelvis with the fingers pointing down and lift the chest.",
+    "Press the hips forward and arch back, reaching for the heels if the position stays comfortable.",
+    "Hold the pose for the prescribed time, keeping the neck in line with the spine.",
+    "Bring the hands back to the pelvis and come up chest-first."
+  ],
+  t:[
+    "Keep the hips over the knees; letting them travel back turns the pose into a collapse.",
+    "Tuck the toes under and rest the hands on raised heels if the full reach is too deep.",
+    "Come out slowly: lifting the head first is what usually makes people dizzy."
+  ]
+},
+  "rp_captains-chair-knee-raise":{
+  r:"captains-chair-knee-raise",
+  im:["captains-chair-knee-raise-start","captains-chair-knee-raise-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Position yourself in the captain's chair with your back flat against the pad and forearms on the armrests.",
+    "Let your legs hang straight down.",
+    "Engage your core and raise your knees toward your chest.",
+    "Hold briefly at the top, then lower slowly to the starting position.",
+    "Repeat for the desired reps."
+  ],
+  t:["Avoid swinging the legs for momentum.","Exhale as you raise your knees.","Keep your back pressed against the pad throughout."]
+},
+  "rp_captains-chair-leg-raise":{
+  r:"captains-chair-leg-raise",
+  im:["captains-chair-leg-raise-start","captains-chair-leg-raise-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Position yourself in the captain's chair with your back flat against the pad and forearms on the armrests.",
+    "Let your legs hang straight down.",
+    "Keeping your legs straight, raise them until parallel with the floor or higher.",
+    "Hold briefly at the top, then lower slowly.",
+    "Repeat for the desired reps."
+  ],
+  t:["Keep your legs as straight as possible throughout.","Avoid swinging — control the movement with your core.","For less difficulty, bend the knees slightly."]
+},
+  "rp_cat-cow":{
+  r:"cat-cow",
+  im:["cat-cow-main"],
+  m:["erector_spinae","rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Start on all fours with the hands under the shoulders and the knees under the hips.",
+    "Exhale and round the spine towards the ceiling, tucking the tailbone and letting the head drop.",
+    "Inhale and reverse it: let the belly sink, lift the chest and tailbone, and look slightly forward.",
+    "Move between the two shapes slowly, one breath per position.",
+    "Finish in a neutral spine and sit back onto the heels."
+  ],
+  t:[
+    "Let the breath set the tempo rather than rushing between the two positions.",
+    "Keep the hands pressing evenly so the shoulders do not collapse towards the floor.",
+    "Move the whole spine, including the neck, instead of hinging only at the lower back."
+  ]
+},
+  "rp_cat-stretch":{
+  r:"cat-stretch",
+  im:["cat-stretch-main"],
+  m:["erector_spinae"],
+  lv:"beginner",
+  i:["Start on all fours, hands under shoulders and knees under hips.","Round your spine up toward the ceiling.","Tuck your chin toward your chest.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Push the floor away with your hands to spread the shoulder blades.","Relax and keep breathing throughout."]
+},
+  "rp_chair-pose":{
+  r:"chair-pose",
+  im:["chair-pose-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet together or hip-width apart and the weight in the heels.",
+    "Bend the knees and send the hips back as if sitting down onto a chair.",
+    "Raise the arms overhead beside the ears, keeping the ribs from flaring.",
+    "Hold the position for the prescribed time with the chest lifted and the knees tracking over the toes.",
+    "Press through the heels to stand back up."
+  ],
+  t:[
+    "Keep enough weight in the heels that you could lift the toes.",
+    "Take the arms slightly forward if raising them fully makes the lower back arch.",
+    "Sink lower for more quadriceps work, but only while the heels stay down."
+  ]
+},
+  "rp_cheat-curl":{
+  r:"cheat-curl",
+  im:["cheat-curl-start","cheat-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand holding weight at thigh level with an underhand grip.",
+    "Use a slight hip drive to start the curl.",
+    "Curl the weight up toward your shoulders explosively.",
+    "Lower the weight slowly under control through the full range.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep the hip drive small so your biceps still do most of the work.","Avoid leaning back excessively to protect your lower back.","Keep your elbows close to your torso throughout the curl."]
+},
+  "m_chest_press_machine":{
+  r:"chest-press-machine",
+  im:["chest-press-machine-start","chest-press-machine-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:["Sit in the machine with your back flat against the pad.","Grip the handles at chest level.","Push the handles forward until your arms are fully extended.","Slowly return to the starting position.","Repeat."],
+  t:["Adjust the seat so the handles line up with mid-chest.","Keep your shoulder blades pulled back against the pad as you press.","Press to full extension without forcefully locking your elbows."]
+},
+  "m_chest_supported_dumbbell_row":{
+  r:"chest-supported-db-row",
+  im:["chest-supported-db-row-start","chest-supported-db-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:["Lie face-down on an incline bench with dumbbells hanging beneath.","Row the dumbbells up to your sides.","Squeeze at the top, then lower.","Repeat."],
+  t:["The chest support eliminates back fatigue.","Focus on squeezing the shoulder blades together."]
+},
+  "rp_chest-supported-dumbbell-shrug":{
+  r:"chest-supported-dumbbell-shrug",
+  im:["chest-supported-dumbbell-shrug-start","chest-supported-dumbbell-shrug-peak"],
+  m:["trapezius"],
+  lv:"intermediate",
+  i:[
+    "Set an incline bench to about 30 degrees.",
+    "Lie face down on the bench holding dumbbells at arm's length.",
+    "Shrug your shoulders up and back toward your ears.",
+    "Squeeze your upper traps at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Shrug up and back toward your ears rather than straight up.","Keep your chest pinned to the pad so you cannot use body english.","Pause and squeeze at the top before lowering under control."]
+},
+  "rp_chest-supported-kettlebell-row":{
+  r:"chest-supported-kettlebell-row",
+  im:["chest-supported-kettlebell-row-start","chest-supported-kettlebell-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"beginner",
+  i:[
+    "Lie face down on an incline bench, allowing your arms to hang freely with a kettlebell in each hand.",
+    "Brace your core and retract your shoulder blades.",
+    "Pull the kettlebells towards your hips, squeezing your shoulder blades together.",
+    "Pause briefly at the top, feeling the contraction in your back.",
+    "Slowly lower the kettlebells back to the starting position with control."
+  ],
+  t:["Maintain a stable torso throughout the movement; avoid rocking.","Focus on initiating the pull with your back muscles, not just your arms.","Keep your elbows close to your body to emphasize the lats."]
+},
+  "rp_chest-supported-machine-row":{
+  r:"chest-supported-machine-row",
+  im:["chest-supported-machine-row-start","chest-supported-machine-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"beginner",
+  i:[
+    "Adjust the seat so the handles sit at lower-chest height, then sit with your chest against the pad and your feet planted.",
+    "Reach forward and take the handles with your arms extended and your shoulders relaxed.",
+    "Brace your trunk, then pull the handles back by driving your elbows behind you.",
+    "Squeeze your shoulder blades together at the end of the pull without lifting your chest off the pad.",
+    "Pause briefly, then extend your arms to return the handles forward under control.",
+    "Repeat for the planned repetitions, keeping your chest on the pad throughout."
+  ],
+  t:[
+    "Pull with the elbows rather than the hands, so the lats and mid-back lead and the biceps assist.",
+    "Keep the chest on the pad and the shoulders down; shrugging or leaning back turns the row into an upper trapezius pull.",
+    "Let the shoulder blades spread forward at the start of each repetition to get a full stretch before the next pull."
+  ]
+},
+  "rp_chest-supported-smith-machine-row":{
+  r:"chest-supported-smith-machine-row",
+  im:["chest-supported-smith-machine-row-start","chest-supported-smith-machine-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"beginner",
+  i:[
+    "Set an incline bench inside the Smith machine facing the bar, and set the bar low enough that your arms hang straight when you lean on the pad.",
+    "Stand astride the bench with your feet planted and your chest resting against the top of the pad.",
+    "Take an overhand grip a little wider than shoulder-width and unhook the bar with your arms extended.",
+    "Pull the bar up to your lower chest, leading with your elbows and squeezing the shoulder blades together at the top.",
+    "Lower the bar under control until your arms are straight again, and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Keep your chest on the pad for every repetition. The moment you push off it to move the weight you have turned this back into a bent-over row and given up the reason for the setup.",
+    "Lead with the elbows and stop when they pass your torso. Pulling further only rolls the shoulders forward and the fixed bar path leaves nowhere for them to go.",
+    "Because your lower back is doing nothing here, this is the row to use on a day when a bent-over row is not an option -- match the weight to what your back can pull, not to what your legs could brace."
+  ]
+},
+  "rp_childs-pose":{
+  r:"childs-pose",
+  im:["childs-pose-main"],
+  m:["erector_spinae","latissimus_dorsi"],
+  lv:"beginner",
+  i:["Kneel and sit your hips back toward your heels.","Fold your torso forward over your thighs.","Reach both arms out long on the floor in front.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Spread your knees wider to rest your chest lower.","Relax and keep breathing throughout."]
+},
+  "rp_chin-tuck-hold":{
+  r:"chin-tuck-hold",
+  im:["chin-tuck-hold-main"],
+  m:["trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand or sit tall with your shoulders relaxed.",
+    "Pull your chin straight back, creating a double chin.",
+    "Keep your head level without tilting.",
+    "Hold the position for the desired duration.",
+    "Release and repeat for multiple sets."
+  ],
+  t:["Imagine sliding your head back over your spine, not nodding down.","Keep your gaze level and your breathing relaxed."]
+},
+  "m_chinup":{
+  r:"chin-ups",
+  im:["chin-ups-start","chin-ups-peak"],
+  m:["biceps_brachii","latissimus_dorsi"],
+  lv:"intermediate",
+  i:["Hang from a bar with a shoulder-width underhand grip.","Pull yourself up until chin is above the bar.","Lower under control.","Repeat."],
+  t:["Keep the core tight throughout.","Avoid excessive swinging."]
+},
+  "m_clamshell":{
+  r:"clamshells",
+  im:["clamshells-start","clamshells-peak"],
+  m:["abductors","gluteus_medius"],
+  lv:"intermediate",
+  i:[
+    "Lie on your side with knees bent and stacked on top of each other.",
+    "Keep your feet together and hips stacked.",
+    "Open your top knee toward the ceiling without rotating your hips.",
+    "Squeeze your outer glute at the top.",
+    "Lower under control. Complete reps on one side, then switch."
+  ],
+  t:["Place a hand on your top hip to check for unwanted rolling.","Keep the movement small and controlled rather than forcing the knee high.","Rest your head on your lower arm to keep your spine neutral."]
+},
+  "rp_clamshells-hold":{
+  r:"clamshells-hold",
+  im:["clamshells-hold-main"],
+  m:["abductors","gluteus_medius"],
+  lv:"intermediate",
+  i:[
+    "Lie on one side with the hips and knees bent about 45 and 90 degrees, heels together and knees stacked.",
+    "Stack the shoulders and hips vertically and brace the trunk so the pelvis cannot roll backwards.",
+    "Open the upper knee as far as it goes without the pelvis rotating, keeping the heels touching.",
+    "Hold that open position for the prescribed time, breathing normally.",
+    "Lower the knee under control and repeat on the other side."
+  ],
+  t:[
+    "Stop the lift where the pelvis starts to roll back; the range is smaller than most people expect.",
+    "Keep the heels pressed together so the movement stays in the hip rather than the ankle.",
+    "Add a loop band above the knees only once the pelvis stays perfectly still."
+  ]
+},
+  "rp_clap-push-ups":{
+  r:"clap-push-ups",
+  im:["clap-push-ups-start","clap-push-ups-peak"],
+  m:["pectoralis_major"],
+  lv:"advanced",
+  i:["Begin in a standard push-up position.","Lower your chest to the floor.","Explosively push up so hands leave the ground.","Clap your hands together and land softly, returning to start.","Repeat."],
+  t:["Land with soft elbows to absorb impact.","Ensure you have enough upper body strength before attempting."]
+},
+  "db_Clean":{
+  r:"clean",
+  im:["clean-start","clean-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand over a loaded barbell with feet hip-width apart.",
+    "Grip the bar just outside your knees with an overhand grip.",
+    "Drive explosively through your legs and extend your hips.",
+    "Pull yourself under the bar and catch it on your front deltoids.",
+    "Stand fully upright to complete the lift."
+  ],
+  t:["Keep the bar close to your body as it travels up.","Finish your leg drive fully before pulling under the bar.","Catch with your elbows high so the bar rests on your shoulders."]
+},
+  "m_clean_and_jerk":{
+  r:"clean-and-jerk",
+  im:["clean-and-jerk-start","clean-and-jerk-peak"],
+  m:["anterior_deltoid","gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Pull a loaded barbell from the floor to your shoulders as in a clean.",
+    "Stand fully with the bar racked on your front delts.",
+    "Dip slightly and drive the bar overhead explosively.",
+    "Drop into a partial squat under the bar as your arms lock out overhead, feet staying about hip-width apart.",
+    "Stand up fully and hold the bar steady overhead before lowering it."
+  ],
+  t:["Stand fully and reset your position before starting the jerk.","Drive the bar up with your legs, not just your arms.","Lock your arms out as you drop under the bar, then stand and hold the finish briefly."]
+},
+  "db_Close-Grip_Standing_Barbell_Curl":{
+  r:"close-grip-barbell-curl",
+  im:["close-grip-barbell-curl-start","close-grip-barbell-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand holding a barbell with an underhand grip, hands closer than shoulder-width apart.",
+    "Start with the bar at the thighs, arms extended, elbows tucked to the sides.",
+    "Curl the bar up to the shoulders by flexing the elbows.",
+    "Squeeze the biceps at the top, then lower under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Keep the elbows pinned to the sides — do not let them drift forward.","If the narrow grip bothers your wrists, use an EZ-bar."]
+},
+  "m_close_grip_bench_press":{
+  r:"close-grip-bench-press",
+  im:["close-grip-bench-press-start","close-grip-bench-press-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:["Lie on a flat bench and grip the barbell with hands shoulder-width apart.","Lower the bar to your lower chest keeping elbows close to your sides.","Press back up to full extension.","Repeat."],
+  t:["Keep elbows tucked to maximize triceps activation.","Avoid too-narrow a grip to prevent wrist strain."]
+},
+  "rp_close-grip-db-bench-press":{
+  r:"close-grip-db-bench-press",
+  im:["close-grip-db-bench-press-start","close-grip-db-bench-press-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:["Lie on a flat bench and hold two dumbbells together over your chest.","Lower them to your chest keeping elbows close.","Press back up.","Repeat."],
+  t:["Press the dumbbells together throughout the movement.","Keep elbows tucked."]
+},
+  "db_Close-Grip_EZ-Bar_Press":{
+  r:"close-grip-ez-bar-bench-press",
+  im:["close-grip-ez-bar-bench-press-start","close-grip-ez-bar-bench-press-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:["Lie on a flat bench and grip the inner curves of the EZ-bar.","Lower the bar to your chest with elbows tucked.","Press back up to full extension.","Repeat."],
+  t:["The EZ-bar reduces wrist discomfort.","Keep the movement controlled."]
+},
+  "db_Close-Grip_EZ_Bar_Curl":{
+  r:"close-grip-ez-bar-curl",
+  im:["close-grip-ez-bar-curl-start","close-grip-ez-bar-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand holding an EZ-bar with hands on the inner bends, palms up.",
+    "Keep the elbows tucked at the sides.",
+    "Curl the bar up to shoulder level, squeezing the biceps.",
+    "Lower under control to a full stretch.",
+    "Repeat for the prescribed reps."
+  ],
+  t:["Keep the elbows pinned — do not let them flare forward.","Squeeze hard at the top.","Avoid swinging the torso for momentum."]
+},
+  "rp_close-grip-incline-bench":{
+  r:"close-grip-incline-bench",
+  im:["close-grip-incline-bench-start","close-grip-incline-bench-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:["Set bench to an incline. Grip the barbell with hands shoulder-width or closer.","Lower the bar to your upper chest.","Press back up.","Repeat."],
+  t:["The incline increases the stretch on the long head of the triceps.","Tuck elbows to keep the focus on triceps."]
+},
+  "m_close_grip_lat_pulldown":{
+  r:"close-grip-lat-pulldown",
+  im:["close-grip-lat-pulldown-start","close-grip-lat-pulldown-peak"],
+  m:["latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Sit at a lat pulldown machine and secure your thighs under the pad.",
+    "Grip the close-grip handle with palms facing each other.",
+    "Pull the handle down to your upper chest.",
+    "Squeeze your lats at the bottom.",
+    "Return under control and repeat."
+  ],
+  t:["Lean back only slightly, not excessively.","Avoid using momentum to pull the handle down.","Drive your elbows down and back, not just your hands."]
+},
+  "m_close_grip_pullup":{
+  r:"close-grip-pull-ups",
+  im:["close-grip-pull-ups-start","close-grip-pull-ups-peak"],
+  m:["biceps_brachii","latissimus_dorsi"],
+  lv:"intermediate",
+  i:["Hang from a pull-up bar with hands shoulder-width or narrower, palms away.","Pull yourself up until chin clears the bar.","Lower under control.","Repeat."],
+  t:["The narrow grip increases biceps involvement.","Avoid kipping for strength development."]
+},
+  "m_close_grip_pushup":{
+  r:"close-grip-push-ups",
+  im:["close-grip-push-ups-start","close-grip-push-ups-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Assume a push-up position with hands directly under your shoulders.",
+    "Keep your elbows tucked close to your ribs.",
+    "Lower your chest toward the floor.",
+    "Press back up to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your elbows tracking backward, not flared out.","Maintain a rigid plank position throughout.","Slow the descent for greater triceps activation."]
+},
+  "rp_close-stance-leg-press":{
+  r:"close-stance-leg-press",
+  im:["close-stance-leg-press-start","close-stance-leg-press-peak"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Set the seat and back pad so your lower back stays supported throughout the repetition.",
+    "Place your feet close together near the middle of the platform, with the toes and knees pointing along the same line.",
+    "Lower the sled by bending the knees and hips while keeping both feet flat and the knees tracking over the toes.",
+    "Press the platform away through the whole foot until the legs are extended without snapping the knees straight.",
+    "Return under control and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Use only as narrow a stance as lets the knees track comfortably over the toes.",
+    "Keep the heels down and avoid letting the knees collapse inward as the sled descends.",
+    "Do not trade pelvic position for depth; stop before the lower back starts to round off the pad."
+  ]
+},
+  "rp_cobra-stretch":{
+  r:"cobra-stretch",
+  im:["cobra-stretch-main"],
+  m:["rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Lie face down with your hands under your shoulders.",
+    "Press through your hands to lift your chest off the floor.",
+    "Keep your hips and legs on the floor, shoulders relaxed.",
+    "Hold for 20 to 30 seconds, breathing steadily."
+  ],
+  t:["Keep your elbows slightly bent — do not force full extension.","Draw your shoulders down away from your ears."]
+},
+  "db_Cocoons":{
+  r:"cocoons",
+  im:["cocoons-start","cocoons-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie face-up on the floor with arms extended overhead and legs extended, hovering slightly off the floor.",
+    "Simultaneously tuck the knees toward the chest and sweep the arms forward into a crunch.",
+    "Try to touch the hands to the shins at the top.",
+    "Reverse the motion smoothly, re-extending arms and legs back to the hover.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Feet and hands never touch the floor between reps — that's the whole drill.","Exhale sharply at the top of the tuck."]
+},
+  "rp_commando-pull-up":{
+  r:"commando-pull-up",
+  im:["commando-pull-up-start","commando-pull-up-peak"],
+  m:["biceps_brachii","latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Grip the bar with the hands one in front of the other, palms facing each other, and hang with the arms straight and the body turned sideways.",
+    "Brace the trunk and pull the shoulder blades down to start the movement.",
+    "Pull yourself up, driving the elbows down, until your head clears the bar on one side of it.",
+    "Pause briefly at the top with the chest close to the bar.",
+    "Lower under control to a full hang.",
+    "Take the head to the other side of the bar on the next repetition, or swap the hand positions each set."
+  ],
+  t:[
+    "Keep the legs and trunk still; swinging turns the pull into a kip.",
+    "Alternate the sides evenly so both arms and lats do the same work.",
+    "Start with a few repetitions per set: the staggered grip is harder than a regular pull-up."
+  ]
+},
+  "m_concentration_curl":{
+  r:"concentration-curl",
+  im:["concentration-curl-start","concentration-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:["Sit on a bench with legs spread, holding a dumbbell in one hand.","Brace your elbow against the inside of your thigh.","Curl the dumbbell up toward your shoulder.","Lower with control.","Repeat on both sides."],
+  t:["Keep your upper arm vertical and let only the forearm move.","Avoid swinging your torso to help the weight up.","Match the reps on each arm to avoid muscle imbalances."]
+},
+  "rp_copenhagen-plank":{
+  r:"copenhagen-plank",
+  im:["copenhagen-plank-main"],
+  m:["adductors","obliques"],
+  lv:"advanced",
+  i:[
+    "Lie on your side next to a flat bench and place your top leg on it, with the inside of the foot or the lower part of the leg resting on the bench.",
+    "Prop yourself up on the elbow of your lower arm, directly under your shoulder.",
+    "Lift your hips so that your body forms a straight line from your head to your top foot, and let the lower leg hang or lift it toward the bench.",
+    "Keep your hips high and your trunk steady, and breathe evenly.",
+    "Hold for the planned time, then lower your hips back to the floor.",
+    "Rest, then switch sides."
+  ],
+  t:[
+    "Start with the top knee on the bench and a short lever; move the foot of the top leg onto the bench only when the hold feels easy.",
+    "Press your forearm into the floor and keep your shoulder away from your ear.",
+    "Stop if you feel a sharp pull in the groin; the adductors need a gentle build-up."
+  ]
+},
+  "rp_copenhagen-plank-raises":{
+  r:"copenhagen-plank-raises",
+  im:["copenhagen-plank-raises-start","copenhagen-plank-raises-peak"],
+  m:["adductors","obliques"],
+  lv:"advanced",
+  i:[
+    "Lie on your side next to a flat bench and place your top leg on it, with the knee or the inner foot resting on the bench.",
+    "Prop yourself up on the elbow of your lower arm, directly under the shoulder.",
+    "Lift your hips so that your body forms a straight line from your head to your top foot, with the lower leg hanging underneath.",
+    "Raise the lower leg up toward the bench until it nearly touches the top leg, keeping your hips high.",
+    "Lower the lower leg slowly without letting your hips drop, and repeat for the planned repetitions.",
+    "Rest, then switch sides."
+  ],
+  t:[
+    "Start with the top knee on the bench and a short lever; move the foot of the top leg onto the bench only when the raises feel easy.",
+    "Keep your hips high and your body in one line; dropping the hips takes the load off the inner thighs.",
+    "Move slowly and stop if you feel a sharp pull in the groin; the adductors need a gentle build-up."
+  ]
+},
+  "rp_cossack-squat":{
+  r:"cossack-squat",
+  im:["cossack-squat-start","cossack-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand in a wide stance with toes turned slightly out.",
+    "Shift your weight to one side, bending that knee and sinking into a deep squat.",
+    "Keep the trailing leg straight with the heel down and toes up.",
+    "Sink as low as your mobility allows, keeping the chest tall.",
+    "Drive through the bent leg back to center, then repeat to the other side."
+  ],
+  t:["Keep the working heel planted -- do not roll onto the toes.","Point the straight leg's toes up to keep tension in the adductors.","Hold a light weight at your chest for a counterbalance if needed."]
+},
+  "rp_cow-face-pose":{
+  r:"cow-face-pose",
+  im:["cow-face-pose-main"],
+  m:["gluteus_maximus","gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Sit on the floor and cross one knee directly over the other so the knees stack in the midline.",
+    "Walk the feet out towards the hips and settle both sit bones evenly on the floor.",
+    "Reach the arm on the top-knee side up and bend it behind the head, then reach the other arm up the back to clasp.",
+    "Hold the position for the prescribed time, keeping the chest open and the spine tall.",
+    "Release and repeat with the other leg and arm on top."
+  ],
+  t:[
+    "Sit on a folded blanket if one sit bone lifts off the floor.",
+    "Hold a strap between the hands when the fingers do not meet; forcing the clasp rounds the back.",
+    "Keep the top elbow pointing up rather than letting it drift out to the side."
+  ]
+},
+  "rp_crab-dips":{
+  r:"crab-dips",
+  im:["crab-dips-start","crab-dips-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Sit with the knees bent, the feet flat and the hands on the floor behind you, fingers pointing towards the heels.",
+    "Press into the hands and feet and lift the hips until the trunk is roughly level with the knees.",
+    "Bend the elbows straight back to lower the hips towards the floor without sitting down.",
+    "Push back up until the arms are straight, keeping the hips lifted.",
+    "Repeat for the desired number of repetitions and lower the hips to finish."
+  ],
+  t:["Keep the elbows pointing back, not flaring out to the sides.","Hold the hips high the whole set; letting them drop turns it into a rest.","Walk the feet further away for a longer lever and more triceps work."]
+},
+  "rp_crescent-lunge":{
+  r:"crescent-lunge",
+  im:["crescent-lunge-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Step one foot forward into a long stance with the back heel lifted and the toes pointing forward.",
+    "Bend the front knee to about ninety degrees so it stacks over the ankle.",
+    "Draw the back hip forward so both hip points face the front of the mat, then raise the arms overhead.",
+    "Hold the position for the prescribed time with the ribs down and the back leg straight.",
+    "Step the feet together and repeat on the other side."
+  ],
+  t:[
+    "Widen the stance sideways a little if balance is the limiting factor.",
+    "Press the back heel towards the wall behind you to keep the rear leg working.",
+    "Lower the arms to the hips if reaching overhead pulls the lower back into an arch."
+  ]
+},
+  "db_Cross-Body_Crunch":{
+  r:"cross-body-crunch",
+  im:["cross-body-crunch-start","cross-body-crunch-peak"],
+  m:["obliques"],
+  lv:"beginner",
+  i:[
+    "Lie face-up on the floor with knees bent and hands lightly behind the ears.",
+    "Crunch up and rotate, bringing the right elbow toward the left knee as the knee draws up.",
+    "Return to the starting position under control.",
+    "Repeat on the other side, alternating every rep."
+  ],
+  t:["Twist from the ribcage, not the arms; the elbows follow the shoulders.","Lower back stays on the floor throughout."]
+},
+  "m_cross_body_hammer_curl":{
+  r:"cross-body-hammer-curl",
+  im:["cross-body-hammer-curl-start","cross-body-hammer-curl-peak"],
+  m:["brachialis","brachioradialis"],
+  lv:"intermediate",
+  i:[
+    "Stand tall holding a dumbbell in each hand with a neutral grip.",
+    "Curl one dumbbell up across your body toward the opposite shoulder.",
+    "Keep your elbow stationary at your side.",
+    "Lower under control and repeat on the other side.",
+    "Continue alternating for the desired number of reps."
+  ],
+  t:["Keep your elbow pinned at your side throughout the curl.","Avoid swinging your torso to lift the weight.","Lower under control rather than letting the dumbbell drop."]
+},
+  "rp_cross-body-shoulder-stretch":{
+  r:"cross-body-shoulder-stretch",
+  im:["cross-body-shoulder-stretch-main"],
+  m:["posterior_deltoid"],
+  lv:"beginner",
+  i:["Stand tall and bring one straight arm across your chest.","Hook your other forearm under it.","Gently pull the arm closer to your chest.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Keep the stretching shoulder down, not shrugged.","Do not pull on the elbow joint itself."]
+},
+  "rp_crow-pose":{
+  r:"crow-pose",
+  im:["crow-pose-main"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"advanced",
+  i:[
+    "Squat with the feet close together and place the palms shoulder-width apart on the floor in front of you.",
+    "Bend the elbows straight back and set the knees high onto the backs of the upper arms.",
+    "Shift the weight forward onto the hands until the feet float off the floor.",
+    "Hold the balance for the prescribed time, rounding the upper back and looking slightly forward.",
+    "Lower the feet under control."
+  ],
+  t:[
+    "Look at the floor ahead of the hands, not back at the feet; the gaze drives the balance.",
+    "Place a cushion in front of you while you are learning to fall forward safely.",
+    "Grip the floor with the fingertips to stop the weight rolling into the wrists."
+  ]
+},
+  "m_crunch":{
+  r:"crunches",
+  im:["crunches-start","crunches-peak"],
+  m:["rectus_abdominis"],
+  lv:"beginner",
+  i:["Lie on your back with knees bent and hands behind your head.","Curl your upper body toward your knees, lifting your shoulder blades off the floor.","Squeeze your abs at the top.","Lower with control.","Repeat."],
+  t:["Avoid pulling on your neck with your hands.","Exhale as you curl up and inhale on the way down.","Keep your lower back pressed into the floor throughout."]
+},
+  "rp_cycling":{
+  r:"cycling",
+  im:["cycling-main"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Adjust the saddle so your knee is only slightly bent when the pedal is at the bottom of the stroke.",
+    "Sit on the saddle with your hands on the handlebars, elbows slightly bent and shoulders relaxed.",
+    "Place the balls of your feet over the pedal axles.",
+    "Push each pedal down and forward, then let it come up and over the top in a smooth circle.",
+    "Keep a steady cadence and choose a gear that lets you pedal without bouncing on the saddle.",
+    "Ride for the planned time or distance, easing the pace for the last few minutes to cool down."
+  ],
+  t:[
+    "Keep your knees tracking in line with your feet; knees that fall in or out usually mean the saddle or cleats need adjusting.",
+    "A higher cadence in an easier gear is kinder to the knees than grinding a hard gear slowly.",
+    "Keep your upper body relaxed and your back long rather than rounded or rocking from side to side."
+  ]
+},
+  "rp_dancer-pose":{
+  r:"dancer-pose",
+  im:["dancer-pose-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Stand tall and shift the weight onto one foot, keeping that knee soft.",
+    "Bend the other knee and take hold of the inside of that ankle behind you.",
+    "Press the lifted foot back into the hand and reach the opposite arm forward as the chest lifts.",
+    "Hold the shape for the prescribed time with the standing hip level and the gaze steady.",
+    "Release the foot and repeat on the other side."
+  ],
+  t:[
+    "Fix the eyes on one point ahead; a moving gaze is what usually breaks the balance.",
+    "Keep the lifted knee in line with the hip rather than letting it swing out sideways.",
+    "Use a strap around the lifted foot if the shoulder does not allow the direct grip."
+  ]
+},
+  "m_flat_dumbbell_bench_press":{
+  r:"db-bench-press",
+  im:["db-bench-press-start","db-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie on a flat bench holding a dumbbell in each hand at chest level.","Press the dumbbells up until your arms are fully extended.","Lower them slowly back to the start.","Repeat."],
+  t:["Keep wrists neutral throughout.","Squeeze your chest at the top of the movement."]
+},
+  "m_flat_dumbbell_fly":{
+  r:"db-fly",
+  im:["db-fly-start","db-fly-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:["Lie flat on a bench with dumbbells held above your chest, palms facing each other.","With a slight bend in the elbows, lower the dumbbells out to the sides.","Return to the start by squeezing your chest.","Repeat."],
+  t:["Keep a consistent bend in the elbows throughout.","Do not let the dumbbells go too low."]
+},
+  "rp_db-goblet-squat":{
+  r:"db-goblet-squat",
+  im:["db-goblet-squat-start","db-goblet-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with your feet slightly wider than shoulder-width and your toes turned out a little.",
+    "Hold one dumbbell vertically at your chest, with both hands cupped under the top end and your elbows pointing down.",
+    "Brace your trunk and sit your hips back and down, keeping your chest tall and the dumbbell close to your body.",
+    "Lower until your thighs are at least parallel to the floor, with your knees tracking over your toes and your heels flat.",
+    "Pause briefly in the bottom position, then drive through your whole foot to stand back up.",
+    "Repeat for the planned repetitions without letting the dumbbell drift away from your chest."
+  ],
+  t:[
+    "Keep your elbows inside your knees at the bottom; they can lightly press the knees out and help you sit deeper.",
+    "Let the dumbbell stay at the chest rather than sinking toward your stomach, or your back will round to compensate.",
+    "If your heels lift, raise them on a small plate or turn your toes out a little more until you can stay flat."
+  ]
+},
+  "rp_db-kickstand-deadlift":{
+  r:"db-kickstand-deadlift",
+  im:["db-kickstand-deadlift-start","db-kickstand-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Step one foot back so only the toes lightly touch the floor, and hinge at the hips with a flat back.",
+    "Hold a dumbbell in one hand, low beside the front foot.",
+    "Drive through the front heel and extend the hips to stand tall, the dumbbell at your side.",
+    "Keep most of your weight on the front foot throughout.",
+    "Hinge back down, lowering the dumbbell toward the floor with a flat back. Complete all reps, then switch sides."
+  ],
+  t:["Keep the dumbbell close to the shin on the descent.","Stop when you feel a stretch in the front hamstring.","Complete all reps on one side before switching."]
+},
+  "m_dumbbell_lunge":{
+  r:"db-lunge",
+  im:["db-lunge-start","db-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:["Stand holding dumbbells at your sides.","Step forward with one foot and lower your back knee toward the floor.","Push off the front foot to return.","Alternate legs.","Repeat."],
+  t:["Keep your torso upright.","Front knee should track over your toes."]
+},
+  "rp_db-overhead-carry":{
+  r:"db-overhead-carry",
+  im:["db-overhead-carry-main"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Clean or press a dumbbell to a locked-out position directly above your shoulder.",
+    "Push the arm all the way up so the elbow is straight and the biceps is close to your ear.",
+    "Brace your ribs down rather than letting your lower back arch to hold the weight up.",
+    "Walk forward with controlled strides, keeping the dumbbell stacked over your shoulder and hip.",
+    "Keep your eyes forward — tipping your head back to watch the weight drags your posture with it.",
+    "Carry for the desired distance, lower under control, then repeat with the other arm."
+  ],
+  t:[
+    "Match the distance on both arms so the asymmetric load does not become an asymmetric adaptation.",
+    "A locked elbow is not optional. A soft elbow puts the whole load on the muscle instead of the skeleton and the set ends early.",
+    "If your ribs flare and your back arches, the weight is too heavy for your current overhead position — fix the position before adding load."
+  ]
+},
+  "m_dumbbell_preacher_curl":{
+  r:"db-preacher-curl",
+  im:["db-preacher-curl-start","db-preacher-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Adjust the seat so the armpits rest against the top of the pad and the upper arms lie flat along it.",
+    "Hold a dumbbell in each hand with an underhand grip and let the arms hang down along the pad.",
+    "Curl both dumbbells up toward the shoulders without lifting the elbows off the pad.",
+    "Squeeze the biceps briefly at the top.",
+    "Lower the dumbbells slowly until the arms are almost fully extended, then repeat."
+  ],
+  t:[
+    "Stop just short of full extension at the bottom to keep tension on the biceps and protect the elbows.",
+    "Keep the chest against the pad; leaning back lets the shoulders take over.",
+    "Lower the weights slowly; do not let them drop."
+  ]
+},
+  "m_dumbbell_pullover":{
+  r:"db-pullover",
+  im:["db-pullover-start","db-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on a flat bench with a dumbbell held above your chest, arms extended.",
+    "Lower the dumbbell behind your head in an arc, keeping slight bend in elbows.",
+    "Stretch until you feel tension in your lats and chest.",
+    "Pull the dumbbell back to the starting position.",
+    "Repeat."
+  ],
+  t:["Cup one end of the dumbbell with both hands for a secure grip.","Avoid excessive arching in your lower back during the stretch.","Lower only as far as your shoulder mobility comfortably allows."]
+},
+  "rp_db-reverse-curl":{
+  r:"db-reverse-curl",
+  im:["db-reverse-curl-start","db-reverse-curl-peak"],
+  m:["brachialis","forearm_extensors"],
+  lv:"beginner",
+  i:["Hold dumbbells with an overhand grip at your sides.","Curl them up to shoulder height.","Lower under control.","Repeat."],
+  t:["Keep wrists neutral throughout.","Controlled movement is key."]
+},
+  "m_reverse_wrist_curl":{
+  r:"db-reverse-wrist-curl",
+  im:["db-reverse-wrist-curl-start","db-reverse-wrist-curl-peak"],
+  m:["forearm_extensors"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench holding a dumbbell in each hand, forearms resting on your thighs, palms down.",
+    "Let both wrists drop, lowering the dumbbells toward the floor.",
+    "Lift the backs of your hands toward the ceiling by extending your wrists.",
+    "Squeeze at the top, then lower under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Use a much lighter load than for a regular wrist curl.","Move only at the wrist.","Squeeze the back of the forearm at the top."]
+},
+  "m_dumbbell_shrug":{
+  r:"db-shrug",
+  im:["db-shrug-start","db-shrug-peak"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:["Stand holding dumbbells at your sides.","Shrug your shoulders straight up as high as possible.","Hold briefly, then lower.","Repeat."],
+  t:["Do not roll your shoulders.","Focus on squeezing the traps at the top."]
+},
+  "m_dumbbell_skull_crusher":{
+  r:"db-skull-crusher",
+  im:["db-skull-crusher-start","db-skull-crusher-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:["Lie on a flat bench holding dumbbells over your chest.","Lower the dumbbells toward the sides of your head.","Extend your arms back up.","Repeat."],
+  t:["Keep elbows pointing toward the ceiling.","Use a controlled tempo."]
+},
+  "rp_db-somersault-squat":{
+  r:"db-somersault-squat",
+  im:["db-somersault-squat-start","db-somersault-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width holding a dumbbell in one hand at the shoulder.",
+    "Squat down while reaching the dumbbell forward and across the body.",
+    "Reach the bottom of the squat with the dumbbell extended past the opposite knee.",
+    "Drive through the heels to stand up, returning the dumbbell to the shoulder.",
+    "Complete reps per side, then switch."
+  ],
+  t:["Move slowly through the rotation to keep the spine controlled.","Use a light dumbbell — the long lever taxes the shoulder.","Push the knees out to keep the squat track stable."]
+},
+  "m_dumbbell_squat":{
+  r:"db-squat",
+  im:["db-squat-start","db-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with feet shoulder-width, a dumbbell in each hand at the sides.",
+    "Brace the core and keep the chest up.",
+    "Squat down by hinging at the hips and bending the knees.",
+    "Descend until the thighs are parallel or below.",
+    "Drive through the heels to stand back up."
+  ],
+  t:["Keep the chest up and the back flat throughout.","Push the knees out in line with the toes.","Use straps if grip becomes the limiting factor."]
+},
+  "rp_db-step-up-to-balance":{
+  r:"db-step-up-to-balance",
+  im:["db-step-up-to-balance-start","db-step-up-to-balance-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand facing a low, stable step or bench with a dumbbell in each hand, arms hanging at your sides.",
+    "Place one foot flat on top of the step.",
+    "Press through the whole of the front foot and straighten that leg to lift your body onto the step.",
+    "As you rise, drive the other knee up in front of you until the thigh is about hip height.",
+    "Stand tall on the working leg and hold the knee-up position for a moment without leaning back.",
+    "Lower the free foot back to the floor under control, then step the working leg down as well and repeat; switch legs after the planned repetitions."
+  ],
+  t:[
+    "Keep the weights hanging at your sides and still; swinging them or pulling them up with your arms takes the work away from the legs.",
+    "Keep your trunk upright and your hips level during the balance hold rather than tilting toward the lifted knee.",
+    "Start with light weights and a low step; add load only when you can hold the balance position without wobbling."
+  ]
+},
+  "rp_db-sumo-squat":{
+  r:"db-sumo-squat",
+  im:["db-sumo-squat-start","db-sumo-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with feet wider than shoulder-width, toes turned out about 30 degrees.",
+    "Hold one dumbbell vertically by its top end with both hands, letting it hang between your legs.",
+    "Brace the core and keep the chest up.",
+    "Bend at the hips and knees to sit straight down into a deep squat.",
+    "Drive through the heels to return to standing.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Track the knees over the toes — do not let them cave in.","Keep the torso as upright as the hip mobility allows.","Let the dumbbell hang straight down; it should not touch the floor at the bottom."]
+},
+  "rp_db-svend-press":{
+  r:"db-svend-press",
+  im:["db-svend-press-start","db-svend-press-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Stand and press two dumbbells together horizontally at chest height.",
+    "Maintain the inward squeeze on the dumbbells throughout.",
+    "Press the dumbbells forward until your arms are almost straight.",
+    "Pull them back to the chest under control.",
+    "Repeat for the prescribed reps."
+  ],
+  t:["The squeeze on the dumbbells is what makes the exercise — do not let them separate.","Use a light load — pec activation is the goal, not load.","Keep the elbows slightly bent at the lockout."]
+},
+  "m_dead_bug":{
+  r:"dead-bug",
+  im:["dead-bug-start","dead-bug-peak"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with arms extended toward the ceiling and knees at 90 degrees.",
+    "Lower your right arm and left leg toward the floor while keeping the lower back pressed down.",
+    "Return to start.",
+    "Repeat on the other side.",
+    "Alternate."
+  ],
+  t:["Press your lower back into the floor at all times.","Move slowly."]
+},
+  "rp_dead-bug-hold":{
+  r:"dead-bug-hold",
+  im:["dead-bug-hold-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with the arms pointing at the ceiling and the hips and knees bent to 90 degrees.",
+    "Press the lower back into the floor and keep it there for the whole set.",
+    "Extend one arm overhead and straighten the opposite leg until both hover just above the floor.",
+    "Hold that extended position for the prescribed time without letting the ribs flare or the back arch.",
+    "Return to the start and repeat with the other arm and leg."
+  ],
+  t:[
+    "If the lower back lifts off the floor, keep the leg higher rather than reaching for the ground.",
+    "Breathe out slowly during the hold; holding your breath is what usually breaks the brace.",
+    "Keep the extended arm beside the ear, not out to the side."
+  ]
+},
+  "m_dead_hang":{
+  r:"dead-hang",
+  im:["dead-hang-main"],
+  m:["forearm_flexors"],
+  lv:"beginner",
+  i:[
+    "Grip a pull-up bar with palms facing away, shoulder-width apart.",
+    "Hang with your arms fully extended and feet off the ground.",
+    "Relax your shoulders and let your body hang.",
+    "Keep your core lightly engaged.",
+    "Hold for the desired duration."
+  ],
+  t:["Build up your hold time gradually across sessions.","Breathe steadily throughout the hold instead of holding your breath.","Land softly with bent knees when you release the bar."]
+},
+  "db_Barbell_Deadlift":{
+  r:"deadlift",
+  im:["deadlift-start","deadlift-peak"],
+  m:["erector_spinae","gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:["Stand with feet hip-width apart, bar over mid-foot.","Hinge at the hips and grip the bar.","Brace your core and lift by extending hips and knees.","Stand tall at the top, then lower under control.","Repeat."],
+  t:["Keep the bar close to your body.","Do not round your lower back."]
+},
+  "rp_decline-bench-press":{
+  r:"decline-bench-press",
+  im:["decline-bench-press-start","decline-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Set the bench to a decline angle. Lie down and secure your feet.",
+    "Hold a dumbbell in each hand above your chest, then lower them to the sides of your lower chest.",
+    "Press the dumbbells back up to the start.",
+    "Repeat."
+  ],
+  t:["Keep your back flat on the bench.","Use a spotter when working with heavier loads."]
+},
+  "m_decline_barbell_bench_press":{
+  r:"decline-bench-press-barbell",
+  im:["decline-bench-press-barbell-start","decline-bench-press-barbell-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Set the bench to a decline angle. Lie down and secure your feet.","Grip the bar slightly wider than shoulder-width.","Lower the bar to your lower chest, then press back up.","Repeat."],
+  t:["Control the descent.","Keep elbows at about 45 degrees to the torso."]
+},
+  "rp_decline-bench-press-ez-bar":{
+  r:"decline-bench-press-ez-bar",
+  im:["decline-bench-press-ez-bar-start","decline-bench-press-ez-bar-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Set the bench to a decline. Secure your feet and grip the EZ-bar.","Lower the bar to your lower chest.","Press back up explosively.","Repeat."],
+  t:["The angled grip reduces wrist strain.","Keep your core braced."]
+},
+  "m_decline_crunch":{
+  r:"decline-crunch",
+  im:["decline-crunch-start","decline-crunch-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Secure your feet at the top of a decline bench.",
+    "Lie back with hands crossed on your chest or behind your head.",
+    "Crunch up by flexing your spine toward your knees.",
+    "Squeeze your abs at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Curl your spine up rather than pulling on your neck.","Exhale as you crunch and squeeze the abs at the top.","Lower slowly instead of dropping back to the bench."]
+},
+  "m_decline_dumbbell_fly":{
+  r:"decline-db-fly",
+  im:["decline-db-fly-start","decline-db-fly-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie on a decline bench holding dumbbells above your chest.","With a slight elbow bend, lower the dumbbells wide to each side.","Squeeze the chest to bring them back up.","Repeat."],
+  t:["Do not fully lock out the elbows.","Focus on the stretch at the bottom."]
+},
+  "db_Decline_Push-Up":{
+  r:"decline-push-up",
+  im:["decline-push-up-start","decline-push-up-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Place your feet on an elevated surface and hands on the ground.","Lower your chest to the floor in a controlled manner.","Push back up to the start.","Repeat."],
+  t:["Keep your body in a straight line.","The higher the elevation, the more upper chest is targeted."]
+},
+  "rp_deep-squat-hold":{
+  r:"deep-squat-hold",
+  im:["deep-squat-hold-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet slightly wider than the shoulders and the toes turned out.",
+    "Clasp the hands in front of the chest and sit the hips down between the heels.",
+    "Lower until the hips are below the knees while the heels stay flat on the floor.",
+    "Keep the chest up and press the elbows against the knees to push them out.",
+    "Hold the position, breathing steadily, then stand up."
+  ],
+  t:["Keep the heels flat; if they lift, place a small plate or wedge under them.","Push the knees out in line with the toes and keep the spine long.","Build the hold time gradually, standing to reset between sets."]
+},
+  "db_Deficit_Deadlift":{
+  r:"deficit-deadlift",
+  im:["deficit-deadlift-start","deficit-deadlift-peak"],
+  m:["erector_spinae","gluteus_maximus","hamstrings"],
+  lv:"advanced",
+  i:[
+    "Stand on a small platform with a loaded barbell over your midfoot.",
+    "Hinge down and grip the bar just outside your knees.",
+    "Drive through your legs to stand up while keeping the bar close.",
+    "Lock out your hips and knees at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Keep your back flat; the extra depth makes rounding more likely.","Use less weight than your conventional deadlift to maintain positioning.","Take the slack out of the bar before initiating the pull."]
+},
+  "rp_deficit-push-ups":{
+  r:"deficit-push-ups",
+  im:["deficit-push-ups-start","deficit-push-ups-peak"],
+  m:["pectoralis_major"],
+  lv:"advanced",
+  i:[
+    "Place your hands on two elevated surfaces like parallettes or blocks.",
+    "Assume a plank position with hands under your shoulders.",
+    "Lower your chest below the level of your hands.",
+    "Press back up to extend your arms.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Avoid letting your hips sag during the deep stretch.","Work within a pain-free depth and increase it gradually.","Keep your elbows tracking back rather than flaring wide."]
+},
+  "m_diamond_pushup":{
+  r:"diamond-push-ups",
+  im:["diamond-push-ups-start","diamond-push-ups-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Assume a push-up position with hands close together forming a diamond.",
+    "Keep your elbows tucked close to your sides.",
+    "Lower your chest toward your hands.",
+    "Press back up to extend your arms.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your elbows tracking back along your sides, not flared out.","Hold your body in a rigid straight line from head to heels.","Lower with control until your chest reaches your hands."]
+},
+  "m_chest_dip":{
+  r:"dips",
+  im:["dips-start","dips-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Grip parallel dip bars and lift yourself to the top position with arms locked.",
+    "Lean your torso forward slightly.",
+    "Lower your body by bending your elbows until shoulders are below elbows.",
+    "Press back up to the starting position.",
+    "Repeat."
+  ],
+  t:["Keep your shoulders pulled down away from your ears.","Bend your knees and cross your ankles to minimize swinging.","Stop the descent if you feel pinching in your shoulders."]
+},
+  "rp_dolphin-pose":{
+  r:"dolphin-pose",
+  im:["dolphin-pose-main"],
+  m:["anterior_deltoid","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Kneel and place the forearms on the floor shoulder-width apart with the elbows under the shoulders.",
+    "Tuck the toes and lift the hips up and back until the body forms an inverted V.",
+    "Press the forearms down and draw the shoulders away from the ears; let the heels stay high.",
+    "Hold the position for the prescribed time, keeping the neck relaxed between the arms.",
+    "Lower the knees to the floor to come out."
+  ],
+  t:[
+    "Keep the elbows from sliding apart; a strap around the upper arms holds the width.",
+    "Bend the knees generously so the spine stays long instead of chasing straight legs.",
+    "Walk the feet slightly closer to the elbows to take more weight into the shoulders."
+  ]
+},
+  "db_Donkey_Calf_Raises":{
+  r:"donkey-calf-raise",
+  im:["donkey-calf-raise-start","donkey-calf-raise-peak"],
+  m:["gastrocnemius"],
+  lv:"intermediate",
+  i:[
+    "Bend at the hips and place your hands on the floor in front of you, hips high and legs nearly straight.",
+    "Set your feet hip-width apart with your weight on the balls of the feet.",
+    "Lower your heels as far as they go (below the edge if you stand on a raised platform) for a full stretch.",
+    "Drive up onto the toes as high as possible, squeezing the calves.",
+    "Lower under control to a deep stretch."
+  ],
+  t:["Pause briefly at the top to maximize the contraction.","Use a slow eccentric for full stretch.","Add a partner or weight on the lower back for resistance."]
+},
+  "rp_doorway-chest-stretch":{
+  r:"doorway-chest-stretch",
+  im:["doorway-chest-stretch-main"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Stand tall and raise your arms into a goalpost position.",
+    "Bend your elbows ninety degrees, forearms vertical.",
+    "Draw your elbows back and squeeze your shoulder blades.",
+    "Hold for 20 to 30 seconds, breathing steadily."
+  ],
+  t:["Keep your ribs down and avoid arching your back.","Stretch to mild tension, never to pain."]
+},
+  "rp_double-db-kickstand-deadlift":{
+  r:"double-db-kickstand-deadlift",
+  im:["double-db-kickstand-deadlift-start","double-db-kickstand-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Step one foot back so only the toes touch the floor, and hinge at the hips with a flat back.",
+    "Hold a dumbbell in each hand, low on either side of the front shin.",
+    "Drive through the front heel and extend the hips to stand tall, the dumbbells at your sides.",
+    "Keep most of your weight on the front foot throughout.",
+    "Hinge back down, lowering both dumbbells toward the floor with a flat back. Switch sides after all reps."
+  ],
+  t:["Keep the dumbbells close to the legs throughout the movement.","Stop when you feel a stretch in the front hamstring.","Complete all reps on one side before switching."]
+},
+  "rp_double-db-overhead-carry":{
+  r:"double-db-overhead-carry",
+  im:["double-db-overhead-carry-main"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Clean or press a dumbbell to lockout above each shoulder.",
+    "Straighten both elbows fully and keep reaching up into the weights so the shoulders stay active, without letting the dumbbells sink down onto them.",
+    "Brace hard and keep your ribs down — with both arms overhead the temptation to arch is much stronger.",
+    "Walk forward with short, deliberate strides, keeping both dumbbells stacked over your shoulders.",
+    "Keep breathing shallowly and steadily instead of holding your breath for the whole carry.",
+    "Carry for the desired distance, then lower both weights under control."
+  ],
+  t:[
+    "Start lighter than your single-arm carry weight per hand. Two arms overhead is not twice as easy, it is twice as much to stabilise.",
+    "Have a plan for bailing out before you start, and carry where you can drop the weights safely.",
+    "Short distances done well beat long ones done bent. Stop the set when your ribs start to flare, not when your shoulders give out."
+  ]
+},
+  "rp_double-kettlebell-bicep-curl":{
+  r:"double-kettlebell-bicep-curl",
+  im:["double-kettlebell-bicep-curl-start","double-kettlebell-bicep-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand holding a kettlebell in each hand by the handle, palms facing forward.",
+    "Keep the elbows tucked to the sides and the bells hanging at arm length.",
+    "Curl both kettlebells up toward the shoulders by flexing the elbows.",
+    "Squeeze the biceps at the top, then lower under control to the starting position.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Do not let the bells swing — control the eccentric.","Elbows stay pinned to the sides; no shoulder flexion.","Grip hard throughout; the bell wants to pull the wrist into extension."]
+},
+  "rp_double-kettlebell-clean":{
+  r:"double-kettlebell-clean",
+  im:["double-kettlebell-clean-start","double-kettlebell-clean-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"advanced",
+  i:[
+    "Stand with two kettlebells on the floor between your feet, handles angled slightly inward.",
+    "Hinge at the hips, grip the handles, and hike the kettlebells back between the legs.",
+    "Explosively extend the hips to drive the kettlebells up along the body.",
+    "As they reach chest height, spear your hands through the handles to catch them at the rack position on the shoulders.",
+    "Lower back to the hang by hinging at the hips and guiding the bells between the legs.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Spear the hands through — don't let the kettlebells flip over and bang the wrists.","Drive with the hips; the arms only guide the path."]
+},
+  "rp_double-kettlebell-clean-and-press":{
+  r:"double-kettlebell-clean-and-press",
+  im:["double-kettlebell-clean-and-press-start","double-kettlebell-clean-and-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"advanced",
+  i:[
+    "Stand with two kettlebells on the floor between your feet, feet about hip-width apart, and hinge at the hips to grip one handle in each hand.",
+    "Drive through your legs and extend your hips explosively to pull both kettlebells up, then rotate your elbows under and catch the bells in the racked position at the front of your shoulders.",
+    "Brace your core and press both kettlebells overhead until your arms are fully locked out.",
+    "Lower the kettlebells back to the racked position, then down to the floor under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Keep the kettlebells close to your body during the clean and punch your hands around and through the handles as you catch them, so the bells settle on your forearms instead of banging into them.",
+    "Use a slight dip-drive from the legs and hips to start the press, then finish with the shoulders — keep your core tight so you do not lean back under the load.",
+    "At lockout keep your wrists straight and the kettlebells stacked over your elbows and shoulders, with your head returning to a neutral position between the bells."
+  ]
+},
+  "rp_double-kettlebell-dead-clean":{
+  r:"double-kettlebell-dead-clean",
+  im:["double-kettlebell-dead-clean-start","double-kettlebell-dead-clean-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Set two kettlebells on the floor between your feet.",
+    "Hinge down and grip both handles.",
+    "Drive explosively through your legs and hips.",
+    "Pull the kettlebells up and rotate them to the rack position.",
+    "Lower them back to the floor and repeat."
+  ],
+  t:["Guide the bells close to your body as they travel up.","Keep your wrists straight as the bells settle into the rack.","Reset a tight hinge position before every rep."]
+},
+  "rp_double-kettlebell-dead-split-snatch":{
+  r:"double-kettlebell-dead-split-snatch",
+  im:["double-kettlebell-dead-split-snatch-start","double-kettlebell-dead-split-snatch-peak"],
+  m:["anterior_deltoid","gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Set two kettlebells on the floor between your feet.",
+    "Hinge down and grip both handles firmly.",
+    "Explosively pull the kettlebells overhead in one motion.",
+    "Drop into a split stance to catch them at lockout.",
+    "Recover by stepping feet back together."
+  ],
+  t:["Punch up through the handles to achieve a stable overhead lockout.","Keep your front knee tracking over your foot in the split.","Stay tall through your torso as you drop under the bells."]
+},
+  "db_Double_Kettlebell_Jerk":{
+  r:"double-kettlebell-jerk",
+  im:["double-kettlebell-jerk-start","double-kettlebell-jerk-peak"],
+  m:["anterior_deltoid","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Start with two kettlebells racked on the shoulders, elbows resting on the hips.",
+    "Perform a short dip at the knees, then explosively extend the legs to drive the kettlebells up.",
+    "As the bells rise, perform a second dip under them by bending the knees again.",
+    "Catch the kettlebells overhead with arms locked out, then stand fully upright.",
+    "Lower them back to the rack under control and repeat."
+  ],
+  t:["The jerk is two dips, not one — the second dip is what lets you lock out with light arms.","Breathe on every rep, exhaling on each dip and drive, instead of holding your breath through the set."]
+},
+  "rp_double-kettlebell-overhead-carry":{
+  r:"double-kettlebell-overhead-carry",
+  im:["double-kettlebell-overhead-carry-main"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"advanced",
+  i:[
+    "Clean two kettlebells to the rack, then press or push press both to lockout overhead.",
+    "Straighten both elbows and settle each bell behind and above its wrist, with your wrists straight.",
+    "Pull your ribs down and brace hard before the first step; with both bells overhead there is nothing to counterbalance with.",
+    "Walk forward with short, controlled strides, keeping both bells stacked over your shoulders.",
+    "Keep looking straight ahead and breathe steadily through the carry.",
+    "Cover the desired distance, then lower both bells to the rack and down under control."
+  ],
+  t:[
+    "Earn this one. Be comfortable with the single-bell overhead carry on both sides before loading two.",
+    "Only do it where you can safely drop both bells, and know which way you will step if you have to.",
+    "Distance should be short and posture perfect. The moment your back arches or a wrist folds, the set is finished."
+  ]
+},
+  "rp_double-kettlebell-overhead-press":{
+  r:"double-kettlebell-overhead-press",
+  im:["double-kettlebell-overhead-press-start","double-kettlebell-overhead-press-peak"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Clean two kettlebells to the rack position at your shoulders.",
+    "Stand tall with feet hip-width apart.",
+    "Press both kettlebells straight overhead.",
+    "Lock out your arms at the top.",
+    "Lower back to the rack position and repeat."
+  ],
+  t:["Squeeze your glutes and brace your abs before each press.","Keep your forearms vertical as you drive the bells up.","Avoid flaring your ribs or arching your lower back at lockout."]
+},
+  "db_Double_Kettlebell_Push_Press":{
+  r:"double-kettlebell-push-press",
+  im:["double-kettlebell-push-press-start","double-kettlebell-push-press-peak"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Stand with two kettlebells racked at the shoulders, elbows down and tucked.",
+    "Feet shoulder-width, core braced.",
+    "Dip the knees slightly while keeping the torso vertical.",
+    "Explosively extend the legs and press both bells overhead in one motion.",
+    "Lock out with the bells over the mid-foot.",
+    "Lower back to the rack under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Only ONE dip — if you re-bend the knees under the bell, that is a jerk.","Drive from the legs, the arms finish.","The torso stays vertical throughout; no lean."]
+},
+  "rp_double-kettlebell-rear-delt-row":{
+  r:"double-kettlebell-rear-delt-row",
+  im:["double-kettlebell-rear-delt-row-start","double-kettlebell-rear-delt-row-peak"],
+  m:["posterior_deltoid","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Stand a kettlebell just outside each foot with your feet about hip-width apart.",
+    "Hinge at the hips with a flat back until your torso is close to parallel with the floor, letting your knees bend slightly.",
+    "Take both handles with an overhand grip and let your arms hang straight down from your shoulders.",
+    "Row both bells up by driving your elbows out to the sides, away from your ribs rather than back along them.",
+    "Stop when your upper arms are roughly in line with your shoulders, and squeeze your shoulder blades together.",
+    "Lower the bells under control until your arms hang straight again, and repeat for the desired reps."
+  ],
+  t:[
+    "The wide elbow is the whole exercise. Let it drift in against your ribs and you are doing an ordinary double kettlebell row, training your lats instead of your rear delts.",
+    "Use less weight than you would for a normal row. The flared elbow is a long lever and the rear delts are a far smaller engine than the lats.",
+    "Hold the hinge angle steady. Standing up as you pull hands the work to the traps and lower back and shortens the range where the rear delts actually work."
+  ]
+},
+  "rp_double-kettlebell-row":{
+  r:"double-kettlebell-row",
+  im:["double-kettlebell-row-start","double-kettlebell-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell in each hand and hinge forward at the hips.",
+    "Let your arms hang straight down from your shoulders.",
+    "Row both kettlebells to your hips by driving elbows back.",
+    "Squeeze your shoulder blades at the top.",
+    "Lower under control and repeat."
+  ],
+  t:["Hold your hinge angle steady; avoid standing up as you pull.","Keep your neck neutral by gazing at the floor ahead.","Brace your core to protect your lower back throughout."]
+},
+  "rp_double-kettlebell-split-jerk":{
+  r:"double-kettlebell-split-jerk",
+  im:["double-kettlebell-split-jerk-start","double-kettlebell-split-jerk-peak"],
+  m:["anterior_deltoid","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Clean two kettlebells to the rack position at your shoulders.",
+    "Dip slightly by bending your knees.",
+    "Drive the kettlebells overhead explosively.",
+    "Split your legs to catch them with locked arms.",
+    "Recover by stepping feet back together."
+  ],
+  t:["Keep your heels down during the dip to maintain power.","Time the split so your arms lock as your feet land.","Drive with your legs; your arms mainly guide the bells."]
+},
+  "rp_double-kettlebell-swing-snatch":{
+  r:"double-kettlebell-swing-snatch",
+  im:["double-kettlebell-swing-snatch-start","double-kettlebell-swing-snatch-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart holding two kettlebells.",
+    "Hinge at the hips to swing the bells between your legs.",
+    "Explosively drive your hips forward to swing the bells up.",
+    "Punch through to catch both kettlebells overhead with locked arms.",
+    "Lower under control and repeat."
+  ],
+  t:["Keep your arms relaxed and let your hips generate the power.","Let the bells roll smoothly around your wrists rather than flipping over.","Maintain a flat back during every backswing."]
+},
+  "rp_downward-dog":{
+  r:"downward-dog",
+  im:["downward-dog-main"],
+  m:["gastrocnemius","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Start on all fours with hands slightly ahead of your shoulders.",
+    "Tuck your toes and lift your hips up and back.",
+    "Straighten your legs and press your heels toward the floor.",
+    "Hold for 20 to 30 seconds, breathing steadily."
+  ],
+  t:["Bend your knees if your lower back rounds.","Press the floor away to lengthen your spine."]
+},
+  "rp_downward-dog-knee-tuck":{
+  r:"downward-dog-knee-tuck",
+  im:["downward-dog-knee-tuck-start","downward-dog-knee-tuck-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Set up in downward dog with the hands shoulder-width apart and the hips high.",
+    "Press the floor away and brace the trunk so the lower back stays long.",
+    "Draw one knee in towards the chest, rounding the upper back slightly as it comes in.",
+    "Extend the leg back to the starting position under control.",
+    "Repeat with the other leg and keep alternating for the desired number of repetitions."
+  ],
+  t:[
+    "Keep the hips high; letting them drop turns this into a mountain climber.",
+    "Draw the knee in with the abdominals rather than by hopping off the standing foot.",
+    "Push the shoulders away from the ears so the upper body does not sink between the arms."
+  ]
+},
+  "rp_downward-dog-pedal":{
+  r:"downward-dog-pedal",
+  im:["downward-dog-pedal-start","downward-dog-pedal-peak"],
+  m:["gastrocnemius","soleus"],
+  lv:"beginner",
+  i:[
+    "Set up in downward dog with the hands shoulder-width apart and the hips high.",
+    "Bend one knee and let that heel lift while the opposite heel presses down towards the floor.",
+    "Switch sides smoothly, as if pedalling, keeping the hips high throughout.",
+    "Keep the hands pressing evenly so the shoulders stay stable.",
+    "Continue alternating for the desired number of repetitions or time."
+  ],
+  t:["Keep the hips high; the point is the calves, not a deeper fold.","Press the whole hand into the floor so the wrists do not take all the load.","Move slowly enough to feel each side lengthen rather than bouncing."]
+},
+  "rp_downward-dog-to-knee-drive":{
+  r:"downward-dog-to-knee-drive",
+  im:["downward-dog-to-knee-drive-start","downward-dog-to-knee-drive-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Set up in downward dog and lift one leg behind you into three-legged dog.",
+    "Press both hands down and shift the weight slightly forward.",
+    "Round the upper back and drive that knee forward towards the elbow or the nose.",
+    "Extend the leg back up to three-legged dog under control.",
+    "Finish the repetitions on that side and repeat on the other."
+  ],
+  t:[
+    "Let the upper back round as the knee comes in; a flat back stops the knee short.",
+    "Keep the shoulders over the wrists as you shift forward rather than collapsing past them.",
+    "Lift the leg only as high as the hips stay level on the way back out."
+  ]
+},
+  "rp_downward-dog-to-low-lunge":{
+  r:"downward-dog-to-low-lunge",
+  im:["downward-dog-to-low-lunge-start","downward-dog-to-low-lunge-peak"],
+  m:["hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Start in downward dog with the hands shoulder-width apart.",
+    "Shift the weight forward and step one foot up between the hands.",
+    "Lower the back knee to the floor and sink the hips into a low lunge.",
+    "Press back through the hands, lift the back knee and step the front foot back to downward dog.",
+    "Repeat on the other side and keep alternating."
+  ],
+  t:["Step the foot all the way to the hands rather than landing short and shuffling.","Pad the back knee with a folded mat if the floor is hard.","Keep the front knee above the ankle when the hips sink."]
+},
+  "rp_downward-dog-to-plank":{
+  r:"downward-dog-to-plank",
+  im:["downward-dog-to-plank-start","downward-dog-to-plank-peak"],
+  m:["anterior_deltoid","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Set up in downward dog with the hips high and the hands shoulder-width apart.",
+    "Shift the weight forward and lower the hips until the body forms a straight line in a high plank.",
+    "Hold the plank for a moment with the ribs down and the glutes engaged.",
+    "Press the floor away and lift the hips back up into downward dog.",
+    "Continue alternating for the desired number of repetitions."
+  ],
+  t:[
+    "Move the hips, not the hands; the palms stay in the same place the whole set.",
+    "Keep the shoulders pushing away from the ears in both positions.",
+    "Slow the transition down if the lower back sags on the way into the plank."
+  ]
+},
+  "rp_downward-dog-to-upward-dog":{
+  r:"downward-dog-to-upward-dog",
+  im:["downward-dog-to-upward-dog-start","downward-dog-to-upward-dog-peak"],
+  m:["anterior_deltoid","erector_spinae"],
+  lv:"intermediate",
+  i:[
+    "Start in downward dog with the hips high and the hands shoulder-width apart.",
+    "Shift forward through plank and lower slightly, then press the chest through into upward dog with the thighs off the floor.",
+    "Draw the shoulders back and down and keep the neck long.",
+    "Tuck the toes, press the floor away and lift the hips back into downward dog.",
+    "Continue moving between the two positions for the desired number of repetitions."
+  ],
+  t:[
+    "Move the hips, not the hands; the palms stay planted the whole set.",
+    "Press the tops of the feet down in upward dog so the thighs actually lift.",
+    "Slow down through the middle of the transition rather than swinging between the ends."
+  ]
+},
+  "db_Drag_Curl":{
+  r:"drag-curl",
+  im:["drag-curl-start","drag-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a barbell with an underhand grip, hands shoulder-width apart.",
+    "Start with the bar at the thighs and elbows at the sides.",
+    "Curl the bar by sliding (dragging) it straight up along your body.",
+    "As the bar rises, let the elbows travel backward so the bar stays in contact with your torso.",
+    "Stop when the bar reaches mid-chest; the biceps will be fully shortened.",
+    "Lower under control along the same path and repeat."
+  ],
+  t:["Use significantly less weight than a standard curl — the altered mechanics make it much harder.","The bar should never move away from the body."]
+},
+  "m_dragon_flag":{
+  r:"dragon-flag",
+  im:["dragon-flag-start","dragon-flag-peak"],
+  m:["rectus_abdominis"],
+  lv:"advanced",
+  i:[
+    "Lie on a bench and grip it firmly behind your head.",
+    "Raise your body up so only your upper back stays on the bench.",
+    "Keep your body rigid in a straight line.",
+    "Lower your body under control until nearly horizontal.",
+    "Raise back up and repeat."
+  ],
+  t:["Keep your body rigid from shoulders to toes and move only at the shoulders.","Lower as slowly as you can — the eccentric is the exercise.","Start with tucked or single-leg progressions before the full flag."]
+},
+  "rp_dumbbell-bench-pull":{
+  r:"dumbbell-bench-pull",
+  im:["dumbbell-bench-pull-start","dumbbell-bench-pull-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:["Lie face down on an incline bench holding dumbbells.","Let your arms hang straight down.","Pull the dumbbells up toward your chest, squeezing your shoulder blades.","Lower with control.","Repeat."],
+  t:["Keep your chest glued to the bench throughout the pull.","Drive your elbows up and back rather than curling the weight.","Let your shoulder blades protract fully at the bottom for full range."]
+},
+  "m_dumbbell_calf_raise":{
+  r:"dumbbell-calf-raise",
+  im:["dumbbell-calf-raise-start","dumbbell-calf-raise-peak"],
+  m:["gastrocnemius","soleus"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a dumbbell in each hand at your sides.",
+    "Set your feet flat on the floor, or place the balls of your feet on a raised surface with heels hanging off for a deeper stretch.",
+    "Press through the balls of your feet to raise your heels as high as possible.",
+    "Squeeze your calves at the top of the movement.",
+    "Lower your heels back to the floor (or below the platform) to stretch the calves.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Avoid bouncing out of the bottom stretch position.","Keep your legs straight but not locked throughout.","Prevent your ankles from rolling outward as you rise."]
+},
+  "rp_dumbbell-clean-and-press":{
+  r:"dumbbell-clean-and-press",
+  im:["dumbbell-clean-and-press-start","dumbbell-clean-and-press-peak"],
+  m:["anterior_deltoid","gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand with the feet hip-width apart and a dumbbell in each hand, hanging at your sides.",
+    "Hinge at the hips and bend the knees slightly to lower the dumbbells to just below the knees.",
+    "Explosively extend the hips and knees and shrug to pull the dumbbells up to the shoulders, catching them with the elbows forward.",
+    "Dip slightly at the knees and drive the dumbbells straight overhead until the arms are locked out.",
+    "Lower the dumbbells back to the shoulders, then to your sides, under control.",
+    "Repeat for the desired number of repetitions."
+  ],
+  t:["Let the legs and hips produce the power; the arms only guide the dumbbells.","Keep the dumbbells close to the body on the way up.","Finish each press with the ribs down and the glutes tight."]
+},
+  "rp_dumbbell-curl-and-press":{
+  r:"dumbbell-curl-and-press",
+  im:["dumbbell-curl-and-press-start","dumbbell-curl-and-press-peak"],
+  m:["anterior_deltoid","biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand tall with the feet hip-width apart, holding a dumbbell in each hand at your sides with the palms facing forward.",
+    "Curl both dumbbells up to the shoulders, keeping the elbows close to the body.",
+    "Press the dumbbells overhead until the arms are fully extended.",
+    "Lower the dumbbells back to the shoulders under control.",
+    "Lower them to your sides with a controlled reverse curl, then repeat."
+  ],
+  t:[
+    "Brace the abdominals and keep the ribs down so the press does not turn into a back bend.",
+    "Do not swing the weights up with the legs; use a load you can curl strictly.",
+    "Press in a slight arc so the dumbbells finish directly over the shoulders."
+  ]
+},
+  "rp_dumbbell-deadlift":{
+  r:"dumbbell-deadlift",
+  im:["dumbbell-deadlift-start","dumbbell-deadlift-peak"],
+  m:["erector_spinae","gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet hip-width apart, hinge at the hips with a flat back and hold the dumbbells low, at shin height.",
+    "Brace your core and keep the dumbbells close to your legs.",
+    "Drive through your heels and extend your hips to stand up tall.",
+    "Extend your hips fully at the top without hyperextending your lower back.",
+    "Hinge back down, lowering the dumbbells along your legs to your shins.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Brace your core before each rep to keep your spine stable.","Balance your weight over midfoot rather than your toes.","Keep your neck in line with your spine rather than looking up."]
+},
+  "rp_dumbbell-face-pull":{
+  r:"dumbbell-face-pull",
+  im:["dumbbell-face-pull-start","dumbbell-face-pull-peak"],
+  m:["posterior_deltoid","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Stand or sit holding a dumbbell in each hand with arms extended forward.",
+    "Bend your elbows and pull the dumbbells toward your face.",
+    "Flare your elbows out wide to shoulder height.",
+    "Squeeze your rear delts and upper back at the peak.",
+    "Lower the dumbbells back under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Lead with your elbows, not your hands.","Keep your upper arms roughly parallel to the floor.","Use a lighter weight to prioritize form over load."]
+},
+  "m_farmers_walk":{
+  r:"dumbbell-farmers-walk",
+  im:["dumbbell-farmers-walk-main"],
+  m:["forearm_flexors","trapezius"],
+  lv:"beginner",
+  i:[
+    "Stand tall with a dumbbell in each hand, arms extended at your sides.",
+    "Retract your shoulder blades and brace your core, maintaining a neutral spine.",
+    "Walk slowly and deliberately for a set distance or duration, taking short, controlled steps.",
+    "Keep your chest up and avoid leaning to one side as you walk.",
+    "Focus on maintaining a strong, stable posture throughout the movement."
+  ],
+  t:["Use the heaviest dumbbells you can control without compromising form.","Breathe deeply and rhythmically to maintain core tension.","Imagine you are balancing a glass of water on your head."]
+},
+  "m_dumbbell_floor_press":{
+  r:"dumbbell-floor-press",
+  im:["dumbbell-floor-press-start","dumbbell-floor-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie on the floor with a dumbbell in each hand at chest level.","Press the dumbbells upward until arms are extended.","Lower under control until elbows touch the floor.","Repeat."],
+  t:["The floor limits shoulder strain at the bottom.","Keep wrists stacked over elbows."]
+},
+  "m_dumbbell_front_raise":{
+  r:"dumbbell-front-raise",
+  im:["dumbbell-front-raise-start","dumbbell-front-raise-peak"],
+  m:["anterior_deltoid"],
+  lv:"beginner",
+  i:["Stand with dumbbells at your sides, palms facing your thighs.","Raise one or both dumbbells forward to shoulder height.","Lower under control.","Repeat."],
+  t:["Avoid using momentum.","Slight elbow bend reduces joint stress."]
+},
+  "rp_dumbbell-front-squat":{
+  r:"dumbbell-front-squat",
+  im:["dumbbell-front-squat-start","dumbbell-front-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold a dumbbell in each hand resting on top of your shoulders.",
+    "Keep your elbows high and torso upright.",
+    "Lower your hips by bending knees until thighs are parallel to the floor.",
+    "Drive through your heels to stand back up.",
+    "Maintain a neutral spine throughout.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your elbows high so the dumbbells stay racked on your shoulders.","Sit down between your hips rather than folding forward.","Drive through the whole foot and keep your heels down."]
+},
+  "m_dumbbell_hip_thrust":{
+  r:"dumbbell-hip-thrust",
+  im:["dumbbell-hip-thrust-start","dumbbell-hip-thrust-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Sit on the floor with your upper back against a bench, knees bent, feet flat, and a dumbbell across your hips.",
+    "Brace your core and drive through your heels, lifting your hips off the floor until your body forms a straight line from shoulders to knees.",
+    "Squeeze your glutes powerfully at the top of the movement, ensuring full hip extension.",
+    "Slowly lower your hips back down to the starting position with control, maintaining tension.",
+    "Repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Keep your chin tucked towards your chest to maintain a neutral spine throughout the movement.",
+    "Focus on driving through your heels to maximize glute activation.",
+    "Control the eccentric (lowering) phase to enhance muscle growth.",
+    "Use a pad or towel under the dumbbell for comfort."
+  ]
+},
+  "rp_dumbbell-pistol-squat":{
+  r:"dumbbell-pistol-squat",
+  im:["dumbbell-pistol-squat-start","dumbbell-pistol-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Stand tall, holding a dumbbell in each hand with your arms hanging at your sides.",
+    "Lift one leg straight out in front of you, keeping it extended throughout the movement.",
+    "Lower your body by bending the knee of your standing leg, keeping your chest up and back straight.",
+    "Descend until your glutes are close to your heel or your thigh is parallel to the floor, maintaining balance.",
+    "Push through your heel to return to the starting position, extending your standing leg fully.",
+    "Complete all reps on one side, then switch legs and repeat for the other side per set."
+  ],
+  t:[
+    "Start with bodyweight pistol squats to master the movement pattern before adding dumbbells.",
+    "Let the dumbbells hang straight down at your sides and keep your chest up to stay balanced over the working foot.",
+    "Focus on controlling the eccentric (lowering) phase to improve stability and strength.",
+    "Elevate your heel slightly on a small plate if ankle mobility is a limiting factor."
+  ]
+},
+  "rp_dumbbell-push-press":{
+  r:"dumbbell-push-press",
+  im:["dumbbell-push-press-start","dumbbell-push-press-peak"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand holding dumbbells at shoulder height with palms facing forward.",
+    "Slightly bend your knees into a quarter squat.",
+    "Drive through your legs to generate momentum, then press the dumbbells overhead.",
+    "Lock out your arms at the top.",
+    "Lower the dumbbells back to shoulder height with control."
+  ],
+  t:["Use a shallow dip — this is not a full squat.","Drive the heels into the floor to initiate the press.","Keep your core braced to protect the lower back."]
+},
+  "db_Reverse_Flyes":{
+  r:"dumbbell-reverse-fly",
+  im:["dumbbell-reverse-fly-start","dumbbell-reverse-fly-peak"],
+  m:["posterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Hinge forward at the hips holding dumbbells with arms hanging down.",
+    "Keep your back flat and knees slightly bent.",
+    "Raise the dumbbells out to the sides until level with your shoulders.",
+    "Squeeze your shoulder blades together at the top.",
+    "Lower the dumbbells back with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Use a light weight so the rear delts do the work, not momentum.","Squeeze your shoulder blades together at the top.","Keep a soft, fixed bend in your elbows throughout."]
+},
+  "m_dumbbell_romanian_deadlift":{
+  r:"dumbbell-romanian-deadlift",
+  im:["dumbbell-romanian-deadlift-start","dumbbell-romanian-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand holding dumbbells in front of your thighs with a soft knee bend.",
+    "Hinge at the hips and push your glutes back.",
+    "Lower the dumbbells along your legs until you feel a hamstring stretch.",
+    "Keep your back flat and shoulders pulled back.",
+    "Drive your hips forward to return to standing.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your knee angle constant; the movement is a hinge, not a squat.","Tuck your chin slightly to keep your spine in one straight line.","Squeeze your glutes at the top without leaning backward."]
+},
+  "db_Dumbbell_Shoulder_Press":{
+  r:"dumbbell-shoulder-press",
+  im:["dumbbell-shoulder-press-start","dumbbell-shoulder-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Sit or stand holding dumbbells at shoulder height, palms facing forward.",
+    "Press both dumbbells overhead until arms are fully extended.",
+    "Keep your core braced and avoid arching your lower back.",
+    "Lower the dumbbells under control back to shoulder height.",
+    "Do not let the dumbbells drift behind your head.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Stack your wrists directly over your elbows throughout the press.","Exhale as you press up and inhale as you lower.","Keep your elbows slightly in front of your shoulders rather than flared wide."]
+},
+  "db_Dumbbell_Side_Bend":{
+  r:"dumbbell-side-bend",
+  im:["dumbbell-side-bend-start","dumbbell-side-bend-peak"],
+  m:["obliques"],
+  lv:"beginner",
+  i:[
+    "Stand upright holding a dumbbell in one hand at your side.",
+    "Keep the opposite hand on your hip or behind your head.",
+    "Bend laterally toward the dumbbell side, lowering it along your thigh.",
+    "Return to upright, then bend to the opposite side using only your obliques.",
+    "Complete all reps per side."
+  ],
+  t:["Avoid leaning forward or backward — move strictly sideways.","Use a controlled tempo in both directions.","Keep the weight close to your leg throughout."]
+},
+  "rp_dumbbell-snatch":{
+  r:"dumbbell-snatch",
+  im:["dumbbell-snatch-start","dumbbell-snatch-peak"],
+  m:["anterior_deltoid","gluteus_maximus","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart, dumbbell on the floor between your feet.",
+    "Hinge and grip the dumbbell with one hand.",
+    "Explosively extend hips, knees, and ankles to pull the dumbbell upward.",
+    "Punch the dumbbell overhead in one fluid motion.",
+    "Lock out your arm and stabilize at the top.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Extend your hips and knees fully before pulling with your arm.","Punch the dumbbell up to a stable overhead lockout.","Keep the dumbbell close to your body as it rises."]
+},
+  "db_Split_Squat_with_Dumbbells":{
+  r:"dumbbell-split-squat",
+  im:["dumbbell-split-squat-start","dumbbell-split-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand in a split stance holding dumbbells at your sides.",
+    "Keep your torso upright and core braced.",
+    "Lower your back knee toward the floor by bending both knees.",
+    "Stop when your front thigh is parallel to the floor.",
+    "Drive through your front heel to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep most of your weight on your front leg.","Lower your back knee straight down toward the floor.","Track your front knee over your toes without letting it cave inward."]
+},
+  "rp_dumbbell-tricep-extension":{
+  r:"dumbbell-tricep-extension",
+  im:["dumbbell-tricep-extension-start","dumbbell-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand holding a dumbbell in each hand with your arms extended overhead.",
+    "Lower the dumbbells behind your head by bending your elbows.",
+    "Extend your arms back to the starting position.",
+    "Keep your elbows close to your head.",
+    "Repeat for the planned number of reps."
+  ],
+  t:["Move only your forearms, keeping the upper arms still.","Brace your core to avoid arching your lower back.","Choose a weight light enough to reach a full stretch."]
+},
+  "m_dumbbell_upright_row":{
+  r:"dumbbell-upright-row",
+  im:["dumbbell-upright-row-start","dumbbell-upright-row-peak"],
+  m:["lateral_deltoid","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand holding two dumbbells in front of your thighs, palms facing your body.",
+    "Pull the dumbbells straight up along your body, leading with your elbows.",
+    "Raise until the dumbbells reach chin height and elbows are above the wrists.",
+    "Pause briefly, then lower with control.",
+    "Repeat for the desired reps."
+  ],
+  t:["Keep the dumbbells close to your body throughout.","Lead with your elbows, not your hands.","Avoid pulling with a very narrow grip to reduce shoulder impingement risk."]
+},
+  "rp_dumbbell-windmill":{
+  r:"dumbbell-windmill",
+  im:["dumbbell-windmill-start","dumbbell-windmill-peak"],
+  m:["lateral_deltoid","obliques"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart, holding a dumbbell overhead in one hand, arm locked.",
+    "Turn your feet slightly away from the dumbbell side, keeping the arm straight and eyes on the weight.",
+    "Hinge at your hips, pushing them out to the side of the dumbbell, and slowly lower your torso towards the floor.",
+    "Keep your back straight and the dumbbell arm vertical as you reach your free hand towards your foot or the floor.",
+    "Reverse the motion by driving through your hips and obliques to return to the starting position.",
+    "Complete all reps on one side, then switch and repeat for the other side."
+  ],
+  t:[
+    "Maintain a tight core throughout the movement to protect your spine and enhance stability.",
+    "Keep your eyes fixed on the dumbbell overhead to help maintain balance and a straight arm.",
+    "Focus on hinging at the hips, not rounding your back, to engage the hamstrings and glutes.",
+    "Start with a light weight to master the form before progressing to heavier loads."
+  ]
+},
+  "m_dumbbell_wrist_curl":{
+  r:"dumbbell-wrist-curl",
+  im:["dumbbell-wrist-curl-start","dumbbell-wrist-curl-peak"],
+  m:["forearm_flexors"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with the forearm resting on the thigh, palm up.",
+    "Hold a dumbbell with the wrist hanging off the knee.",
+    "Let the dumbbell roll down to the fingertips.",
+    "Curl the dumbbell up by flexing the wrist.",
+    "Lower under control. Complete reps per side."
+  ],
+  t:["Move only at the wrist — keep the forearm still.","Roll the dumbbell to the fingertips for full range.","Train both arms with the same load and reps."]
+},
+  "rp_eagle-pose":{
+  r:"eagle-pose",
+  im:["eagle-pose-main"],
+  m:["gluteus_medius","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand tall, bend both knees slightly and shift the weight onto one foot.",
+    "Cross the other thigh over the standing thigh and hook the foot behind the calf if it reaches.",
+    "Cross the opposite arm underneath, wind the forearms and bring the palms towards each other.",
+    "Sit down a little into the standing leg and hold for the prescribed time with the elbows lifted.",
+    "Unwind and repeat on the other side."
+  ],
+  t:[
+    "Let the crossed foot rest on a block or the floor if hooking it behind the calf is not available.",
+    "Lift the elbows to shoulder height to keep the upper back working rather than collapsing.",
+    "Sink lower on the standing leg only while the knee tracks over the middle of the foot."
+  ]
+},
+  "rp_easy-pose":{
+  r:"easy-pose",
+  im:["easy-pose-main"],
+  m:["erector_spinae"],
+  lv:"beginner",
+  i:[
+    "Sit on the floor and cross the shins comfortably, each foot under the opposite knee.",
+    "Sit up on a folded blanket or cushion until the knees rest below the level of the hips.",
+    "Stack the ribs over the pelvis and let the hands rest on the thighs.",
+    "Hold the seat for the prescribed time, breathing slowly and evenly.",
+    "Switch which shin is in front on the next round so both sides get equal time."
+  ],
+  t:["If the knees float high, raise the seat rather than forcing them down.","Let the chin stay level so the neck follows the line of the spine.","Support the knees on cushions when a long sit gets uncomfortable."]
+},
+  "rp_elliptical-trainer":{
+  r:"elliptical-trainer",
+  im:["elliptical-trainer-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Step onto the foot plates one at a time, holding the fixed centre post until you are steady, then take a moving handle in each hand.",
+    "Start the pedals turning forward, keeping your whole foot down on the plate rather than lifting your heel.",
+    "Push one handle away as the opposite foot travels forward, and pull the other back, so the arms and legs work in opposition.",
+    "Stand tall with your hips over the pedals and your core braced instead of hanging back on the handles.",
+    "Set the resistance and ramp so you can hold a smooth stride, and continue for the desired time or distance."
+  ],
+  t:[
+    "Drive the handles rather than letting the legs push them for you — the arm work is most of what makes the elliptical a full-body machine.",
+    "Keep your heels down on the plates. Riding on the toes cramps the calves and cuts the glutes out of the stride.",
+    "Pedalling backwards for part of the session shifts the emphasis toward the hamstrings and glutes and breaks up a long steady effort."
+  ]
+},
+  "rp_extended-side-angle":{
+  r:"extended-side-angle",
+  im:["extended-side-angle-main"],
+  m:["obliques","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand wide with the front foot turned out and the back foot angled slightly in.",
+    "Bend the front knee until it stacks over the ankle and keep the back leg straight.",
+    "Rest the front forearm on the thigh, or the hand on the floor or a block, and reach the top arm over the ear.",
+    "Hold the position for the prescribed time, turning the chest towards the ceiling.",
+    "Straighten the front leg to come up and repeat on the other side."
+  ],
+  t:[
+    "Press the outer edge of the back foot down; the pose loses its base as soon as that heel lifts.",
+    "Keep the front knee pointing at the middle toes rather than drifting inwards.",
+    "Take the forearm on the thigh instead of the hand on the floor to keep the chest open."
+  ]
+},
+  "rp_ez-bar-bench-press":{
+  r:"ez-bar-bench-press",
+  im:["ez-bar-bench-press-start","ez-bar-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie flat on a bench with your feet planted on the floor, gripping the EZ bar's angled bends over your chest.",
+    "Unrack the bar and hold it over your lower chest with your arms extended.",
+    "Lower the bar under control toward your lower chest.",
+    "Press the bar back up to full arm extension.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Keep your feet flat on the floor and maintain a slight arch in your lower back for a stable base.",
+    "The EZ bar's angled grip is easier on the wrists than a straight barbell.",
+    "Lower the bar to your lower chest and keep your elbows tucked at roughly 45 degrees to protect the shoulders."
+  ]
+},
+  "m_ez_bar_curl":{
+  r:"ez-bar-curl",
+  im:["ez-bar-curl-start","ez-bar-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:["Stand holding an EZ-bar with an underhand grip on the angled portions.","Curl the bar up toward your shoulders, keeping your elbows pinned.","Squeeze at the top, then lower under control.","Repeat."],
+  t:["Use the inner or outer grip to vary emphasis.","Keep your wrists neutral on the angled grips."]
+},
+  "rp_ez-bar-front-raise":{
+  r:"ez-bar-front-raise",
+  im:["ez-bar-front-raise-start","ez-bar-front-raise-peak"],
+  m:["anterior_deltoid"],
+  lv:"beginner",
+  i:[
+    "Stand holding an EZ-bar with an overhand grip on the inner bends, arms hanging in front of the thighs.",
+    "Keep the elbows slightly bent and fixed throughout.",
+    "Raise the bar in a smooth arc up to shoulder height.",
+    "Pause briefly at the top, then lower under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "Raise and lower the bar along the same smooth arc, without swinging it away from the body.",
+    "Do not swing the torso; keep the core braced and the knees slightly soft.",
+    "Stop at shoulder height — going higher shifts tension off the front delts."
+  ]
+},
+  "rp_ez-bar-lying-tricep-extension":{
+  r:"ez-bar-lying-tricep-extension",
+  im:["ez-bar-lying-tricep-extension-start","ez-bar-lying-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:["Lie on a flat bench holding an EZ bar over your chest with a narrow grip.","Lower the bar toward your forehead by bending at the elbows.","Extend your arms back to the start.","Repeat."],
+  t:["Keep your upper arms vertical throughout so the triceps do the work.","The EZ bar's angled grip is easier on the wrists than a straight bar.","Lower slowly to protect the elbows."]
+},
+  "rp_ez-bar-overhead-extension":{
+  r:"ez-bar-overhead-extension",
+  im:["ez-bar-overhead-extension-start","ez-bar-overhead-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand or sit holding an EZ-bar overhead with an overhand grip on the inner bends.",
+    "Arms fully extended, bar above the head.",
+    "Bend only the elbows to lower the bar behind the head in an arc.",
+    "Keep the upper arms vertical and close to the head; only the forearms move.",
+    "Extend the elbows to return the bar overhead.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "If the elbows flare out, drop the load — flared elbows mean shoulders are assisting.",
+    "The deeper the stretch at the bottom, the better the long-head hypertrophy stimulus.",
+    "A seated version is easier on the lower back."
+  ]
+},
+  "rp_ez-bar-pullover":{
+  r:"ez-bar-pullover",
+  im:["ez-bar-pullover-start","ez-bar-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie supine on a flat bench with your head slightly off the end, holding an EZ bar with a pronated grip.",
+    "Extend the bar straight above your chest, keeping a slight bend in your elbows.",
+    "Slowly lower the bar in an arc behind your head, feeling a stretch in your lats and chest.",
+    "Pull the bar back to the starting position using your lats and pectorals.",
+    "Maintain control throughout the movement, avoiding momentum."
+  ],
+  t:[
+    "Keep your core braced to prevent arching your lower back excessively.",
+    "Focus on a deep stretch at the bottom of the movement.",
+    "Use a spotter for heavier loads to ensure safety.",
+    "Control the eccentric (lowering) phase for maximum muscle engagement."
+  ]
+},
+  "rp_ez-bar-reverse-curl":{
+  r:"ez-bar-reverse-curl",
+  im:["ez-bar-reverse-curl-start","ez-bar-reverse-curl-peak"],
+  m:["brachialis","forearm_extensors"],
+  lv:"beginner",
+  i:["Hold an EZ-bar with an overhand grip.","Curl the bar up toward your shoulders.","Lower under control.","Repeat."],
+  t:["Keep elbows close to your torso.","The EZ-bar reduces wrist strain."]
+},
+  "rp_ez-bar-reverse-grip-row":{
+  r:"ez-bar-reverse-grip-row",
+  im:["ez-bar-reverse-grip-row-start","ez-bar-reverse-grip-row-peak"],
+  m:["biceps_brachii","latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart, holding an EZ bar with an underhand, shoulder-width grip.",
+    "Hinge at your hips, keeping a slight bend in your knees and your back straight, until your torso is nearly parallel to the floor.",
+    "Let the bar hang directly below your shoulders with arms fully extended.",
+    "Pull the bar towards your lower abdomen, squeezing your shoulder blades together and driving your elbows up.",
+    "Control the eccentric phase, slowly lowering the bar back to the starting position with full arm extension."
+  ],
+  t:[
+    "Maintain a neutral spine throughout the movement to protect your lower back.",
+    "Focus on initiating the pull with your lats, not just your biceps.",
+    "Avoid shrugging your shoulders; keep them depressed and retracted.",
+    "Use a full range of motion, extending your arms completely at the bottom."
+  ]
+},
+  "rp_ez-bar-romanian-deadlift":{
+  r:"ez-bar-romanian-deadlift",
+  im:["ez-bar-romanian-deadlift-start","ez-bar-romanian-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand holding an EZ-bar at mid-thigh with an overhand grip on the inner bends.",
+    "Feet hip-width, soft bend in the knees, chest up, lats engaged.",
+    "Push the hips back while letting the bar slide down the front of the legs.",
+    "Go until you feel a deep hamstring stretch without rounding the lower back.",
+    "Drive the hips forward to return to standing, keeping the bar close to the body.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["The movement is a hip hinge, not a squat — knees barely bend.","The EZ-bar is shorter than a barbell; grip the inner bends for a neutral-ish wrist.","Stop at the bottom of your clean ROM — no round-back stretch."]
+},
+  "rp_ez-bar-shrug":{
+  r:"ez-bar-shrug",
+  im:["ez-bar-shrug-start","ez-bar-shrug-peak"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:["Stand holding an EZ-bar in front of you.","Shrug your shoulders straight up.","Hold at the top, then lower.","Repeat."],
+  t:["Avoid rolling the shoulders in circles.","Use a full range of motion."]
+},
+  "rp_ez-bar-spider-curl":{
+  r:"ez-bar-spider-curl",
+  im:["ez-bar-spider-curl-start","ez-bar-spider-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Lie chest down on an incline bench holding an EZ bar with underhand grip.",
+    "Let your arms hang straight down from your shoulders.",
+    "Curl the bar up toward your shoulders.",
+    "Squeeze your biceps at the top of the movement.",
+    "Lower the bar back down with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Let your arms hang straight down and keep the upper arms fixed.","Curl with the biceps only — the bench removes any excuse to swing.","Lower to a full stretch before starting the next rep."]
+},
+  "rp_ez-bar-upright-row":{
+  r:"ez-bar-upright-row",
+  im:["ez-bar-upright-row-start","ez-bar-upright-row-peak"],
+  m:["lateral_deltoid","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand holding an EZ-bar with a shoulder-width grip on the angled portions.",
+    "Pull the bar straight up along your body toward your chin.",
+    "Lead with your elbows, keeping them above your hands.",
+    "Lower with control.",
+    "Repeat."
+  ],
+  t:["Pull only as high as your shoulders allow without pinching.","Keep the bar close to your body throughout the movement.","Avoid swinging or using your legs to lift the weight."]
+},
+  "rp_ez-bar-wrist-curl":{
+  r:"ez-bar-wrist-curl",
+  im:["ez-bar-wrist-curl-start","ez-bar-wrist-curl-peak"],
+  m:["forearm_flexors"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with forearms resting on the thighs, palms up.",
+    "Grip an EZ-bar on the inner bends with hands shoulder-width.",
+    "Let the bar roll down to the fingertips.",
+    "Curl the bar up by flexing the wrists.",
+    "Lower under control."
+  ],
+  t:["The EZ-bar's angle is gentler on the wrists than a straight bar.","Move only at the wrist — keep the forearms still.","Roll the bar to the fingertips for full range."]
+},
+  "m_cable_face_pull":{
+  r:"face-pull",
+  im:["face-pull-start","face-pull-peak"],
+  m:["posterior_deltoid","rhomboids"],
+  lv:"beginner",
+  i:["Attach a rope to a high cable pulley.","Pull the rope toward your face, separating the ends.","Squeeze your rear deltoids and external rotators.","Return to the starting position with control.","Repeat."],
+  t:["Keep your elbows high, roughly in line with your shoulders.","Choose a light weight and prioritize control over load.","Avoid leaning back or shrugging your shoulders as you pull."]
+},
+  "m_fire_hydrant":{
+  r:"fire-hydrant",
+  im:["fire-hydrant-start","fire-hydrant-peak"],
+  m:["abductors","gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Set up on hands and knees with the hands under the shoulders, the knees under the hips and the back flat.",
+    "Brace the trunk so the hips stay level and square to the floor.",
+    "Keeping the knee bent at about 90 degrees, lift one knee out to the side until the thigh is roughly parallel to the floor.",
+    "Pause briefly at the top without rotating the pelvis or leaning away from the working side.",
+    "Lower the knee back to the starting position under control.",
+    "Complete the repetitions on one side, then switch legs."
+  ],
+  t:[
+    "Move only at the hip; if the lower back twists or the torso tips, the range is too big.",
+    "Keep the knee bent at the same angle for the whole set.",
+    "Press the supporting hand and knee into the floor so the standing side does not sag."
+  ]
+},
+  "rp_fish-pose":{
+  r:"fish-pose",
+  im:["fish-pose-main"],
+  m:["erector_spinae","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with the legs straight and the arms alongside the body, palms down under the hips.",
+    "Press the forearms into the floor and lift the chest towards the ceiling.",
+    "Let the crown of the head rest lightly on the floor without putting weight through the neck.",
+    "Hold the position for the prescribed time, breathing into the upper chest.",
+    "Lift the head, then lower the back down."
+  ],
+  t:[
+    "Carry the weight in the forearms, not the head; the neck only guides the position.",
+    "Place a block lengthwise under the upper back if the floor version pinches.",
+    "Keep the legs active and the thighs rolling slightly inwards."
+  ]
+},
+  "rp_flexed-arm-hang":{
+  r:"flexed-arm-hang",
+  im:["flexed-arm-hang-main"],
+  m:["biceps_brachii","latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Grip a pull-up bar with the palms facing away, a little wider than shoulder-width, or facing you for an easier version.",
+    "Pull yourself up, or step up on a box, until the chin is above the bar.",
+    "Keep the elbows bent and pointing down, with the shoulders pulled away from the ears.",
+    "Hold the position without swinging, keeping the legs together and the trunk tight.",
+    "Lower slowly to a full hang when the chin begins to drop."
+  ],
+  t:["Keep the chin clearly above the bar; once it drops below, the hold is over.","Squeeze the bar and pull the shoulder blades down and back.","Step up to the top position rather than jumping if you cannot yet pull up."]
+},
+  "rp_floor-ez-bar-press":{
+  r:"floor-ez-bar-press",
+  im:["floor-ez-bar-press-start","floor-ez-bar-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie on the floor holding an EZ-bar over your chest.","Lower the bar until your elbows touch the floor.","Press back up to full extension.","Repeat."],
+  t:["The EZ-bar reduces wrist strain vs. a straight bar.","Keep your feet flat on the floor."]
+},
+  "rp_floor-kettlebell-pullover":{
+  r:"floor-kettlebell-pullover",
+  im:["floor-kettlebell-pullover-start","floor-kettlebell-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Lie face-up on the floor with knees bent and feet flat.",
+    "Hold a kettlebell by the handle with both hands above your chest, arms almost straight (slight elbow bend).",
+    "Keeping the elbow angle fixed, lower the bell overhead in an arc until the upper arms touch the floor.",
+    "Pull the bell back above the chest along the same arc.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["The floor caps the ROM; if it feels too short, use a bench version.","Grip the handle firmly and squeeze the lats at the top.","Keep the lower back flat against the floor throughout."]
+},
+  "m_floor_press":{
+  r:"floor-press",
+  im:["floor-press-start","floor-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie on the floor and position yourself under a barbell in a rack.","Unrack the bar and lower it to your chest until your upper arms touch the floor.","Press back up to lockout.","Repeat."],
+  t:["Elbows touching the floor provides a natural stopping point.","Useful for addressing lockout weakness."]
+},
+  "m_flutter_kick":{
+  r:"flutter-kicks",
+  im:["flutter-kicks-start","flutter-kicks-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie flat on your back with your legs extended.",
+    "Place your hands under your glutes for support.",
+    "Lift both legs a few inches off the floor.",
+    "Alternate kicking your legs up and down in a small range.",
+    "Keep your core braced and lower back pressed down.",
+    "Continue for the desired duration or reps."
+  ],
+  t:["Press your lower back into the floor for the whole set.","Keep the kicks small and steady rather than big and wild.","Raise your legs higher if you feel your lower back arching."]
+},
+  "rp_frog-stretch":{
+  r:"frog-stretch",
+  im:["frog-stretch-main"],
+  m:["adductors"],
+  lv:"beginner",
+  i:[
+    "Start on your hands and knees on the floor, with your wrists under your shoulders.",
+    "Slide your knees out to the sides as far as is comfortable and turn your feet out, keeping your shins in line with your knees.",
+    "Lower onto your forearms and keep your back straight, not rounded.",
+    "Rock your hips back toward your heels until you feel a strong stretch along your inner thighs.",
+    "Hold the position and breathe slowly, keeping your hips level.",
+    "Come out by sliding the knees together and sitting back before you stand."
+  ],
+  t:[
+    "Put a folded towel or mat under your knees if the floor is hard.",
+    "Go only as wide as you can keep your hips level; letting the pelvis tilt takes the stretch out of the inner thighs.",
+    "Rock back slowly and ease out of the position if you feel any pinching at the front of the hips."
+  ]
+},
+  "m_front_lever":{
+  r:"front-lever",
+  im:["front-lever-main"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"advanced",
+  i:[
+    "Grip the bar with an overhand grip and hang.",
+    "Tuck your knees to your chest and pull your straight arms down toward your hips, leaning back until your torso is horizontal and your chest faces up.",
+    "Extend your body horizontally with arms straight and chest facing the ceiling.",
+    "Keep your body rigid and parallel to the floor.",
+    "Hold for the desired duration, then tuck and lower under control."
+  ],
+  t:[
+    "Progress through tuck and straddle holds before attempting the full extension.",
+    "Squeeze your core and glutes to prevent the hips from dropping.",
+    "Keep the shoulders actively depressed away from the ears throughout the hold."
+  ]
+},
+  "m_barbell_front_squat":{
+  r:"front-squat",
+  im:["front-squat-start","front-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:["Clean or rack the bar to your front deltoids with elbows high.","Squat down keeping torso upright until thighs are parallel.","Drive back up.","Repeat."],
+  t:["Maintain high elbows to keep the bar stable.","A more upright torso increases quad activation."]
+},
+  "rp_garland-pose":{
+  r:"garland-pose",
+  im:["garland-pose-main"],
+  m:["adductors","gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet a little wider than the hips and the toes turned slightly out.",
+    "Squat down as low as the ankles allow, keeping the heels on the floor.",
+    "Bring the palms together at the chest and press the elbows against the inner knees.",
+    "Hold the position for the prescribed time with the chest lifted and the spine long.",
+    "Press through the feet to stand back up."
+  ],
+  t:[
+    "Roll a towel under the heels if they lift; forcing them down rounds the lower back instead.",
+    "Widen the stance to make room for the pelvis rather than squeezing into a narrow squat.",
+    "Press the knees and elbows against each other lightly to keep the chest from collapsing."
+  ]
+},
+  "m_glute_bridge":{
+  r:"glute-bridge",
+  im:["glute-bridge-start","glute-bridge-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:["Lie on your back with knees bent and feet flat on the floor.","Drive your hips up by squeezing your glutes.","Hold briefly at the top with hips fully extended.","Lower your hips back down with control.","Repeat."],
+  t:["Push through your heels rather than your toes.","Avoid arching your lower back at the top.","Don't let your knees cave inward as you lift."]
+},
+  "rp_glute-bridge-hold":{
+  r:"glute-bridge-hold",
+  im:["glute-bridge-hold-main"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with the knees bent and the feet flat, about hip-width apart and close enough to brush your fingertips with your heels.",
+    "Push through the heels and lift the hips until the body forms a straight line from the knees to the shoulders.",
+    "Squeeze the glutes and tuck the ribs down so the lower back does not take over.",
+    "Hold the top position for the prescribed time, keeping the weight in the heels.",
+    "Lower the hips under control to finish the set."
+  ],
+  t:[
+    "Push the knees slightly outwards during the hold to keep the glutes engaged.",
+    "Stop lifting once the knees, hips and shoulders form a straight line; going higher usually means arching the back.",
+    "For extra load, rest a dumbbell or a plate across the hips before the lift."
+  ]
+},
+  "db_Glute_Kickback":{
+  r:"glute-kickback",
+  im:["glute-kickback-start","glute-kickback-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Begin on all fours with hands under shoulders and knees under hips.",
+    "Keeping the knee bent at 90 degrees, drive one heel toward the ceiling.",
+    "Squeeze the glute at the top of the movement.",
+    "Lower the leg back to the starting position with control.",
+    "Complete all reps, then switch sides."
+  ],
+  t:["Keep your hips square to the floor — avoid rotating.","Focus on squeezing the glute, not just lifting the leg.","Add a resistance band or cable for progressive overload."]
+},
+  "rp_glute-kickback-hold":{
+  r:"glute-kickback-hold",
+  im:["glute-kickback-hold-main"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Start on all fours with the hands under the shoulders and the knees under the hips.",
+    "Brace the trunk and keep the pelvis level; do not let the working side rotate upwards.",
+    "Extend one leg back and up until the thigh is in line with the torso.",
+    "Hold that position for the prescribed time, keeping the neck long and the lower back flat.",
+    "Lower the leg under control and repeat on the other side."
+  ],
+  t:[
+    "Squeeze the glute rather than kicking higher; the height is limited by the pelvis staying square.",
+    "Keep the supporting shoulder pushed away from the ear so the upper body does not sag.",
+    "A bent knee keeps the tension on the glute, a straight leg shifts more of it to the hamstring."
+  ]
+},
+  "m_goblet_squat":{
+  r:"goblet-squat",
+  im:["goblet-squat-start","goblet-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:["Hold a kettlebell at chest height with both hands.","Squat down keeping the weight close to your chest.","Drive back up.","Repeat."],
+  t:["The goblet position naturally encourages an upright torso.","Push knees out at the bottom."]
+},
+  "m_hack_squat":{
+  r:"hack-squat",
+  im:["hack-squat-start","hack-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Load the hack squat machine and step on, positioning your back and shoulders against the pads.",
+    "Place your feet shoulder-width on the platform with toes turned out slightly.",
+    "Unlock the safety handles and lower the sled by bending at the knees and hips.",
+    "Descend until your thighs are at least parallel to the platform.",
+    "Drive through your heels to extend the legs and push the sled back to the start.",
+    "Re-engage the safety handles after your final rep."
+  ],
+  t:[
+    "Keep your lower back pressed against the pad throughout the movement.",
+    "Placing the feet higher on the platform shifts emphasis to the glutes and hamstrings.",
+    "Control the descent; do not bounce out of the bottom position."
+  ]
+},
+  "rp_hack-squat-calf-raise":{
+  r:"hack-squat-calf-raise",
+  im:["hack-squat-calf-raise-start","hack-squat-calf-raise-peak"],
+  m:["gastrocnemius","soleus"],
+  lv:"intermediate",
+  i:[
+    "Load yourself into a hack squat machine with shoulders under the pads.",
+    "Place the balls of your feet on the platform with heels hanging off.",
+    "Keep your legs straight with a slight knee bend.",
+    "Press through the balls of your feet to raise your heels.",
+    "Lower your heels back below the platform for a stretch.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Rise as high onto the balls of your feet as possible.","Pause in the bottom stretch instead of bouncing out of it.","Keep your knees straight but not locked to keep tension on the calves."]
+},
+  "rp_half-kneeling-hip-flexor-rock":{
+  r:"half-kneeling-hip-flexor-rock",
+  im:["half-kneeling-hip-flexor-rock-start","half-kneeling-hip-flexor-rock-peak"],
+  m:["hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Kneel on one knee with the other foot flat on the floor in front of you.",
+    "Tuck the tailbone slightly and brace the trunk so the lower back stays neutral.",
+    "Rock the hips forward until you feel the front of the back thigh lengthen.",
+    "Rock back out of the position under control and repeat rhythmically.",
+    "Switch sides and repeat for the same number of repetitions."
+  ],
+  t:["Keep the movement in the hips; if the lower back arches, shorten the range.","Squeeze the glute of the kneeling leg during the forward rock.","Pad the down knee with a folded mat if the floor is hard."]
+},
+  "rp_half-moon-pose":{
+  r:"half-moon-pose",
+  im:["half-moon-pose-main"],
+  m:["gluteus_medius","obliques"],
+  lv:"advanced",
+  i:[
+    "From a wide standing stance, bend the front knee and place the bottom hand on the floor or a block ahead of the front foot.",
+    "Shift the weight forward and lift the back leg until it is parallel to the floor.",
+    "Straighten the standing leg and stack the top hip over the bottom one, reaching the top arm to the ceiling.",
+    "Hold the balance for the prescribed time with the lifted foot flexed.",
+    "Lower the back foot down and repeat on the other side."
+  ],
+  t:[
+    "Use a block under the bottom hand; reaching the floor is not the point of the pose.",
+    "Press the lifted heel towards the wall behind you to keep the leg switched on.",
+    "Look at the floor instead of up if the balance keeps breaking."
+  ]
+},
+  "m_hammer_curl":{
+  r:"hammer-curl",
+  im:["hammer-curl-start","hammer-curl-peak"],
+  m:["biceps_brachii","brachialis"],
+  lv:"beginner",
+  i:["Stand holding dumbbells at your sides with palms facing each other.","Curl the weights up while keeping your palms facing inward.","Squeeze at the top, then lower under control.","Repeat."],
+  t:["Keep your elbows pinned to your sides throughout.","Keep your wrists straight and rigid throughout the curl.","Avoid leaning back or swinging the weights up."]
+},
+  "rp_handstand-hold":{
+  r:"handstand-hold",
+  im:["handstand-hold-main"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"advanced",
+  i:[
+    "Place the hands about shoulder-width apart on the floor and kick up into an inverted position, one leg after the other.",
+    "Press tall through the shoulders and keep the arms locked.",
+    "Squeeze the glutes and abdominals so the body forms one straight line from the hands to the toes.",
+    "Keep the gaze between the hands and hold the position, making small corrections with the fingers.",
+    "Come down under control, one leg at a time, or step out of the hold."
+  ],
+  t:["Practise against a wall until you can hold the line without leaning on it.","Push the floor away so the shoulders stay elevated, and pull the ribs in to avoid arching the back.","Warm up the wrists before holding."]
+},
+  "m_handstand_pushup":{
+  r:"handstand-push-ups",
+  im:["handstand-push-ups-start","handstand-push-ups-peak"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"advanced",
+  i:[
+    "Set two parallettes shoulder-width apart and kick up into a freestanding handstand on them.",
+    "Brace your core and keep your body straight, legs together.",
+    "Bend your elbows to lower your head between the handles.",
+    "Go down until your head is about level with the handles.",
+    "Press through the handles back to straight arms, keeping your balance.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Lower under control instead of dropping into the bottom position.",
+    "Keep the ribs down and the body stacked over the hands so the back does not arch.",
+    "Learn it against a wall and through pike push-ups before going freestanding."
+  ]
+},
+  "db_Hang_Clean":{
+  r:"hang-clean",
+  im:["hang-clean-start","hang-clean-peak"],
+  m:["gluteus_maximus","quadriceps","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a barbell with a shoulder-width grip at your thighs.",
+    "Hinge at the hips to lower the bar just above your knees.",
+    "Explosively extend your hips, knees, and ankles.",
+    "Shrug your shoulders and pull the bar up.",
+    "Pull yourself under the bar and catch it on your front shoulders in a full squat.",
+    "Stand up tall, then return to the hang position."
+  ],
+  t:["Hinge to just above the knees before exploding upward.","Shrug and pull the bar up close to your body.","Catch the bar on your shoulders as you sit into the squat."]
+},
+  "m_hang_power_clean":{
+  r:"hang-power-clean",
+  im:["hang-power-clean-start","hang-power-clean-peak"],
+  m:["gluteus_maximus","quadriceps","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet hip-width apart holding a barbell at your thighs.",
+    "Hinge at the hips to lower the bar to just above the knees.",
+    "Drive through your hips and legs explosively.",
+    "Pull the bar up and catch it on your front shoulders in a partial squat.",
+    "Stand tall with the bar racked on your shoulders.",
+    "Lower the bar back to the hang position."
+  ],
+  t:["Drive through your hips and legs before the arms pull.","Receive the bar with your thighs above parallel.","Keep your back flat as you hinge to the start position."]
+},
+  "db_Hang_Snatch":{
+  r:"hang-snatch",
+  im:["hang-snatch-start","hang-snatch-peak"],
+  m:["gluteus_maximus","quadriceps","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand with a wide snatch grip on a barbell held at the thighs and the feet about hip-width apart.",
+    "Hinge at the hips to lower the bar to just above the knees, keeping the back flat and the shoulders over the bar.",
+    "Explosively extend the hips, knees and ankles, shrugging as the bar rises.",
+    "Pull yourself under the bar and catch it overhead with locked arms in a squat.",
+    "Stand up fully with the bar overhead and stable.",
+    "Lower the bar under control back to the thighs and reset."
+  ],
+  t:[
+    "Keep the bar close to the body throughout the pull.",
+    "Finish the pull with full extension before dropping under the bar.",
+    "Learn the movement with a light bar or a dowel; the wide overhead catch needs good shoulder and hip mobility."
+  ]
+},
+  "m_hanging_knee_raise":{
+  r:"hanging-knee-raise",
+  im:["hanging-knee-raise-start","hanging-knee-raise-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Hang from a pull-up bar with an overhand grip, arms fully extended.",
+    "Engage your core and raise your knees toward your chest.",
+    "Hold briefly at the top.",
+    "Lower your legs slowly back to the starting position.",
+    "Repeat for the desired reps."
+  ],
+  t:["Avoid swinging — initiate the movement from your core.","Exhale as you raise your knees.","Progress to straight-leg raises when this feels easy."]
+},
+  "rp_hanging-l-sit":{
+  r:"hanging-l-sit",
+  im:["hanging-l-sit-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"advanced",
+  i:[
+    "Hang from a pull-up bar with an overhand grip, arms straight and the shoulders pulled down.",
+    "Brace the abdominals and lift the straight legs until they are parallel to the floor.",
+    "Keep the knees locked and the toes pointed, with the legs together.",
+    "Hold the position without swinging, breathing steadily.",
+    "Lower the legs under control to a dead hang."
+  ],
+  t:[
+    "If the legs drop below parallel, bend the knees (a tuck hold) and build up from there.",
+    "Keep the shoulders active; do not hang passively from the joints.",
+    "Squeeze the legs together and point the toes to keep the line tight."
+  ]
+},
+  "m_hanging_leg_raise":{
+  r:"hanging-leg-raise",
+  im:["hanging-leg-raise-start","hanging-leg-raise-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:["Hang from a pull-up bar with an overhand grip.","Raise your legs in front of you until they are parallel to the floor.","Hold briefly, then lower with control.","Avoid swinging.","Repeat."],
+  t:["Curl your pelvis up at the top to fully engage your abs.","Keep your shoulders engaged rather than hanging passively.","Bend your knees to make the movement easier if needed."]
+},
+  "db_Hanging_Pike":{
+  r:"hanging-pike",
+  im:["hanging-pike-start","hanging-pike-peak"],
+  m:["rectus_abdominis"],
+  lv:"advanced",
+  i:[
+    "Hang from a pull-up bar with a shoulder-width overhand grip.",
+    "Engage the lats and brace the core to create a hollow body.",
+    "Keeping the legs perfectly straight, lift them in a smooth arc up to the bar.",
+    "Aim to touch the toes to the bar between the hands.",
+    "Lower the legs slowly back to the hanging position and repeat."
+  ],
+  t:["No swinging — every rep starts from a dead hang with a braced trunk.","If full range is too hard, raise only to horizontal and build up."]
+},
+  "rp_hanging-tuck-hold":{
+  r:"hanging-tuck-hold",
+  im:["hanging-tuck-hold-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Hang from a pull-up bar with an overhand grip and the arms straight.",
+    "Brace the abdominals and pull the knees up toward the chest, rounding the lower back slightly.",
+    "Keep the knees together and the thighs at or above hip height.",
+    "Hold the tucked position without swinging and breathe steadily.",
+    "Lower the legs under control to a full hang."
+  ],
+  t:["Curl the pelvis up rather than just lifting the knees; the abdominals should do the work.","Keep the shoulders pulled away from the ears.","End the set when the knees start to drop or the body starts to swing."]
+},
+  "rp_happy-baby":{
+  r:"happy-baby",
+  im:["happy-baby-main"],
+  m:["adductors","gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Lie on your back and draw both knees towards the chest.",
+    "Take hold of the outside edges of the feet, or the shins if the feet are out of reach.",
+    "Open the knees wider than the ribs and stack the ankles above the knees, soles facing up.",
+    "Press the feet gently into the hands and hold for the prescribed time with the lower back on the floor.",
+    "Release the feet and lower the legs."
+  ],
+  t:[
+    "Keep the tailbone heavy on the floor rather than rolling onto the upper back.",
+    "Hold the shins or use a strap around the feet if the grip forces the shoulders off the mat.",
+    "Rock gently side to side to massage the lower back if it feels tight."
+  ]
+},
+  "rp_head-to-knee-pose":{
+  r:"head-to-knee-pose",
+  im:["head-to-knee-pose-main"],
+  m:["erector_spinae","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Sit with one leg straight in front of you and the other knee bent out to the side, that foot at the inner thigh.",
+    "Turn the chest towards the straight leg so the navel lines up with the thigh.",
+    "Hinge from the hips and reach forward along the straight leg with a long spine.",
+    "Hold the fold for the prescribed time, breathing into the back of the leg.",
+    "Come up with a flat back and repeat on the other side."
+  ],
+  t:[
+    "Sit on a folded blanket so the pelvis can tip forward instead of the back rounding.",
+    "Keep the toes of the straight leg pointing up rather than rolling out.",
+    "Use a strap around the foot when the hands do not reach it comfortably."
+  ]
+},
+  "rp_heel-elevated-squat":{
+  r:"heel-elevated-squat",
+  im:["heel-elevated-squat-start","heel-elevated-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Place weight plates or a wedge under your heels, feet shoulder-width apart.",
+    "Hold a barbell across your upper back or hold dumbbells at your sides.",
+    "Brace your core and descend into a squat, keeping your torso upright.",
+    "Squat until thighs are parallel to the floor or lower.",
+    "Drive through your feet to return to the starting position."
+  ],
+  t:["The elevated heels allow a more upright torso and greater knee travel.","Keep your knees tracking over your toes throughout.","Start with a small heel elevation and increase as mobility improves."]
+},
+  "rp_heel-flicks":{
+  r:"heel-flicks",
+  im:["heel-flicks-main"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand tall with the feet under the hips and the arms bent as for running.",
+    "Begin jogging lightly in place.",
+    "Flick one heel up towards the same-side glute without driving the knee forward.",
+    "Switch feet quickly and continue alternating at an even rhythm.",
+    "Stay light on the forefeet and keep the torso upright for the full interval."
+  ],
+  t:[
+    "Aim for quick relaxed contacts rather than forcing the heel into the glute.",
+    "Keep the knees pointing down instead of lifting them like high knees.",
+    "Start slowly and increase cadence only after the rhythm feels smooth."
+  ]
+},
+  "rp_heel-to-toe-walk":{
+  r:"heel-to-toe-walk",
+  im:["heel-to-toe-walk-main"],
+  m:["gluteus_medius","soleus"],
+  lv:"beginner",
+  i:[
+    "Pick a straight line on the floor and stand on it with your arms out to your sides at shoulder height.",
+    "Step forward and place your heel directly in front of — and touching — the toes of the standing foot.",
+    "Shift your weight onto the front foot under control, pausing for a moment before the next step.",
+    "Bring the back foot through and place it heel to toe again, staying on the line rather than stepping around it.",
+    "Look ahead at a fixed point instead of down at your feet, and use your arms to correct any wobble.",
+    "Walk the desired number of steps, then turn around and walk back."
+  ],
+  t:[
+    "Go slowly. Rushing turns it into ordinary walking on a narrow line and removes the balance demand entirely.",
+    "If you cannot hold the line, walk beside a wall and touch it only when you need it — that is a regression, not a failure.",
+    "Make it harder by folding your arms across your chest, and harder again by doing it with your eyes closed near a wall."
+  ]
+},
+  "rp_heel-touches":{
+  r:"heel-touches",
+  im:["heel-touches-start","heel-touches-peak"],
+  m:["obliques","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with the knees bent and the feet flat on the floor, about hip-width apart.",
+    "Lift the head and shoulders slightly off the floor and reach the arms down along your sides.",
+    "Crunch to one side and reach that hand toward the heel on the same side.",
+    "Return to the center and reach toward the opposite heel.",
+    "Keep alternating sides in a smooth rhythm while the lower back stays on the floor.",
+    "Continue for the desired number of repetitions."
+  ],
+  t:[
+    "Keep the neck long and the chin off the chest; lead with the ribcage, not the head.",
+    "Keep each reach small and controlled; the shoulder blades only just clear the floor.",
+    "Keep the feet planted and the lower back pressed into the floor throughout."
+  ]
+},
+  "rp_hero-pose":{
+  r:"hero-pose",
+  im:["hero-pose-main"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Kneel with the knees together and the feet slightly wider than the hips, tops of the feet flat.",
+    "Sit the hips back and down between the heels, using a block or cushion if the floor is out of reach.",
+    "Stack the ribs over the pelvis and rest the hands on the thighs.",
+    "Hold the seat for the prescribed time, keeping the weight even on both sit bones.",
+    "Come out by pressing into the hands and straightening one leg at a time."
+  ],
+  t:[
+    "Sit on a block whenever the knees complain; the height is a normal part of the pose.",
+    "Roll a towel under the ankles if the front of them feels strained.",
+    "Keep the feet pointing straight back rather than flaring out to the sides."
+  ]
+},
+  "m_trap_bar_deadlift":{
+  r:"hex-bar-deadlift",
+  im:["hex-bar-deadlift-start","hex-bar-deadlift-peak"],
+  m:["erector_spinae","gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand inside a loaded trap bar with feet shoulder-width apart.",
+    "Hinge at the hips and knees to grip the handles.",
+    "Brace your core and set your back flat.",
+    "Drive through your heels and extend hips and knees to stand up.",
+    "Lock out at the top with shoulders pulled back.",
+    "Lower the bar back to the floor under control."
+  ],
+  t:["Keep your chest up and back flat as you set your grip.","Push the floor away rather than yanking the bar with your back.","Stand fully upright at the top without leaning back."]
+},
+  "rp_high-foot-leg-press":{
+  r:"high-foot-leg-press",
+  im:["high-foot-leg-press-start","high-foot-leg-press-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Set the back pad and seat so your lower back stays supported and your knees can bend without your pelvis rolling under.",
+    "Place both feet high on the platform at about shoulder width, with the toes tracking in the same direction as the knees.",
+    "Lower the sled by bending the hips and knees until you reach a comfortable depth without the lower back lifting from the pad.",
+    "Press through the whole foot and extend the hips and knees without locking the knees aggressively.",
+    "Lower the sled under control and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Keep the pelvis heavy against the pad; a high foot position does not justify rounding the lower back at the bottom.",
+    "Keep the heels and the whole foot planted rather than letting the toes carry the sled.",
+    "Use a depth that preserves pelvic position instead of chasing a deeper range with a tucked pelvis."
+  ]
+},
+  "rp_high-knees":{
+  r:"high-knees",
+  im:["high-knees-main"],
+  m:["hip_flexors","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand tall with feet hip-width apart.",
+    "Drive one knee up toward the chest while pumping the opposite arm.",
+    "Quickly switch legs, mirroring the arm action.",
+    "Continue alternating at a fast pace.",
+    "Continue for the prescribed work interval."
+  ],
+  t:["Drive the knees up to at least hip height.","Stay light on the balls of the feet.","Keep the torso upright — do not lean back."]
+},
+  "rp_high-plank":{
+  r:"high-plank",
+  im:["high-plank-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"beginner",
+  i:["Start in a push-up position with arms fully extended.","Keep your body in a straight line from head to heels.","Brace your core and hold the position.","Breathe steadily throughout."],
+  t:["Stack your shoulders directly above your wrists.","Squeeze your glutes to keep your hips from sagging.","Push the floor away to avoid sinking between your shoulder blades."]
+},
+  "rp_hip-abduction":{
+  r:"hip-abduction",
+  im:["hip-abduction-start","hip-abduction-peak"],
+  m:["gluteus_medius"],
+  lv:"beginner",
+  i:["Sit in the hip abduction machine with pads against your outer thighs.","Push your legs apart against the resistance.","Hold briefly at the widest point.","Return to the starting position with control.","Repeat."],
+  t:["Sit tall and keep your back against the pad.","Don't let the weight stack slam down between reps.","Choose a resistance that allows a full range of motion."]
+},
+  "rp_hip-adduction":{
+  r:"hip-adduction",
+  im:["hip-adduction-start","hip-adduction-peak"],
+  m:["adductors"],
+  lv:"intermediate",
+  i:[
+    "Sit on the hip adduction machine with your back against the pad.",
+    "Place your legs against the pads with the machine set to a comfortable stretch.",
+    "Squeeze your legs together until the pads meet in the middle.",
+    "Hold the squeeze briefly in the fully closed position.",
+    "Let your legs open back out under control to the start.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Choose a start width that stretches without straining your groin.","Move through the whole range at an even, controlled speed.","Do not let the weight stack slam down as your legs open back out."]
+},
+  "m_barbell_hip_thrust":{
+  r:"hip-thrust",
+  im:["hip-thrust-start","hip-thrust-peak"],
+  m:["gluteus_maximus","gluteus_medius"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with your upper back against a bench, barbell across your hips.",
+    "Drive your hips up until your thighs are parallel to the floor.",
+    "Squeeze your glutes at the top.",
+    "Lower your hips back down with control.",
+    "Repeat."
+  ],
+  t:["Tuck your chin and keep your ribs down at the top.","Finish with your shins vertical, driving through your heels.","Reach full hip extension without arching your lower back."]
+},
+  "m_hollow_body_hold":{
+  r:"hollow-body-hold",
+  im:["hollow-body-hold-main"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with arms extended overhead and legs straight.",
+    "Press the lower back firmly into the floor.",
+    "Lift the shoulders, head, and legs slightly off the floor.",
+    "Hold the position with arms and legs extended, body in a shallow banana shape.",
+    "Hold for the prescribed time."
+  ],
+  t:["Keep the lower back glued to the floor — if it lifts, raise the legs higher.","Tuck the chin slightly to engage the upper abs.","Bend the knees to scale if the position breaks."]
+},
+  "rp_horizontal-leg-press":{
+  r:"horizontal-leg-press",
+  im:["horizontal-leg-press-start","horizontal-leg-press-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Sit in a horizontal leg press with your back against the pad and your feet shoulder-width apart on the footplate.",
+    "Press through your feet to straighten your legs, stopping just short of locking the knees.",
+    "Bend your knees under control until they come toward your chest.",
+    "Repeat."
+  ],
+  t:["Do not let your lower back lift off the seat.","Avoid locking out the knees completely."]
+},
+  "m_human_flag":{
+  r:"human-flag",
+  im:["human-flag-main"],
+  m:["latissimus_dorsi","obliques"],
+  lv:"advanced",
+  i:[
+    "Stand close to a sturdy vertical pole.",
+    "Grip the pole high with the top hand (overhand) and lower with the bottom hand (underhand).",
+    "Kick the legs up and out while pressing the bottom arm hard against the pole.",
+    "Extend the body horizontally so it forms a straight line parallel to the ground.",
+    "Hold the position with the body rigid for the target time.",
+    "Lower under control."
+  ],
+  t:["Build up to the full flag with tucked and straddle progressions first.","The bottom arm pushes; the top arm pulls — they balance the lever.","Engage the lats, obliques, and glutes hard to stay rigid."]
+},
+  "rp_hyperextension-hold-bench":{
+  r:"hyperextension-hold-bench",
+  im:["hyperextension-hold-bench-main"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Adjust the bench so that the pad sits just below your hip bones and your heels are hooked firmly behind the roller or pad.",
+    "Cross your arms over your chest and lower your torso toward the floor with a straight back.",
+    "Raise your torso until your body is in one straight line from your head to your heels.",
+    "Stop in that line and hold, with your glutes squeezed and your neck in line with your spine.",
+    "Keep your breathing slow and do not arch your lower back past the straight line while you hold for the planned time.",
+    "Lower your torso under control and rest."
+  ],
+  t:[
+    "Stop at a straight line; leaning back past it hands the work to your lower back joints instead of the muscles.",
+    "Squeeze the glutes during the whole hold, so that the hips stay extended and the lower back is not doing the job alone.",
+    "Hold a weight plate against your chest only after you can hold bodyweight for a full minute."
+  ]
+},
+  "m_inchworm":{
+  r:"inchworm",
+  im:["inchworm-start","inchworm-peak"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your feet about hip-width apart.",
+    "Hinge forward at the hips and place your hands on the floor in front of your feet, bending the knees slightly if you need to.",
+    "Walk your hands forward one at a time, keeping your legs as straight as you comfortably can, until your body is in a straight line close to the floor.",
+    "Bend your elbows so your chest hovers just above the floor, as at the bottom of a push-up, and pause briefly with your trunk braced.",
+    "Walk your hands back toward your feet in small steps, raising your hips, until you are back in the forward fold.",
+    "Stand up, or go straight into the next repetition."
+  ],
+  t:[
+    "Keep the knees as straight as you can so the hamstrings and calves get the stretch; a slight bend is fine if your hands do not reach the floor.",
+    "Brace the trunk in the low plank so the hips do not sag or pike up. For an easier version, stop in a straight-arm plank and skip the lowering.",
+    "Take small, controlled steps; walking out too far, too fast makes you collapse onto the floor."
+  ]
+},
+  "rp_incline-bench-ez-bar-press":{
+  r:"incline-bench-ez-bar-press",
+  im:["incline-bench-ez-bar-press-start","incline-bench-ez-bar-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Set bench to 30–45 degrees. Grip the EZ-bar with hands on the angled sections.","Lower the bar to your upper chest.","Press back up to full extension.","Repeat."],
+  t:["The incline shifts emphasis to the upper pectorals.","Control the descent to avoid shoulder strain."]
+},
+  "m_incline_barbell_bench_press":{
+  r:"incline-bench-press",
+  im:["incline-bench-press-start","incline-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie on an incline bench set to 30-45 degrees.","Grip the bar slightly wider than shoulder-width and unrack.","Lower the bar to your upper chest.","Press the bar back up to full extension.","Repeat."],
+  t:["Keep your shoulder blades pinched together against the bench.","Lower the bar without bouncing it off your chest.","Keep your feet planted and your glutes on the bench."]
+},
+  "m_incline_dumbbell_curl":{
+  r:"incline-db-curl",
+  im:["incline-db-curl-start","incline-db-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Sit on an incline bench set to 45 degrees, holding dumbbells at your sides.",
+    "Let your arms hang straight down with palms forward.",
+    "Curl the dumbbells up toward your shoulders.",
+    "Lower with control to full extension.",
+    "Repeat."
+  ],
+  t:["Keep your head and shoulders against the bench throughout.","Don't let your elbows drift forward as you curl.","Avoid shrugging your shoulders forward as you lift the weight."]
+},
+  "db_Incline_Dumbbell_Press":{
+  r:"incline-db-press",
+  im:["incline-db-press-start","incline-db-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Set bench to 30-degree incline and sit back with dumbbells at shoulder level.","Press dumbbells up and together until arms are fully extended.","Lower dumbbells back to shoulder level with control.","Repeat."],
+  t:["Keep your wrists stacked directly over your elbows.","Press up without banging the dumbbells together at the top.","Keep your shoulder blades pulled back against the bench."]
+},
+  "m_incline_dumbbell_fly":{
+  r:"incline-dumbbell-fly",
+  im:["incline-dumbbell-fly-start","incline-dumbbell-fly-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie back on an incline bench holding dumbbells above your chest.",
+    "Press the dumbbells up with palms facing each other.",
+    "Maintain a slight bend in your elbows throughout.",
+    "Lower the dumbbells in a wide arc until you feel a chest stretch.",
+    "Squeeze your chest to bring the dumbbells back together.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep a fixed slight bend in your elbows throughout.","Lower only as far as a comfortable chest stretch allows.","Squeeze your chest to bring the dumbbells back together."]
+},
+  "db_Incline_Hammer_Curls":{
+  r:"incline-hammer-curl",
+  im:["incline-hammer-curl-start","incline-hammer-curl-peak"],
+  m:["biceps_brachii","brachialis"],
+  lv:"intermediate",
+  i:["Sit on an incline bench holding dumbbells with a neutral grip.","Allow arms to hang straight.","Curl the dumbbells up in a hammer motion.","Lower slowly.","Repeat."],
+  t:["The incline provides a greater stretch.","Avoid swinging."]
+},
+  "rp_incline-plank-hold":{
+  r:"incline-plank-hold",
+  im:["incline-plank-hold-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"beginner",
+  i:[
+    "Place your forearms on a flat bench, with your elbows directly under your shoulders.",
+    "Step your feet back until your body forms a straight line from head to heels.",
+    "Squeeze your glutes and pull your belly button toward your spine to keep your hips level.",
+    "Keep your neck long and look at a point on the bench slightly ahead of your hands.",
+    "Hold the position for the planned time while breathing steadily.",
+    "Step your feet in to finish."
+  ],
+  t:[
+    "Do not let your hips sag toward the bench or pike up; your body should stay in one straight line.",
+    "Press your forearms into the bench and push the bench away to keep your shoulder blades wide.",
+    "Step your feet further back to make it harder, or closer to make it easier; make sure the bench cannot slide."
+  ]
+},
+  "db_Incline_Push-Up":{
+  r:"incline-push-ups",
+  im:["incline-push-ups-start","incline-push-ups-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Place your hands on a bench or elevated surface, shoulder-width apart.",
+    "Extend your legs behind you into a plank position.",
+    "Lower your chest toward the bench by bending your elbows.",
+    "Push back up to the starting position.",
+    "Repeat."
+  ],
+  t:["Check that the elevated surface is stable before starting.","Keep your elbows tucked rather than flared out wide.","Progress to a lower surface as you get stronger."]
+},
+  "rp_incline-treadmill-walk":{
+  r:"incline-treadmill-walk",
+  im:["incline-treadmill-walk-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Start the belt at a slow walking speed and step on, then raise the incline to your target gradient.",
+    "Walk with a long, deliberate stride, rolling from heel to toe and pushing the belt away behind you with each step.",
+    "Stand tall and lean from the ankles with the hill rather than folding forward at the waist.",
+    "Keep at least one foot on the belt at all times — walk the hill, do not break into a jog.",
+    "Let your arms swing naturally, or rest them lightly on the rails for balance without carrying your weight on them.",
+    "Hold the gradient for the desired time, then lower the incline and walk level for a few minutes to finish."
+  ],
+  t:[
+    "Pick a speed you can still walk at. As soon as you need a flight phase to keep up, drop the speed or the incline — it is a walk, not a run.",
+    "Hanging your bodyweight off the handrails removes most of the work the hill is there to create; touch them for balance only.",
+    "The steep grade is what moves the effort from the quads into the glutes and hamstrings, so raise the incline before you raise the speed."
+  ]
+},
+  "m_inverted_row":{
+  r:"inverted-row",
+  im:["inverted-row-start","inverted-row-peak"],
+  m:["latissimus_dorsi","rhomboids","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Set a barbell in a rack at about waist height.",
+    "Lie underneath and grip the bar slightly wider than shoulder-width with an overhand grip.",
+    "Hang with arms extended, heels on the floor, body straight from head to ankles.",
+    "Pull your chest to the bar, squeezing the shoulder blades together.",
+    "Lower yourself under control until arms are fully extended.",
+    "Repeat."
+  ],
+  t:["Keep the core braced — no hip sag.","To make it harder, elevate your feet; to make it easier, walk your feet in toward the bar.","Pause briefly at the top with the chest against the bar."]
+},
+  "rp_isometric-neck-side":{
+  r:"isometric-neck-side",
+  im:["isometric-neck-side-main"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:[
+    "Sit or stand tall. Place the palm of one hand against the side of the head, above the ear.",
+    "Press the head into the hand while resisting equally with the hand — the head does not move.",
+    "Hold the isometric contraction for 5 to 10 seconds.",
+    "Release slowly, then repeat on the same side for the set.",
+    "Switch sides and repeat."
+  ],
+  t:["Match the pressure; this is 50% effort, not a wrestling match.","Keep the jaw relaxed and the shoulders down."]
+},
+  "rp_isometric-split-squat":{
+  r:"isometric-split-squat",
+  im:["isometric-split-squat-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand with one foot well forward and the other foot back, about a long stride apart, with your hands on your hips.",
+    "Keep your torso upright and lower straight down by bending both knees.",
+    "Lower until your front thigh is close to parallel with the floor and your back knee hovers just above the ground.",
+    "Keep your front heel flat and your front knee tracking over your toes.",
+    "Hold this position for the planned time, keeping your trunk tall and your weight spread through the front foot.",
+    "Press up to the top, then repeat on the other leg."
+  ],
+  t:[
+    "Keep the back knee just off the floor so the front leg keeps working the whole time.",
+    "Do not let the front knee cave inward; push it gently over the middle toes.",
+    "Hold a lighter position higher up if the bottom is too intense; the quads should burn, not the knee joint."
+  ]
+},
+  "db_Jackknife_Sit-Up":{
+  r:"jackknife-sit-up",
+  im:["jackknife-sit-up-start","jackknife-sit-up-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie face-up on the floor with arms extended overhead and legs extended straight.",
+    "Simultaneously lift the torso and the straight legs off the floor.",
+    "Reach the hands up toward the feet as the feet rise — meet above the hips.",
+    "Lower the torso and legs back to the floor under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Arms and legs move at the same speed — avoid a kick-first cheat.","If the lower back arches on the return, slow down and don't fully touch the floor."]
+},
+  "m_jefferson_curl":{
+  r:"jefferson-curl",
+  im:["jefferson-curl-start","jefferson-curl-peak"],
+  m:["erector_spinae","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand tall holding a light dumbbell with straight arms, feet roughly hip-width.",
+    "Tuck your chin and begin rounding the spine from the top, one vertebra at a time.",
+    "Curl down slowly, letting the weight hang and keeping the legs mostly straight.",
+    "Reach the bottom with the back fully rounded and a stretch through the hamstrings.",
+    "Reverse it, restacking the spine from the bottom up back to standing."
+  ],
+  t:["Use a very light weight -- this is a controlled mobility drill, not a heavy lift.","Round segment by segment; do not hinge at the hips like a stiff-leg deadlift.","Move slowly and never bounce at the bottom."]
+},
+  "m_jump_rope":{
+  r:"jump-rope",
+  im:["jump-rope-main"],
+  m:["gastrocnemius","soleus"],
+  lv:"beginner",
+  i:[
+    "Hold a jump rope handle in each hand with the rope behind you.",
+    "Swing the rope overhead and forward in a smooth arc.",
+    "Hop just high enough for the rope to pass under your feet.",
+    "Land softly on the balls of the feet, knees slightly bent.",
+    "Keep a steady rhythm for the prescribed interval."
+  ],
+  t:["Use the wrists to spin the rope, not the shoulders.","Hop low — only an inch or two off the floor.","Stay tall with elbows close to the sides."]
+},
+  "m_squat_jump":{
+  r:"jump-squat",
+  im:["jump-squat-start","jump-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with feet shoulder-width apart.",
+    "Drop into a quarter-squat with the arms back.",
+    "Explode upward, swinging the arms up and jumping as high as you can.",
+    "Land softly back into a quarter-squat to absorb impact.",
+    "Repeat without pausing for the prescribed reps."
+  ],
+  t:["Land softly with bent knees to absorb impact.","Drive the arms up to add height to the jump.","Keep the chest up — do not let the torso collapse."]
+},
+  "rp_jumping-jacks":{
+  r:"jumping-jacks",
+  im:["jumping-jacks-start","jumping-jacks-peak"],
+  m:["gastrocnemius","gluteus_medius","lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Stand tall with feet together and arms at your sides.",
+    "Simultaneously jump your feet out wide and raise your arms overhead.",
+    "Ensure your arms meet or nearly meet above your head.",
+    "Jump your feet back together while lowering your arms to your sides.",
+    "Maintain a continuous, rhythmic motion."
+  ],
+  t:[
+    "Land softly on the balls of your feet to absorb impact.",
+    "Keep your core engaged throughout the movement.",
+    "Control your breathing; inhale as you jump out, exhale as you jump in.",
+    "Increase speed for a greater cardiovascular challenge."
+  ]
+},
+  "rp_kb-step-up-to-balance":{
+  r:"kb-step-up-to-balance",
+  im:["kb-step-up-to-balance-start","kb-step-up-to-balance-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand facing a low, stable step or bench with a kettlebell in each hand, arms hanging at your sides.",
+    "Place one foot flat on top of the step.",
+    "Press through the whole of the front foot and straighten that leg to lift your body onto the step.",
+    "As you rise, drive the other knee up in front of you until the thigh is about hip height.",
+    "Stand tall on the working leg and hold the knee-up position for a moment without leaning back.",
+    "Lower the free foot back to the floor under control, then step the working leg down as well and repeat; switch legs after the planned repetitions."
+  ],
+  t:[
+    "Keep the weights hanging at your sides and still; swinging them or pulling them up with your arms takes the work away from the legs.",
+    "Keep your trunk upright and your hips level during the balance hold rather than tilting toward the lifted knee.",
+    "Start with light weights and a low step; add load only when you can hold the balance position without wobbling."
+  ]
+},
+  "rp_kettlebell-bottoms-up-hold":{
+  r:"kettlebell-bottoms-up-hold",
+  im:["kettlebell-bottoms-up-hold-main"],
+  m:["anterior_deltoid","forearm_flexors"],
+  lv:"advanced",
+  i:[
+    "Clean a kettlebell to your shoulder and flip it so that the bell points up and the handle sits in your fist.",
+    "Stand with your feet about shoulder-width apart and your free arm relaxed at your side.",
+    "Keep your forearm vertical and your elbow close to your ribs, with the bell directly above your hand.",
+    "Grip the handle firmly and keep your wrist straight, as if you were balancing a cup.",
+    "Hold the bell steady for the planned time, breathing slowly and keeping your shoulder down.",
+    "Lower the kettlebell with control, turn it the right way up and switch arms."
+  ],
+  t:[
+    "Start with a very light bell; a weight that feels easy when held the normal way can be hard to keep level.",
+    "Keep the shoulder down and the wrist stacked over the forearm; if the bell tips, reset the position before it falls.",
+    "Stand in a clear space, away from people and furniture, in case the bell tips."
+  ]
+},
+  "rp_kettlebell-bulgarian-split-squat":{
+  r:"kettlebell-bulgarian-split-squat",
+  im:["kettlebell-bulgarian-split-squat-start","kettlebell-bulgarian-split-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand facing away from a bench, placing one foot on it behind you, laces down. Hold a kettlebell in each hand at your sides.",
+    "Maintain an upright torso and engage your core.",
+    "Lower your body by bending both knees, allowing your front knee to track over your toes.",
+    "Descend until your front thigh is parallel to the floor or slightly below, keeping your rear knee close to the ground.",
+    "Drive through your front heel to return to the starting position, extending your hips and knees.",
+    "Complete all reps per side before switching."
+  ],
+  t:[
+    "Ensure your front foot is far enough from the bench to allow a full range of motion without discomfort.",
+    "Keep your torso upright throughout the movement to maximize glute and quad engagement.",
+    "Control the eccentric (lowering) phase to build strength and stability.",
+    "With only one kettlebell, hold it in the hand opposite the front leg for an extra balance challenge."
+  ]
+},
+  "rp_kettlebell-close-grip-floor-press":{
+  r:"kettlebell-close-grip-floor-press",
+  im:["kettlebell-close-grip-floor-press-start","kettlebell-close-grip-floor-press-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back on the floor with the knees bent and feet flat.",
+    "Hold a single kettlebell by the handle with both hands, close together, the bell resting on the chest with elbows tucked tight to the ribs.",
+    "Brace the core and press the kettlebell straight up until the arms are fully extended.",
+    "Lower under control until the upper arms touch the floor and pause briefly.",
+    "Press back up to lockout.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "Keep the elbows tucked at roughly 30–45 degrees from the torso — wide elbows turn it into a chest press.",
+    "The brief pause when the elbows touch the floor kills the bounce and forces a clean concentric.",
+    "Pick a bell you can control with two hands; the narrow grip is unforgiving if it tips."
+  ]
+},
+  "rp_kettlebell-concentration-curl":{
+  r:"kettlebell-concentration-curl",
+  im:["kettlebell-concentration-curl-start","kettlebell-concentration-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with your feet wide, holding a kettlebell in one hand.",
+    "Brace the back of your upper arm against the inside of your thigh, letting the kettlebell hang.",
+    "Curl the kettlebell up toward your shoulder, keeping the elbow pinned against your leg.",
+    "Squeeze the bicep at the top, then lower slowly under control.",
+    "Finish all reps on one side, then switch arms."
+  ],
+  t:["Keep the upper arm braced and still -- only the forearm moves.","Rotate the wrist slightly as you curl for a stronger peak contraction.","Use a lighter weight than a standard curl -- strict form matters more here."]
+},
+  "rp_kettlebell-curl":{
+  r:"kettlebell-curl",
+  im:["kettlebell-curl-start","kettlebell-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand with your feet about shoulder-width apart and hold the kettlebell by its handle with both hands, so it hangs in front of your thighs.",
+    "Keep your elbows close to your sides, your chest tall and your shoulders relaxed.",
+    "Bend your elbows and curl the kettlebell up toward your chest without letting your upper arms swing forward.",
+    "Squeeze your biceps at the top, with the kettlebell close to your chest.",
+    "Lower the kettlebell slowly until your arms are straight again, keeping control of the swing of the bell.",
+    "Repeat for the planned repetitions."
+  ],
+  t:[
+    "Hold the handle firmly with both hands and keep your wrists straight, so the kettlebell does not roll or tilt.",
+    "Do not lean back or swing your hips to lift the kettlebell; if you have to, the weight is too heavy.",
+    "Take about twice as long to lower the kettlebell as to lift it, so the biceps work through the whole descent."
+  ]
+},
+  "rp_kettlebell-curl-iso-hold":{
+  r:"kettlebell-curl-iso-hold",
+  im:["kettlebell-curl-iso-hold-main"],
+  m:["biceps_brachii","brachialis"],
+  lv:"beginner",
+  i:[
+    "Stand with your feet about shoulder-width apart and hold the kettlebell by its handle with both hands, so it hangs in front of your thighs.",
+    "Keep your elbows close to your sides and your shoulders relaxed.",
+    "Curl the kettlebell up until your forearms are level with the floor and the elbows are bent to about 90 degrees.",
+    "Stop there and hold the kettlebell steady, hanging in front of your body.",
+    "Keep your upper arms still, your chest tall and your breathing slow while you hold for the planned time.",
+    "Lower the kettlebell under control and rest."
+  ],
+  t:[
+    "Keep the kettlebell steady; swaying or letting it drop toward your thighs takes the load off the biceps.",
+    "Do not lean back to hold the weight; your trunk stays upright and your elbows stay close to your sides.",
+    "Choose a lighter kettlebell than for the curl itself, since the hold is hard at the halfway point."
+  ]
+},
+  "rp_kettlebell-deadlift":{
+  r:"kettlebell-deadlift",
+  im:["kettlebell-deadlift-start","kettlebell-deadlift-peak"],
+  m:["erector_spinae","gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart and kettlebell between your feet.",
+    "Hinge at the hips and bend your knees to grip the handle.",
+    "Brace your core and set your back flat.",
+    "Drive through your heels to stand up with the kettlebell.",
+    "Lock out at the top with shoulders pulled back.",
+    "Lower the kettlebell back to the floor with control."
+  ],
+  t:["Keep the kettlebell close to your shins as you lift.","Think of pushing the floor away rather than lifting with your back.","Look at a spot on the floor ahead to keep your neck neutral."]
+},
+  "rp_kettlebell-farmers-walk":{
+  r:"kettlebell-farmers-walk",
+  im:["kettlebell-farmers-walk-main"],
+  m:["forearm_flexors","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand between two heavy kettlebells.",
+    "Hinge and grip the handles firmly with a neutral grip.",
+    "Stand tall with shoulders back and core braced.",
+    "Walk forward with short, controlled steps.",
+    "Maintain an upright posture throughout the walk.",
+    "Set the weights down at the end of the distance."
+  ],
+  t:["Keep your shoulders level and avoid leaning to either side.","Breathe steadily rather than holding your breath under load.","If your grip fails, set the weights down away from your feet."]
+},
+  "rp_kettlebell-floor-press":{
+  r:"kettlebell-floor-press",
+  im:["kettlebell-floor-press-start","kettlebell-floor-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back on the floor with knees bent, feet flat.",
+    "Hold a kettlebell in each hand at the chest, bells resting on the outer forearms.",
+    "Press both kettlebells straight up until the arms are fully extended.",
+    "Lower under control until the triceps touch the floor — do not bounce.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Elbows stay about 45 degrees from the torso; do not flare.","The grip matters: keep the bells stable against the outside of the forearms.","The floor limits ROM by design — this is the feature, not the bug."]
+},
+  "rp_kettlebell-goblet-lunge":{
+  r:"kettlebell-goblet-lunge",
+  im:["kettlebell-goblet-lunge-start","kettlebell-goblet-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand tall holding a kettlebell by its horns at chest height, elbows tucked, in the goblet position.",
+    "Take a controlled step forward with one leg, lowering your hips until both knees are bent at approximately 90 degrees.",
+    "Ensure your front knee is stacked over your ankle and your rear knee hovers just above the floor.",
+    "Drive through your front heel to return to the starting position, maintaining balance and core tension.",
+    "Complete all repetitions on one side before switching, or alternate legs per set."
+  ],
+  t:[
+    "Keep your chest upright and core braced throughout the movement to protect your spine and maintain stability.",
+    "Focus on a controlled descent and a powerful drive up, engaging your glutes and quads.",
+    "Avoid letting your front knee collapse inward; keep it aligned with your toes."
+  ]
+},
+  "rp_kettlebell-halo":{
+  r:"kettlebell-halo",
+  im:["kettlebell-halo-start","kettlebell-halo-peak"],
+  m:["lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Stand tall, core braced, holding a light kettlebell by the horns (upside down) at chest height.",
+    "Raise the bell to one side of your head and pass it around the back in a smooth circle.",
+    "Bring it back to the starting position in front of your face.",
+    "Reverse direction every few reps.",
+    "Repeat for the recommended number of repetitions or time."
+  ],
+  t:["Light weight only — this is mobility, not strength.","Keep the head stationary; the bell goes around, not the head.","If the bell drifts wide, shrink the circle — tight orbit, close to the skull."]
+},
+  "rp_kettlebell-hammer-curl":{
+  r:"kettlebell-hammer-curl",
+  im:["kettlebell-hammer-curl-start","kettlebell-hammer-curl-peak"],
+  m:["biceps_brachii","brachialis"],
+  lv:"beginner",
+  i:[
+    "Stand holding a kettlebell in each hand, gripping the handles in a neutral position (palms facing the body).",
+    "Let the bells hang below your hands.",
+    "Keep the elbows tucked to the sides and curl both bells up toward the shoulders.",
+    "Squeeze at the top, then lower under control.",
+    "Repeat for the planned number of reps."
+  ],
+  t:["Control the offset mass — the bells want to rotate at the bottom of the ROM.","Elbows stay still; only the forearms move.","Light load — this biases brachialis, not peak bicep size."]
+},
+  "rp_kettlebell-hip-thrust":{
+  r:"kettlebell-hip-thrust",
+  im:["kettlebell-hip-thrust-start","kettlebell-hip-thrust-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Sit on the floor with your upper back against a bench, knees bent, and feet flat.",
+    "Place a kettlebell across your hips, holding it securely with both hands.",
+    "Drive through your heels, lifting your hips off the floor until your body forms a straight line from shoulders to knees.",
+    "Squeeze your glutes forcefully at the top of the movement.",
+    "Slowly lower your hips back down to the starting position with control."
+  ],
+  t:[
+    "Keep your chin tucked towards your chest to maintain a neutral spine.",
+    "Focus on pushing through your heels to maximize glute activation.",
+    "Ensure your knees track in line with your toes throughout the movement.",
+    "Control the eccentric phase, resisting the weight as you lower your hips."
+  ]
+},
+  "rp_kettlebell-kickstand-deadlift":{
+  r:"kettlebell-kickstand-deadlift",
+  im:["kettlebell-kickstand-deadlift-start","kettlebell-kickstand-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Set a kettlebell on the floor beside the front foot and step the other foot back so only its toes touch the floor.",
+    "Hinge at the hips with a flat back and grip the kettlebell handle with one hand.",
+    "Drive through the front heel and extend the hips to stand tall, the kettlebell at your side.",
+    "Keep most of your weight on the front foot throughout.",
+    "Hinge back down, lowering the kettlebell toward the floor with a flat back. Switch sides after all reps."
+  ],
+  t:["Keep the kettlebell close to the shin on the descent.","Stop at the point of hamstring stretch in the front leg.","Complete all reps on one side before switching."]
+},
+  "rp_kettlebell-lunge-press":{
+  r:"kettlebell-lunge-press",
+  im:["kettlebell-lunge-press-start","kettlebell-lunge-press-peak"],
+  m:["anterior_deltoid","gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell at shoulder height with one arm.",
+    "Step forward into a lunge with the opposite leg.",
+    "As you lunge, press the kettlebell overhead.",
+    "Lock out the arm at the top of the press.",
+    "Step back to standing while lowering the kettlebell.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Brace your core to resist leaning toward the loaded side.","Keep your front knee tracking in line with your toes.","Avoid arching your back as you lock out overhead."]
+},
+  "rp_kettlebell-offset-reverse-lunge-and-press":{
+  r:"kettlebell-offset-reverse-lunge-and-press",
+  im:["kettlebell-offset-reverse-lunge-and-press-start","kettlebell-offset-reverse-lunge-and-press-peak"],
+  m:["anterior_deltoid","gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell at shoulder height on one side.",
+    "Step backward into a reverse lunge with the opposite leg.",
+    "As you reach the bottom of the lunge, press the kettlebell overhead.",
+    "Drive through your front heel to return to standing.",
+    "Lower the kettlebell back to shoulder height.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your hips square as you step back into the lunge.","Brace your trunk to resist bending toward the loaded side.","Lower your back knee with control instead of dropping into the bottom."]
+},
+  "rp_kettlebell-overhead-carry":{
+  r:"kettlebell-overhead-carry",
+  im:["kettlebell-overhead-carry-main"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Clean and press a kettlebell to lockout, letting the bell settle on the back of your forearm.",
+    "Straighten the elbow fully and turn the arm so the bell sits behind and above your wrist rather than off to the side.",
+    "Keep the shoulder active: push the weight up toward the ceiling and let the shoulder blade rotate up with it rather than forcing it down.",
+    "Brace your trunk and walk forward with even strides, keeping the bell stacked over your shoulder and hip.",
+    "Keep your wrist straight; letting it bend back is what makes an overhead bell feel unstable.",
+    "Carry for the desired distance, lower under control, then repeat on the other side."
+  ],
+  t:[
+    "Go lighter than you would with a dumbbell. The offset mass makes the same weight noticeably harder to keep still.",
+    "A bent wrist is the usual failure point. If it keeps collapsing, drop the weight rather than fighting it for the whole distance.",
+    "Do both sides for the same distance — the unilateral load is the point of the exercise."
+  ]
+},
+  "rp_kettlebell-overhead-hold":{
+  r:"kettlebell-overhead-hold",
+  im:["kettlebell-overhead-hold-main"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Clean or press a kettlebell up so that your arm is straight overhead with the bell resting against the back of your forearm.",
+    "Stand with your feet about shoulder-width apart and your free arm relaxed at your side.",
+    "Lock out your elbow and push your hand up toward the ceiling so that your upper arm stays next to your ear.",
+    "Squeeze your glutes and brace your core so that your ribs do not flare and your lower back stays neutral.",
+    "Hold the bell steady over your shoulder for the planned time, breathing slowly.",
+    "Lower the kettlebell back to the rack position with control and switch arms."
+  ],
+  t:[
+    "Keep the wrist straight and the bell over your shoulder joint; if it drifts forward, your shoulder will tire quickly.",
+    "Do not lean away from the bell; stay tall and let your trunk muscles hold you upright.",
+    "Start with a light kettlebell, since holding it overhead for time is a lot harder than pressing it once."
+  ]
+},
+  "rp_kettlebell-overhead-tricep-extension":{
+  r:"kettlebell-overhead-tricep-extension",
+  im:["kettlebell-overhead-tricep-extension-start","kettlebell-overhead-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand or sit holding a kettlebell by the horns (upside down) with both hands overhead.",
+    "Arms fully extended, bell above the head.",
+    "Bend only the elbows to lower the bell behind the head in a controlled arc.",
+    "Keep the upper arms vertical and close to the head; only the forearms move.",
+    "Extend the elbows to return the bell overhead.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Grip the horns firmly — the bell wants to rotate at the bottom.","Elbows stay narrow; if they flare, drop the load.","A seated version on a bench with a back rest is easier on the lumbar."]
+},
+  "db_Kettlebell_Pistol_Squat":{
+  r:"kettlebell-pistol-squat",
+  im:["kettlebell-pistol-squat-start","kettlebell-pistol-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Hold a kettlebell at your chest with both hands.",
+    "Stand on one leg with the other leg extended forward.",
+    "Lower your hips down into a one-legged squat.",
+    "Keep your raised leg off the floor throughout.",
+    "Drive through your standing heel to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your standing heel rooted to the floor throughout.","Descend slowly to stay in control at the bottom.","Push the kettlebell slightly forward to counterbalance as you sit back."]
+},
+  "rp_kettlebell-pullover":{
+  r:"kettlebell-pullover",
+  im:["kettlebell-pullover-start","kettlebell-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on a flat bench holding a kettlebell by the horns with both hands above the chest, arms nearly straight (slight elbow bend).",
+    "Keeping the elbow angle fixed, lower the bell overhead in an arc until the upper arms are in line with the torso.",
+    "Pull the bell back above the chest along the same arc.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Keep the lower back pressed into the bench — do not arch to steal ROM.","Grip the horns hard; the bell will try to flip over at the bottom.","Go only as deep as your shoulder mobility allows without pain."]
+},
+  "rp_kettlebell-rack-hold":{
+  r:"kettlebell-rack-hold",
+  im:["kettlebell-rack-hold-main"],
+  m:["anterior_deltoid"],
+  lv:"beginner",
+  i:[
+    "Clean a kettlebell to your shoulder so that the bell rests against the back of your forearm and your upper arm, with the handle in your palm.",
+    "Stand with your feet about shoulder-width apart and your free arm relaxed at your side.",
+    "Keep your elbow close to your ribs and your wrist straight, so that the bell sits on your chest and shoulder, not on your wrist.",
+    "Stand tall, squeeze your glutes and brace your core without leaning away from the bell.",
+    "Hold the position for the planned time, breathing slowly.",
+    "Lower the kettlebell to the floor with control and switch arms."
+  ],
+  t:[
+    "Let the bell rest on your forearm and chest rather than gripping it hard, so that your forearm does not tire first.",
+    "Keep the elbow tucked and the wrist straight; a bent wrist is the most common cause of a sore forearm.",
+    "Do not lean back or shift your hips sideways to counter the weight; stay tall."
+  ]
+},
+  "rp_kettlebell-reverse-lunge":{
+  r:"kettlebell-reverse-lunge",
+  im:["kettlebell-reverse-lunge-start","kettlebell-reverse-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand tall holding a kettlebell by the horns at your chest, elbows tucked in (goblet hold).",
+    "Step one leg straight back, lowering your hips until both knees are bent at approximately 90 degrees.",
+    "Keep your front shin vertical and your chest upright, ensuring your back knee hovers just above the floor.",
+    "Drive through your front heel to return to the starting position.",
+    "Complete all reps per side before switching to the other side."
+  ],
+  t:[
+    "Maintain a stable core throughout the movement to protect your spine.",
+    "Focus on a controlled descent and a powerful ascent.",
+    "Keep your front foot flat and distribute weight evenly through the heel and midfoot.",
+    "Avoid letting your front knee collapse inward; keep it tracking over your toes."
+  ]
+},
+  "rp_kettlebell-reverse-wrist-curl":{
+  r:"kettlebell-reverse-wrist-curl",
+  im:["kettlebell-reverse-wrist-curl-start","kettlebell-reverse-wrist-curl-peak"],
+  m:["forearm_extensors"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with your forearms on your thighs, palms down.",
+    "Hold one kettlebell by the handle with both hands, with the wrists hanging off the knees.",
+    "Let the wrists drop, lowering the kettlebell.",
+    "Lift the backs of the hands by extending the wrists.",
+    "Lower under control and repeat for the planned reps."
+  ],
+  t:["Use a very light kettlebell — extensors fatigue quickly.","Move only at the wrists.","Hold the handle, not the bell."]
+},
+  "rp_kettlebell-rotational-lunge":{
+  r:"kettlebell-rotational-lunge",
+  im:["kettlebell-rotational-lunge-start","kettlebell-rotational-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell with both hands at your chest.",
+    "Step back into a lunge, lowering until both knees are bent.",
+    "Rotate your torso toward the front leg.",
+    "Move the kettlebell to that side at chest to shoulder height, arms almost straight.",
+    "Rotate back to the center and push through the front foot to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep the front knee over the ankle as you lower into the lunge.","Rotate from your torso and hips, not your knees.","Keep your chest tall as you rotate."]
+},
+  "m_weighted_russian_twist":{
+  r:"kettlebell-russian-twist",
+  im:["kettlebell-russian-twist-start","kettlebell-russian-twist-peak"],
+  m:["obliques"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with your knees bent and feet lifted off the ground.",
+    "Hold a kettlebell with both hands in front of your chest.",
+    "Lean back slightly to engage your core.",
+    "Rotate your torso to one side, bringing the kettlebell next to your hip.",
+    "Rotate to the opposite side in a controlled motion.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Rotate your whole torso, not just your arms.","Keep your spine tall instead of slumping as you twist.","Keep your legs still as your torso moves side to side."]
+},
+  "rp_kettlebell-shrug":{
+  r:"kettlebell-shrug",
+  im:["kettlebell-shrug-start","kettlebell-shrug-peak"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:[
+    "Stand tall with feet hip-width apart, holding a kettlebell in each hand with palms facing your body.",
+    "Keep your arms straight and shoulders relaxed.",
+    "Elevate your shoulders straight up towards your ears, squeezing your traps at the top.",
+    "Hold the contraction briefly.",
+    "Slowly lower your shoulders back to the starting position with control.",
+    "Repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Focus on moving only your shoulders, keeping your arms straight throughout the movement.",
+    "Avoid rolling your shoulders; move them straight up and down.",
+    "Maintain a neutral spine and engaged core to prevent lower back strain.",
+    "Use a weight that allows for full range of motion and controlled execution."
+  ]
+},
+  "db_Kettlebell_One-Legged_Deadlift":{
+  r:"kettlebell-single-leg-deadlift",
+  im:["kettlebell-single-leg-deadlift-start","kettlebell-single-leg-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell in one hand and stand on the opposite leg.",
+    "Hinge at the hip and lower the kettlebell toward the floor.",
+    "Extend your free leg straight back for balance.",
+    "Lower until your torso is parallel to the floor.",
+    "Drive through your standing heel to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your hips square to the floor as you hinge.","Keep a soft bend in your standing knee.","Fix your eyes on one spot to steady your balance."]
+},
+  "rp_kettlebell-skull-crusher":{
+  r:"kettlebell-skull-crusher",
+  im:["kettlebell-skull-crusher-start","kettlebell-skull-crusher-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back on the floor with your knees bent and feet flat, holding a kettlebell by the horns with both hands, arms extended above the chest.",
+    "Bend the elbows to lower the bell in a controlled arc past your forehead to behind your head, until it nearly touches the floor.",
+    "Keep the upper arms still, angled slightly back toward your head; only the forearms move.",
+    "Extend the elbows to press the bell back up.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "Grip the horns firmly — the bell tries to rotate forward at the bottom.",
+    "Elbows stay narrow — if they flare, the load is too heavy.",
+    "Angle the upper arms slightly back toward the head to keep tension on the triceps at lockout."
+  ]
+},
+  "rp_kettlebell-squat":{
+  r:"kettlebell-squat",
+  im:["kettlebell-squat-start","kettlebell-squat-peak"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with feet shoulder-width apart, holding a kettlebell with both hands in front of you.",
+    "Let the kettlebell hang naturally between your legs as you brace your core.",
+    "Bend your hips and knees to squat down, keeping the kettlebell close to your body.",
+    "Drive through your feet to stand back up to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your chest up and back flat throughout the movement.","Let the kettlebell act as a counterbalance to help you sit deeper into the squat.","Push your knees out in line with your toes as you descend."]
+},
+  "rp_kettlebell-sumo-deadlift":{
+  r:"kettlebell-sumo-deadlift",
+  im:["kettlebell-sumo-deadlift-start","kettlebell-sumo-deadlift-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand in a wide stance with toes pointed slightly out, a kettlebell on the floor between the feet.",
+    "Hinge down with a flat back, knees tracking over the toes, and grip the handle with both hands.",
+    "Drive through the floor and extend the hips and knees together to stand up.",
+    "Squeeze the glutes at the top.",
+    "Lower the bell under control back to the floor by pushing the hips back.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Knees track out over the toes — do not let them cave in.","Shoulders stay above the hips at the bottom; if the shoulders drop, narrow the stance.","Keep the bell close to the body throughout the lift."]
+},
+  "db_Kettlebell_Sumo_High_Pull":{
+  r:"kettlebell-sumo-high-pull",
+  im:["kettlebell-sumo-high-pull-start","kettlebell-sumo-high-pull-peak"],
+  m:["adductors","lateral_deltoid","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet wider than shoulder-width, toes slightly turned out, a kettlebell on the floor between the feet.",
+    "Hinge down and grip the handle with both hands.",
+    "Drive through the feet and extend the hips explosively to pull the kettlebell up.",
+    "As it rises, pull the elbows up and out until the handle reaches chin height.",
+    "Lower the kettlebell back between the legs under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Drive with the hips first; the arms finish the movement.","Keep the elbows higher than the hands at the top — think wide and high, not narrow."]
+},
+  "rp_kettlebell-svend-press":{
+  r:"kettlebell-svend-press",
+  im:["kettlebell-svend-press-start","kettlebell-svend-press-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Stand holding one kettlebell by the handle with both hands at chest height, the bell hanging below your hands.",
+    "Squeeze your hands together on the handle to tense the chest.",
+    "Press the kettlebell forward until your arms are almost straight.",
+    "Pull it back to the chest under control.",
+    "Repeat for the prescribed reps."
+  ],
+  t:[
+    "Keep pushing the hands toward each other on the handle throughout; without that squeeze it turns into a front-shoulder raise.",
+    "Use a light kettlebell — the long lever of straight arms dictates the load.",
+    "Keep the elbows slightly bent at the lockout."
+  ]
+},
+  "m_kettlebell_swing":{
+  r:"kettlebell-swing",
+  im:["kettlebell-swing-start","kettlebell-swing-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart, kettlebell on the floor in front.",
+    "Hinge at the hips, grip the kettlebell, and hike it back between your legs.",
+    "Explosively drive your hips forward to swing the kettlebell to chest height.",
+    "Let the kettlebell swing back between your legs.",
+    "Repeat in a fluid motion."
+  ],
+  t:["Power the swing with your hips, not your arms or shoulders.","Treat it as a hinge, not a squat, with minimal knee bend.","Finish each rep standing tall with glutes squeezed and core tight."]
+},
+  "rp_kettlebell-swing-clean":{
+  r:"kettlebell-swing-clean",
+  im:["kettlebell-swing-clean-start","kettlebell-swing-clean-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart, kettlebell between your feet.",
+    "Hinge at the hips and grip the handle with one hand.",
+    "Swing the kettlebell back between your legs.",
+    "Drive your hips forward to pull the kettlebell up to your shoulder.",
+    "Catch the kettlebell in the rack position on your shoulder.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep the kettlebell close to your body on the way up.","Let the kettlebell roll around your wrist rather than flipping over it.","Relax your grip slightly at the top for a soft catch."]
+},
+  "rp_kettlebell-tibialis-raise":{
+  r:"kettlebell-tibialis-raise",
+  im:["kettlebell-tibialis-raise-start","kettlebell-tibialis-raise-peak"],
+  m:["tibialis_anterior"],
+  lv:"intermediate",
+  i:[
+    "Sit at the end of a flat bench with one leg extended and the heel resting on the floor.",
+    "Hang a kettlebell by its handle from the front of the foot, over the toes.",
+    "Pull the toes up toward the shin as far as is comfortable while the heel stays on the floor.",
+    "Hold briefly at the top.",
+    "Lower the foot slowly until the toes point toward the floor.",
+    "Complete the repetitions, then switch legs."
+  ],
+  t:["Keep the movement at the ankle; the knee and thigh stay still.","Start with a light kettlebell and increase gradually; the shin muscles tire quickly.","Lower slowly rather than letting the weight drop."]
+},
+  "m_kettlebell_turkish_getup":{
+  r:"kettlebell-turkish-get-ups",
+  im:["kettlebell-turkish-get-ups-start","kettlebell-turkish-get-ups-peak"],
+  m:["anterior_deltoid","gluteus_maximus","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back holding a kettlebell pressed overhead in one hand.",
+    "Bend the knee on the same side and plant the foot flat.",
+    "Roll up onto your opposite elbow, then to your hand.",
+    "Drive your hips up and sweep your straight leg back into a lunge.",
+    "Stand up fully while keeping the kettlebell locked out overhead.",
+    "Reverse the sequence to return to the start."
+  ],
+  t:["Keep your eyes on the kettlebell until you are standing, then look forward.","Move slowly through each step — the get-up is a sequence, not one motion."]
+},
+  "db_Kettlebell_Windmill":{
+  r:"kettlebell-windmills",
+  im:["kettlebell-windmills-start","kettlebell-windmills-peak"],
+  m:["adductors","anterior_deltoid","obliques"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a kettlebell locked out overhead in one hand.",
+    "Turn your feet about 45 degrees away from the working arm.",
+    "Keeping the kettlebell up, hinge at the hips sideways.",
+    "Reach your opposite hand down toward your foot.",
+    "Drive your hips back to stand up tall.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your eyes on the kettlebell throughout the movement.","Push your hips out to the side instead of rounding your spine.","Start light until the hinge pattern feels stable and controlled."]
+},
+  "rp_kettlebell-wrist-curl":{
+  r:"kettlebell-wrist-curl",
+  im:["kettlebell-wrist-curl-start","kettlebell-wrist-curl-peak"],
+  m:["forearm_flexors"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with your forearms on your thighs, palms up.",
+    "Hold a kettlebell by the handle in each hand, with the wrists hanging off the knees.",
+    "Let the kettlebells rotate down toward the fingertips.",
+    "Curl them up by flexing the wrists, controlling the offset weight.",
+    "Lower under control and repeat for the planned reps."
+  ],
+  t:["Hold the handles, not the bells, so the offset weight loads the grip.","Move only at the wrists.","Use a lighter load than you would for a dumbbell."]
+},
+  "rp_knee-push-ups":{
+  r:"knee-push-ups",
+  im:["knee-push-ups-start","knee-push-ups-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Start in a push-up position with your knees on the floor.",
+    "Place your hands shoulder-width apart on the ground.",
+    "Keep your body in a straight line from knees to shoulders.",
+    "Lower your chest toward the floor by bending your elbows.",
+    "Press through your hands to return to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Squeeze your glutes to keep your hips from sagging.","Keep your elbows at roughly a 45-degree angle from your torso.","Lower with control instead of dropping your chest quickly."]
+},
+  "rp_knee-to-chest-stretch":{
+  r:"knee-to-chest-stretch",
+  im:["knee-to-chest-stretch-main"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with both legs straight.",
+    "Pull one knee in and hug it to your chest with both hands.",
+    "Keep the other leg relaxed on the floor.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep your head and shoulders relaxed on the floor.","Relax and keep breathing throughout."]
+},
+  "rp_kneeling-cable-row":{
+  r:"kneeling-cable-row",
+  im:["kneeling-cable-row-start","kneeling-cable-row-peak"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Set a cable pulley to about chest height and attach a rope or double-D handle.",
+    "Kneel upright facing the stack far enough back that the weight stack doesn't bottom out.",
+    "Grab the handle with both hands and hold it out in front at chest height.",
+    "Row the handle to the sternum by driving the elbows back and squeezing the shoulder blades together.",
+    "Return under control to the stretched starting position.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Stay tall — no leaning back to finish the rep.","The tall-kneeling stance forces the core to resist rotation on every pull."]
+},
+  "rp_kneeling-hip-flexor-stretch":{
+  r:"kneeling-hip-flexor-stretch",
+  im:["kneeling-hip-flexor-stretch-main"],
+  m:["hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Kneel on one knee with the other foot flat in front.",
+    "Keep your torso upright and core gently braced.",
+    "Press your hips forward until the front of the rear hip stretches.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Squeeze the glute of the kneeling leg to protect the lower back.","Avoid arching your lower back."]
+},
+  "rp_kneeling-wrist-stretch":{
+  r:"kneeling-wrist-stretch",
+  im:["kneeling-wrist-stretch-main"],
+  m:["forearm_flexors"],
+  lv:"beginner",
+  i:[
+    "Kneel on all fours and place your palms flat on the floor.",
+    "Turn your hands so the fingers point back toward your knees.",
+    "Keep your palms down and rock your weight back gently.",
+    "Hold for 20 to 30 seconds, breathing steadily."
+  ],
+  t:["Keep your palms flat as you lean back.","Stretch to mild tension, never to pain."]
+},
+  "m_lsit":{
+  r:"l-sit",
+  im:["l-sit-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"advanced",
+  i:[
+    "Sit on the floor or press up on parallel bars with arms straight.",
+    "Lock your elbows and depress your shoulders.",
+    "Lift your legs straight out in front of you parallel to the floor.",
+    "Form an L shape with your body.",
+    "Hold the position for the prescribed duration.",
+    "Lower your legs with control to exit."
+  ],
+  t:["Bend your knees into a tuck position if the full hold is too hard.","Point your toes and squeeze your quads to keep legs straight.","Breathe steadily during the hold rather than holding your breath."]
+},
+  "m_landmine_press":{
+  r:"landmine-press",
+  im:["landmine-press-start","landmine-press-peak"],
+  m:["anterior_deltoid","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Load one end of a barbell into a landmine attachment and load the other end with a plate.",
+    "Stand in a staggered or square stance and cup the sleeve end of the barbell in both hands at chest height.",
+    "Brace your core and press the bar forward and upward along its natural arc.",
+    "Fully extend your arms without locking the elbows, then lower the bar back under control.",
+    "Keep both hands on the bar throughout and repeat for the desired number of reps."
+  ],
+  t:["Keep your torso upright and avoid leaning excessively into the press.","The angled path makes it more shoulder-friendly than a strict overhead press.","Use a push-press leg drive for heavier loads."]
+},
+  "rp_landmine-single-arm-overhead-hold":{
+  r:"landmine-single-arm-overhead-hold",
+  im:["landmine-single-arm-overhead-hold-main"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Set one end of a barbell in a landmine post or in a corner and stand facing the free end in a staggered stance, feet about shoulder-width apart.",
+    "Hold the end of the bar with one hand at the shoulder and keep your other hand on your hip.",
+    "Press the bar up and forward until your arm is straight and your hand is above and slightly in front of your shoulder.",
+    "Lock out your elbow and push your shoulder blade around your ribs without shrugging.",
+    "Hold the bar steady for the planned time, with your trunk braced so that you do not lean to the side.",
+    "Lower the bar to your shoulder under control and switch arms."
+  ],
+  t:[
+    "Keep the ribs down and the glutes squeezed so that you do not arch your lower back as you hold.",
+    "Push the shoulder away from your ear at the top; do not let it shrug up toward your neck.",
+    "Use a lighter load than for the press; holding for time is harder than a single repetition."
+  ]
+},
+  "m_lat_pulldown":{
+  r:"lat-pulldown",
+  im:["lat-pulldown-start","lat-pulldown-peak"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Sit at the lat pulldown machine with thighs secured under the pads.",
+    "Grip the wide bar with an overhand grip.",
+    "Pull the bar down to your upper chest, squeezing your lats.",
+    "Slowly return the bar to the starting position.",
+    "Repeat."
+  ],
+  t:["Drive your elbows down and back rather than pulling with your hands.","Avoid leaning far back or using momentum to move the weight.","Keep your chest lifted and shoulders down away from your ears."]
+},
+  "rp_lateral-leg-swing":{
+  r:"lateral-leg-swing",
+  im:["lateral-leg-swing-start","lateral-leg-swing-peak"],
+  m:["abductors","adductors"],
+  lv:"beginner",
+  i:[
+    "Stand tall and brace the trunk, using a stable support if needed.",
+    "Shift the weight onto one leg and lift the other foot slightly from the floor.",
+    "Swing the free leg across the front of the body.",
+    "Reverse the motion and swing it out to the side through a comfortable range.",
+    "Continue smoothly, then change legs."
+  ],
+  t:["Keep the pelvis facing forward instead of rotating with the swinging leg.","Use a range you can control without leaning the torso.","Let the movement grow gradually rather than forcing the first repetition."]
+},
+  "m_dumbbell_lateral_raise":{
+  r:"lateral-raise",
+  im:["lateral-raise-start","lateral-raise-peak"],
+  m:["lateral_deltoid"],
+  lv:"beginner",
+  i:["Stand holding dumbbells at your sides.","Raise the dumbbells out to the sides until arms are parallel to the floor.","Lower under control.","Repeat."],
+  t:["Slight bend in the elbows.","Lead with your elbows, not your hands."]
+},
+  "rp_lean-back-90-90-hold":{
+  r:"lean-back-90-90-hold",
+  im:["lean-back-90-90-hold-main"],
+  m:["hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Sit on the floor with your front leg bent in front of you to about 90 degrees and your back leg out to the side, also bent to about 90 degrees.",
+    "Place your hands on the floor behind your hips, fingers pointing back or to the side.",
+    "Lean your trunk back onto your hands, keeping your arms straight and your chest open.",
+    "Let both knees settle toward the floor without forcing them.",
+    "Hold the position, breathing slowly, feeling a mild stretch in the outer hip of the front leg and the front of the hip of the back leg.",
+    "Hold for the planned time, then switch the legs and hold on the other side."
+  ],
+  t:[
+    "Use this version when the upright 90/90 is too intense; lean further back on your hands to ease the stretch.",
+    "Keep your shoulders down and away from your ears rather than hanging on your arms.",
+    "Move slowly into the position and keep it pain-free, especially at the knees."
+  ]
+},
+  "db_Lying_Leg_Curls":{
+  r:"leg-curl",
+  im:["leg-curl-start","leg-curl-peak"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:["Lie face down on the leg curl machine with ankles under the pad.","Curl your heels toward your glutes.","Squeeze your hamstrings at the top.","Lower with control.","Repeat."],
+  t:["Keep your hips pressed into the bench throughout the set.","Avoid jerking the weight up with your lower back.","Use a full range of motion without letting the stack slam down."]
+},
+  "m_leg_extension":{
+  r:"leg-extension",
+  im:["leg-extension-start","leg-extension-peak"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:["Sit in the leg extension machine with ankles behind the pad.","Extend your legs until they are straight.","Squeeze your quads at the top.","Lower with control.","Repeat."],
+  t:["Adjust the seat so your knees align with the machine's pivot point.","Keep your back pressed against the pad throughout.","Avoid swinging the weight up with momentum."]
+},
+  "m_leg_press":{
+  r:"leg-press",
+  im:["leg-press-start","leg-press-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Sit in the leg press machine with feet shoulder-width apart on the platform.",
+    "Release the safety catches and lower the platform by bending your knees.",
+    "Push the platform back up until legs are nearly straight.",
+    "Do not lock your knees at the top.",
+    "Repeat."
+  ],
+  t:["Keep your lower back and hips pressed into the seat.","Lower only as far as you can without your hips tucking under.","Drive evenly through your whole foot, not just your toes."]
+},
+  "rp_leg-swing-front-to-back":{
+  r:"leg-swing-front-to-back",
+  im:["leg-swing-front-to-back-start","leg-swing-front-to-back-peak"],
+  m:["gluteus_maximus","hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Stand tall beside a stable support and shift the weight onto the inside leg.",
+    "Brace the trunk and lift the outside foot slightly from the floor.",
+    "Swing the free leg forwards through a comfortable range.",
+    "Let it travel back behind the body without arching the lower back.",
+    "Continue smoothly, then repeat with the other leg."
+  ],
+  t:["Keep the torso tall and let the movement come from the hip.","Use a small range first and increase it as the hip warms up.","Keep the standing foot planted and the pelvis facing forward."]
+},
+  "rp_legs-up-the-wall":{
+  r:"legs-up-the-wall",
+  im:["legs-up-the-wall-main"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Sit sideways next to a wall with one hip touching it.",
+    "Swing the legs up the wall as you lie back, so the hips end close to the base of the wall.",
+    "Let the legs rest against the wall with the feet relaxed and the arms open at the sides.",
+    "Stay for the prescribed time, breathing slowly.",
+    "Bend the knees and roll to one side to come out."
+  ],
+  t:[
+    "Slide the hips a few centimetres away from the wall if the hamstrings feel pulled.",
+    "Place a folded blanket under the pelvis for a gentler, more supported version.",
+    "Keep the legs passive; this position is meant to cost no effort."
+  ]
+},
+  "rp_lizard-stretch":{
+  r:"lizard-stretch",
+  im:["lizard-stretch-main"],
+  m:["adductors","hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Step one foot forward into a deep lunge, foot placed wide.",
+    "Lower both forearms toward the floor inside the front foot.",
+    "Extend the back leg straight and let the hips sink.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Rest on your hands instead of forearms for an easier version.","Stretch to mild tension, never to pain."]
+},
+  "rp_locust-pose":{
+  r:"locust-pose",
+  im:["locust-pose-main"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Lie face down with the arms alongside the body and the forehead on the mat.",
+    "Lengthen the back of the neck and reach the fingertips towards the feet.",
+    "Lift the chest, arms and both legs off the floor at the same time.",
+    "Hold the lifted position for the prescribed time, keeping the gaze down.",
+    "Lower everything down together and rest."
+  ],
+  t:["Lift with the length of the spine rather than cranking the head up.","Keep the legs about hip-width apart and the knees straight.","Start with the legs only, then add the chest, if the full lift is too much."]
+},
+  "rp_low-lunge":{
+  r:"low-lunge",
+  im:["low-lunge-main"],
+  m:["hip_flexors","quadriceps"],
+  lv:"beginner",
+  i:[
+    "From kneeling, step one foot forward so the knee stacks over the ankle.",
+    "Lower the back knee to the floor and untuck that foot.",
+    "Tuck the tailbone slightly and press the hips forward until you feel the front of the back thigh lengthen.",
+    "Lift the chest, raise the arms if it feels good, and hold for the prescribed time.",
+    "Step back and repeat on the other side."
+  ],
+  t:["Pad the back knee with a folded mat if the floor is hard.","Squeeze the back glute to deepen the stretch without arching the lower back.","Keep the front knee above the ankle rather than letting it slide forward."]
+},
+  "rp_low-lunge-to-half-split":{
+  r:"low-lunge-to-half-split",
+  im:["low-lunge-to-half-split-start","low-lunge-to-half-split-peak"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Start in a low lunge with the back knee on the floor and the front knee over the ankle.",
+    "Press the hands into the floor or onto blocks either side of the front foot.",
+    "Shift the hips back over the back knee and straighten the front leg, flexing that foot.",
+    "Hold the half split briefly, then glide the hips forward into the low lunge again.",
+    "Repeat for the desired number of repetitions and change sides."
+  ],
+  t:[
+    "Keep the back of the front leg long: bend the knee slightly rather than rounding the spine to reach.",
+    "Move the hips, not the front foot; the foot stays where it started.",
+    "Pad the back knee and use blocks under the hands if the floor is out of reach."
+  ]
+},
+  "m_lunge":{
+  r:"lunge",
+  im:["lunge-start","lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand tall with your feet hip-width apart.",
+    "Step forward with one leg into a long stride.",
+    "Lower your back knee toward the floor until both knees form 90-degree angles.",
+    "Drive through your front heel to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Take a stride long enough for both knees to reach about 90 degrees.","Keep your torso upright and eyes forward.","Push through the front heel to return in one strong motion."]
+},
+  "db_Flat_Bench_Lying_Leg_Raise":{
+  r:"lying-leg-raise",
+  im:["lying-leg-raise-start","lying-leg-raise-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Lie flat on your back with legs straight and hands under your lower back or gripping a stable surface behind your head.",
+    "Keeping your legs together and core braced, raise them to vertical (or as high as flexibility allows).",
+    "Pause briefly at the top.",
+    "Lower your legs slowly toward the floor without letting them touch.",
+    "Repeat for the desired reps."
+  ],
+  t:["Press your lower back into the floor throughout to protect the lumbar spine.","Avoid swinging — control the descent to maximize tension.","Bend the knees slightly if hamstring flexibility is a limiting factor."]
+},
+  "rp_lying-quad-stretch":{
+  r:"lying-quad-stretch",
+  im:["lying-quad-stretch-main"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Lie on your side with your legs straight and your head resting on your lower arm.",
+    "Bend your top knee and take hold of that foot or ankle with your top hand.",
+    "Gently pull your heel toward your glute, keeping your knees close together.",
+    "Tuck your pelvis slightly so your lower back does not arch.",
+    "Hold the stretch for the planned time while breathing slowly.",
+    "Release the foot, roll to the other side and repeat."
+  ],
+  t:[
+    "Keep the knees side by side; letting the top knee drift forward turns it into a hip stretch.",
+    "Do not pull the heel hard; ease into a stretch you feel in the front of the thigh, not in the knee.",
+    "If you cannot reach the foot, loop a towel or strap around the ankle and pull on that."
+  ]
+},
+  "rp_lying-tricep-extension":{
+  r:"lying-tricep-extension",
+  im:["lying-tricep-extension-start","lying-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Lie flat on a bench and hold one dumbbell in both hands straight above your chest.",
+    "Keep your upper arms close to vertical, elbows pointing up toward the ceiling.",
+    "Lower the dumbbell behind your head by bending your elbows.",
+    "Extend your arms back to the starting position.",
+    "Squeeze your triceps at the top.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your elbows pointing up and tucked in rather than flaring out to the sides.","Move only at the elbows, not the shoulders.","Lower the weight under control rather than dropping it."]
+},
+  "m_back_extension_machine":{
+  r:"machine-back-extension",
+  im:["machine-back-extension-start","machine-back-extension-peak"],
+  m:["erector_spinae"],
+  lv:"beginner",
+  i:[
+    "Sit in the back extension machine with your feet flat on the foot platform and the roller pad set behind your upper back, just below the shoulder blades.",
+    "Grip the handles at your sides and let your torso come forward into a slight flexion — this is the starting position.",
+    "Push back against the pad by extending your spine until your torso is leaning back and your lower back is fully contracted.",
+    "Pause briefly at full extension, then return to the starting position under control, resisting the weight stack on the way back.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Set the pad across your upper back just below the shoulder blades — too high and it presses on your neck, too low and you lose range of motion.",
+    "Extend with your lower back rather than throwing your head and shoulders backwards, and keep both directions slow.",
+    "Stop at a neutral, fully extended trunk instead of forcing the spine past it, and start light — the lower back responds better to controlled reps than to heavy loads."
+  ]
+},
+  "db_Machine_Bicep_Curl":{
+  r:"machine-bicep-curl",
+  im:["machine-bicep-curl-start","machine-bicep-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:["Sit in the machine and adjust the pad to your arm length.","Grip the handles with an underhand grip.","Curl the handles toward your shoulders.","Lower with control.","Repeat."],
+  t:["Keep your upper arms pressed into the pad throughout the set.","Avoid shrugging your shoulders as you curl.","Extend your arms fully at the bottom without bouncing."]
+},
+  "rp_machine-calf-raise":{
+  r:"machine-calf-raise",
+  im:["machine-calf-raise-start","machine-calf-raise-peak"],
+  m:["gastrocnemius","soleus"],
+  lv:"beginner",
+  i:[
+    "Stand in the calf raise machine with the balls of your feet on the platform.",
+    "Position the shoulder pads firmly.",
+    "Lower your heels below the platform for a full stretch.",
+    "Push through the balls of your feet to rise onto your toes.",
+    "Squeeze your calves at the top.",
+    "Lower with control and repeat."
+  ],
+  t:["Keep your knees straight but not locked throughout the movement.","Pause briefly in the stretched position instead of bouncing.","Avoid cutting the range of motion short as fatigue sets in."]
+},
+  "rp_machine-chest-fly":{
+  r:"machine-chest-fly",
+  im:["machine-chest-fly-start","machine-chest-fly-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Sit in the chest fly machine and adjust the seat so the handles align with your chest.",
+    "Grip the handles with a slight bend in your elbows.",
+    "Bring the handles together in front of your chest in a smooth arc.",
+    "Squeeze your pectorals at the point of peak contraction.",
+    "Return under control to the starting position without slamming the weight.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep a slight, fixed bend in your elbows throughout.","Focus on squeezing the chest rather than pushing with the arms.","Control the return instead of letting the weight stack slam."]
+},
+  "m_machine_preacher_curl":{
+  r:"machine-preacher-curl",
+  im:["machine-preacher-curl-start","machine-preacher-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Sit at a preacher curl machine and adjust the seat so your armpits sit at the top of the pad.",
+    "Place the upper arms flat on the pad and grip the handles.",
+    "Start with the arms extended — but not locked — at the bottom.",
+    "Curl the handles up by flexing the elbows; squeeze hard at the top.",
+    "Lower slowly back to the starting position and repeat."
+  ],
+  t:["Do not let the elbows lift off the pad at the top.","Stop just short of full extension at the bottom to protect the elbow tendons."]
+},
+  "db_Reverse_Machine_Flyes":{
+  r:"machine-reverse-fly",
+  im:["machine-reverse-fly-start","machine-reverse-fly-peak"],
+  m:["posterior_deltoid"],
+  lv:"beginner",
+  i:[
+    "Adjust the seat so the handles are at shoulder height, then sit facing the machine with your chest against the pad.",
+    "Grip the handles with your arms reaching forward and a slight bend in the elbows.",
+    "Keep your shoulders down and away from your ears and brace your trunk.",
+    "Sweep the handles out and back in a wide arc, leading with the elbows, until your arms are roughly in line with your shoulders.",
+    "Squeeze your shoulder blades together briefly without leaning back off the pad.",
+    "Return the handles forward slowly and repeat for the planned repetitions."
+  ],
+  t:[
+    "Lead with the elbows rather than pulling with the hands, so the rear deltoids do the work and not the biceps.",
+    "Keep the chest on the pad and the neck relaxed; leaning back or shrugging moves the load to the upper trapezius.",
+    "Choose a weight you can lower under control; a lighter load with a slow return works the rear deltoids better than a heavy swing."
+  ]
+},
+  "m_machine_crunch":{
+  r:"machine-seated-crunch",
+  im:["machine-seated-crunch-start","machine-seated-crunch-peak"],
+  m:["rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Sit in the abdominal crunch machine and grip the handles.",
+    "Position the chest pad against your upper body.",
+    "Contract your abs to crunch your torso forward and down.",
+    "Squeeze at the bottom of the movement.",
+    "Return to the starting position with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Initiate the movement with your abs, not your arms.","Exhale as you crunch forward.","Avoid using momentum by rocking your body."]
+},
+  "m_machine_shoulder_press":{
+  r:"machine-shoulder-press",
+  im:["machine-shoulder-press-start","machine-shoulder-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"beginner",
+  i:["Sit in the machine with your back against the pad.","Grip the handles at shoulder level.","Press the handles overhead until arms are fully extended.","Lower with control to the starting position.","Repeat."],
+  t:["Keep your lower back pressed into the pad without overarching.","Keep your wrists stacked directly over your elbows as you press."]
+},
+  "m_machine_tricep_extension":{
+  r:"machine-triceps-extension",
+  im:["machine-triceps-extension-start","machine-triceps-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Sit in the tricep extension machine with your back against the seat pad and your upper arms resting flat on the arm pad in front of your chest.",
+    "Take a handle in each hand with your elbows bent and your hands up near shoulder height.",
+    "Keeping your upper arms pressed into the pad, extend your elbows to drive the handles down and away until your arms are straight.",
+    "Squeeze your triceps at full extension, then bend your elbows to return to the start under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Set the seat height so your upper arms lie flat on the pad and your elbows line up with the machine's pivot — that alignment is what keeps the work on the triceps.",
+    "Keep your upper arms glued to the pad; letting them lift turns the movement into a press and takes the triceps out of it.",
+    "Straighten your arms fully without snapping the elbows, and resist on the way back instead of letting the weight stack drop."
+  ]
+},
+  "rp_medicine-ball-side-throw":{
+  r:"medicine-ball-side-throw",
+  im:["medicine-ball-side-throw-start","medicine-ball-side-throw-peak"],
+  m:["obliques"],
+  lv:"beginner",
+  i:[
+    "Stand with your feet a little wider than shoulder-width, holding a medicine ball with both hands in front of your torso.",
+    "Turn your torso and the ball toward your back hip, bending your knees slightly and keeping your chest up.",
+    "Start the throw by turning your back hip forward and pivoting on the ball of your back foot.",
+    "Let your torso and arms follow, throwing the ball out to the side with both hands.",
+    "Finish facing the direction of the throw with your arms extended.",
+    "Retrieve the ball, reset, and repeat for the planned repetitions, then switch sides."
+  ],
+  t:[
+    "Start the throw from the hips, not the arms; the trunk and arms should follow the hip turn.",
+    "Throw explosively, but keep your back neutral as you rotate rather than bending sideways.",
+    "Use a ball light enough to throw fast; a heavy ball slows the rotation and turns it into a push."
+  ]
+},
+  "m_medicine_ball_slam":{
+  r:"medicine-ball-slam",
+  im:["medicine-ball-slam-start","medicine-ball-slam-peak"],
+  m:["rectus_abdominis"],
+  lv:"beginner",
+  i:[
+    "Stand with feet shoulder-width apart, holding a slam ball in front of your hips.",
+    "Lift the ball overhead by extending the hips and reaching tall.",
+    "Forcefully slam the ball into the floor between your feet, crunching through the core.",
+    "Catch the ball on the bounce or pick it up from the floor.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Use a dead-bounce slam ball, not a traditional medicine ball — regular balls will bounce back into your face.","Finish with the whole body — it is a full swing, not just an arm throw."]
+},
+  "m_mountain_climber":{
+  r:"mountain-climbers",
+  im:["mountain-climbers-start","mountain-climbers-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"beginner",
+  i:["Start in a high plank position.","Drive one knee toward your chest.","Quickly switch legs, driving the other knee forward.","Continue alternating at a brisk pace.","Repeat."],
+  t:["Keep your hips level and low rather than piking upward.","Keep your shoulders stacked directly over your wrists.","Maintain a steady breathing rhythm as the pace increases."]
+},
+  "rp_mountain-pose":{
+  r:"mountain-pose",
+  im:["mountain-pose-main"],
+  m:["erector_spinae"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet hip-width apart and spread the weight evenly across both feet.",
+    "Engage the thighs lightly and let the tailbone drop so the pelvis is neutral.",
+    "Stack the ribs over the pelvis and the head over the ribs, arms relaxed by the sides.",
+    "Hold the posture for the prescribed time, breathing evenly.",
+    "Notice where the weight sits and rebalance it towards the middle of each foot."
+  ],
+  t:["Lift and spread the toes once, then set them down; it resets the arch of the foot.","Keep the knees soft rather than locked back.","Let the shoulders roll back and down without pinning the shoulder blades together."]
+},
+  "db_Muscle_Snatch":{
+  r:"muscle-snatch",
+  im:["muscle-snatch-start","muscle-snatch-peak"],
+  m:["lateral_deltoid","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet hip-width apart and grip the bar wide with a hook grip.",
+    "Pull the bar explosively from the floor, keeping it close to your body.",
+    "Shrug hard and pull the bar overhead without dipping under.",
+    "Lock out the bar overhead with straight arms.",
+    "Lower the bar under control to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Shrug hard and keep pulling the bar up high.","Stay tall; do not dip under the bar to catch it.","Keep the bar close to your body throughout the pull."]
+},
+  "m_muscleup":{
+  r:"muscle-ups",
+  im:["muscle-ups-start","muscle-ups-peak"],
+  m:["latissimus_dorsi","triceps_brachii"],
+  lv:"advanced",
+  i:[
+    "Hang from a pull-up bar with a false grip.",
+    "Pull yourself up explosively toward the bar.",
+    "As your chest reaches the bar, rotate your elbows over and transition into a dip.",
+    "Press your body up until your arms are fully extended above the bar.",
+    "Lower back down with control through the same path.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Use a false grip so your wrists are already over the bar for the transition.","Pull explosively toward your sternum, not just your chin.","Drill the transition on low rings or with bands before full reps."]
+},
+  "rp_neck-side-stretch":{
+  r:"neck-side-stretch",
+  im:["neck-side-stretch-main"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:[
+    "Sit or stand tall with your shoulders relaxed.",
+    "Tilt your head so one ear drops toward that shoulder.",
+    "Rest that hand lightly over your head for gentle weight.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Let the weight of your hand do the work — do not pull hard.","Keep the opposite shoulder pressed down."]
+},
+  "rp_negative-pull-ups":{
+  r:"negative-pull-ups",
+  im:["negative-pull-ups-start","negative-pull-ups-peak"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Use a box or jump to position yourself at the top of a pull-up.",
+    "Grip the bar with hands shoulder-width apart.",
+    "Hold your chin above the bar briefly.",
+    "Lower yourself slowly over 3-5 seconds with control.",
+    "Fully extend your arms at the bottom.",
+    "Reset and repeat for the desired number of reps."
+  ],
+  t:["Fight for control during the final third of the descent.","Keep your shoulder blades engaged instead of hanging passively.","Stop the set once you can no longer lower slowly."]
+},
+  "m_neutral_grip_pullup":{
+  r:"neutral-grip-pull-ups",
+  im:["neutral-grip-pull-ups-start","neutral-grip-pull-ups-peak"],
+  m:["latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Grip parallel bars with palms facing each other.",
+    "Hang with your arms fully extended.",
+    "Pull yourself up until your chin clears the bar.",
+    "Squeeze your lats at the top of the movement.",
+    "Lower yourself with control to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Initiate each rep by pulling your shoulder blades down and back.","Drive your elbows down toward your ribs as you pull.","Avoid kipping or swinging your legs for momentum."]
+},
+  "m_nordic_hamstring_curl":{
+  r:"nordic-hamstring-curl",
+  im:["nordic-hamstring-curl-start","nordic-hamstring-curl-peak"],
+  m:["hamstrings"],
+  lv:"advanced",
+  i:[
+    "Kneel on a pad with your ankles anchored under a fixed support.",
+    "Keep your torso upright and your hips extended.",
+    "Slowly lower your body forward by resisting with your hamstrings.",
+    "Catch yourself with your hands just before hitting the floor.",
+    "Push back up and pull yourself to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Lower as slowly as possible — the eccentric is the point.","Keep your hips extended; do not fold at the waist.","Catch yourself with your hands and push off lightly while building strength."]
+},
+  "m_barbell_overhead_press":{
+  r:"ohp",
+  im:["ohp-start","ohp-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart, bar at collarbone level.",
+    "Brace your core and press the bar overhead.",
+    "Lock out at the top with the bar over your mid-foot.",
+    "Lower the bar back to collarbone height.",
+    "Repeat."
+  ],
+  t:["Do not lean back excessively.","Squeeze your glutes for stability."]
+},
+  "db_One_Arm_Dumbbell_Preacher_Curl":{
+  r:"one-arm-dumbbell-preacher-curl",
+  im:["one-arm-dumbbell-preacher-curl-start","one-arm-dumbbell-preacher-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Sit at a preacher bench and rest the back of one upper arm flat on the pad.",
+    "Hold a dumbbell in that hand with the palm facing up and the arm almost fully extended.",
+    "Curl the dumbbell toward the shoulder without lifting the elbow off the pad.",
+    "Squeeze the biceps at the top of the movement.",
+    "Lower the dumbbell slowly until the arm is almost straight.",
+    "Complete the repetitions, then switch arms."
+  ],
+  t:["Stop just short of lockout at the bottom to keep tension on the biceps and spare the elbow.","Keep the shoulder relaxed and the chest against the pad.","Lower the weight more slowly than you lift it."]
+},
+  "rp_one-arm-dumbbell-push-press":{
+  r:"one-arm-dumbbell-push-press",
+  im:["one-arm-dumbbell-push-press-start","one-arm-dumbbell-push-press-peak"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a dumbbell at one shoulder, palm facing inward (neutral).",
+    "Feet shoulder-width, core braced, free arm out to the side for balance.",
+    "Dip by bending the knees slightly, keeping the torso vertical.",
+    "Explosively extend the legs and press the dumbbell overhead in one motion.",
+    "Lock out overhead, then lower back to the shoulder under control.",
+    "Complete all reps on one side, then switch."
+  ],
+  t:["Drive from the legs — the arm finishes, it does not start.","The torso must stay upright and square; do not side-bend away from the load.","Lighter weight and cleaner leg drive beat heavy with a leaning torso."]
+},
+  "db_Dumbbell_One-Arm_Shoulder_Press":{
+  r:"one-arm-dumbbell-shoulder-press",
+  im:["one-arm-dumbbell-shoulder-press-start","one-arm-dumbbell-shoulder-press-peak"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand with the feet hip-width apart and hold a dumbbell at one shoulder with the palm facing forward.",
+    "Brace the abdominals and keep the free arm relaxed at your side.",
+    "Press the dumbbell straight overhead until the arm is fully extended.",
+    "Pause briefly at the top with the upper arm next to the ear.",
+    "Lower the dumbbell back to the shoulder under control.",
+    "Complete the repetitions on one arm, then switch sides."
+  ],
+  t:[
+    "Keep the ribs down and the glutes tight; do not lean sideways to push the weight up.",
+    "Press in a straight line close to the head, not out in front.",
+    "Start lighter than you would with two dumbbells; the trunk has to stabilise the load."
+  ]
+},
+  "rp_one-arm-dumbbell-swing":{
+  r:"one-arm-dumbbell-swing",
+  im:["one-arm-dumbbell-swing-start","one-arm-dumbbell-swing-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart, a dumbbell on the floor slightly in front of you.",
+    "Hinge at your hips, keeping a flat back, and grasp the dumbbell with one hand.",
+    "Hike the dumbbell back between your legs, then explosively drive your hips forward.",
+    "Swing the dumbbell up to chest height, keeping your arm relaxed and straight.",
+    "Allow the dumbbell to swing back down, hinging at the hips as it descends.",
+    "Repeat for desired reps per side, maintaining control."
+  ],
+  t:[
+    "Focus on driving with your hips, not pulling with your arm.",
+    "Keep your core braced throughout the movement for stability.",
+    "Maintain a neutral spine; avoid rounding your back.",
+    "Control the eccentric phase as the dumbbell swings down."
+  ]
+},
+  "rp_one-arm-kettlebell-bicep-curl":{
+  r:"one-arm-kettlebell-bicep-curl",
+  im:["one-arm-kettlebell-bicep-curl-start","one-arm-kettlebell-bicep-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand tall holding a kettlebell in one hand.",
+    "Keep your elbow pinned to your side.",
+    "Curl the kettlebell toward your shoulder by flexing your bicep.",
+    "Squeeze at the top of the movement.",
+    "Lower the kettlebell with control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your wrist straight as the offset weight shifts through the curl.","Brace your core to resist leaning away from the working side.","Avoid swinging the kettlebell up with your hips."]
+},
+  "rp_one-arm-kettlebell-bottoms-up-press":{
+  r:"one-arm-kettlebell-bottoms-up-press",
+  im:["one-arm-kettlebell-bottoms-up-press-start","one-arm-kettlebell-bottoms-up-press-peak"],
+  m:["anterior_deltoid"],
+  lv:"advanced",
+  i:[
+    "Clean a light kettlebell to the rack position, then tilt it so the bell points up and the handle is at the palm.",
+    "Grip the handle hard; wrist absolutely straight and vertical.",
+    "Brace the core and press the bell straight up without letting it tip.",
+    "Lock out overhead with the bell still perfectly upright.",
+    "Lower slowly back to the rack position keeping the bell vertical the entire descent.",
+    "Complete all reps on one side, then switch."
+  ],
+  t:["If the bell tips, the set is over — do not fight it down.","Start with a very light weight; this is a skill and stability lift, not a heavy press.","Grip hard throughout — any loosening and the bell falls."]
+},
+  "rp_one-arm-kettlebell-floor-glute-bridge-press":{
+  r:"one-arm-kettlebell-floor-glute-bridge-press",
+  im:["one-arm-kettlebell-floor-glute-bridge-press-start","one-arm-kettlebell-floor-glute-bridge-press-peak"],
+  m:["gluteus_maximus","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with knees bent and feet flat on the floor.",
+    "Hold a kettlebell in one hand at your shoulder.",
+    "Drive your hips up into a glute bridge.",
+    "Press the kettlebell straight up toward the ceiling.",
+    "Lower the kettlebell and your hips with control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Hold the bridge steady at the top while pressing.","Keep your wrist straight and stacked under the kettlebell.","Extend your free arm along the floor for extra stability."]
+},
+  "db_One-Arm_Kettlebell_Floor_Press":{
+  r:"one-arm-kettlebell-floor-press",
+  im:["one-arm-kettlebell-floor-press-start","one-arm-kettlebell-floor-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie flat on the floor with knees bent.",
+    "Hold a kettlebell at your shoulder with one hand.",
+    "Press the kettlebell straight up until your arm is fully extended.",
+    "Lower the kettlebell until your upper arm touches the floor.",
+    "Keep your core braced throughout.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your forearm vertical throughout the press.","Tuck your elbow to roughly 45 degrees from your torso.","Let your upper arm touch down gently rather than bouncing off the floor."]
+},
+  "rp_one-arm-kettlebell-front-squat":{
+  r:"one-arm-kettlebell-front-squat",
+  im:["one-arm-kettlebell-front-squat-start","one-arm-kettlebell-front-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell in the racked position at one shoulder.",
+    "Stand with feet shoulder-width apart.",
+    "Squat down by bending your knees and hips.",
+    "Keep your chest up and torso upright throughout.",
+    "Drive through your heels to stand back up.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep the rack position tight against your chest and forearm.","Resist twisting or leaning toward the loaded side.","Spread the floor with your feet to keep your knees tracking outward."]
+},
+  "db_One-Arm_Kettlebell_Push_Press":{
+  r:"one-arm-kettlebell-push-press",
+  im:["one-arm-kettlebell-push-press-start","one-arm-kettlebell-push-press-peak"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell in the racked position at one shoulder.",
+    "Stand with feet shoulder-width apart.",
+    "Dip by bending your knees slightly.",
+    "Drive explosively through your legs and press the kettlebell overhead.",
+    "Lock out your arm at the top.",
+    "Lower the kettlebell to your shoulder with control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your torso upright during the dip, not tipping forward.","Time the press so your arm extends as your legs finish driving.","Keep the dip shallow and quick rather than a half squat."]
+},
+  "db_One-Arm_Kettlebell_Row":{
+  r:"one-arm-kettlebell-row",
+  im:["one-arm-kettlebell-row-start","one-arm-kettlebell-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Place one hand and knee on a bench for support.",
+    "Hold a kettlebell in the opposite hand with your arm extended.",
+    "Pull the kettlebell toward your hip by driving your elbow back.",
+    "Squeeze your back at the top of the movement.",
+    "Lower the kettlebell with control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your torso square to the floor throughout the set.","Pull with your back muscles rather than just your arm.","Keep your neck neutral, eyes on the floor just ahead."]
+},
+  "rp_one-arm-kettlebell-shoulder-press":{
+  r:"one-arm-kettlebell-shoulder-press",
+  im:["one-arm-kettlebell-shoulder-press-start","one-arm-kettlebell-shoulder-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Hold a kettlebell in the racked position at one shoulder.",
+    "Stand tall with feet hip-width apart.",
+    "Press the kettlebell straight overhead until your arm is locked out.",
+    "Keep your core tight throughout.",
+    "Lower the kettlebell back to the rack position with control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Avoid leaning away from the kettlebell as it travels overhead.","Finish with your biceps close to your ear at lockout.","Squeeze your glutes to keep your ribs from flaring."]
+},
+  "m_single_arm_kettlebell_swing":{
+  r:"one-arm-kettlebell-swing",
+  im:["one-arm-kettlebell-swing-start","one-arm-kettlebell-swing-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart and a kettlebell on the floor in front of you.",
+    "Hinge at the hips and grip the kettlebell with one hand.",
+    "Hike the kettlebell back between your legs.",
+    "Drive your hips forward to swing the kettlebell to chest height.",
+    "Let gravity bring the kettlebell back between your legs.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your shoulders square as the offset load tries to rotate you.","Power the movement with your hips, not by lifting with your arm.","Hinge with a flat back rather than squatting the swing."]
+},
+  "rp_one-arm-kettlebell-tricep-kickback":{
+  r:"one-arm-kettlebell-tricep-kickback",
+  im:["one-arm-kettlebell-tricep-kickback-start","one-arm-kettlebell-tricep-kickback-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Hinge forward at the hips with a flat back, knees softly bent.",
+    "Hold a kettlebell by the handle in one hand, palm facing the body.",
+    "Pin the upper arm to the side so it is parallel to the floor; the forearm hangs straight down.",
+    "Extend the elbow back to straighten the arm fully behind you, keeping the upper arm motionless.",
+    "Squeeze the tricep at lockout, then return under control to the starting position.",
+    "Complete all reps on one side, then switch hands."
+  ],
+  t:[
+    "The upper arm does not move — only the forearm. Any shoulder swing is a cheat.",
+    "Lock the bell briefly at full extension; the bottom of the bell wants to dip the wrist.",
+    "Use a lighter bell than you would for a dumbbell kickback — the offset load is harder to stabilize."
+  ]
+},
+  "rp_one-arm-landmine-press":{
+  r:"one-arm-landmine-press",
+  im:["one-arm-landmine-press-start","one-arm-landmine-press-peak"],
+  m:["anterior_deltoid","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Anchor one end of a barbell in a landmine attachment and load the free end.",
+    "Kneel on one knee or stand and grip the sleeve end at shoulder height with one hand.",
+    "Press the bar upward and forward along its arc until the arm is fully extended.",
+    "Lower the bar back to shoulder height under control.",
+    "Complete all reps before switching sides."
+  ],
+  t:[
+    "Engage your core to prevent the torso from rotating toward the working arm.",
+    "The arc motion is more joint-friendly than a vertical overhead press.",
+    "Kneeling on the knee on the same side as the pressing arm, with the other foot planted in front, increases the core's anti-rotation demand."
+  ]
+},
+  "m_single_arm_lat_pulldown":{
+  r:"one-arm-lat-pulldown",
+  im:["one-arm-lat-pulldown-start","one-arm-lat-pulldown-peak"],
+  m:["latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Attach a single-handle to the cable pulldown station and sit with your thighs secured under the pad.",
+    "Reach up and grasp the handle with one hand, arm fully extended.",
+    "Pull the handle down toward your shoulder, driving your elbow toward your hip.",
+    "Pause briefly at full contraction, then return to the starting position with control.",
+    "Complete all reps on one side before switching."
+  ],
+  t:["Lean slightly away from the cable to increase lat stretch at the top.","Focus on pulling with your elbow, not your hand, to keep the lat engaged.","Control the eccentric to maximize lat tension throughout the range."]
+},
+  "m_single_arm_cable_row":{
+  r:"one-arm-seated-cable-row",
+  im:["one-arm-seated-cable-row-start","one-arm-seated-cable-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Sit at the cable row station and hold one handle with the working arm extended.",
+    "Plant the feet, sit tall and brace the trunk without leaning back.",
+    "Pull the handle towards the lower ribs while drawing the shoulder blade back.",
+    "Pause briefly without rotating the torso or shrugging the shoulder.",
+    "Extend the arm under control, finish the set and repeat on the other side."
+  ],
+  t:[
+    "Keep both shoulders facing forward throughout the repetition.",
+    "Drive the elbow back close to the body rather than curling the handle.",
+    "Let the shoulder blade reach forward at the start without rounding the lower back."
+  ]
+},
+  "rp_one-arm-single-leg-dumbbell-romanian-deadlift":{
+  r:"one-arm-single-leg-dumbbell-romanian-deadlift",
+  im:["one-arm-single-leg-dumbbell-romanian-deadlift-start","one-arm-single-leg-dumbbell-romanian-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"advanced",
+  i:[
+    "Stand on one leg holding a dumbbell in the opposite hand.",
+    "Free arm out to the side for balance, free leg hovering just off the floor.",
+    "Hinge at the standing hip, pushing it back while the free leg extends behind to counterbalance.",
+    "Keep the hips square to the floor — do not open them to the side.",
+    "Lower the dumbbell toward the foot of the standing leg, feeling a deep hamstring stretch.",
+    "Drive the hip forward to return to standing under control.",
+    "Complete all reps on one side, then switch."
+  ],
+  t:[
+    "Start lighter than you think — balance and anti-rotation demands are the limit, not hamstring strength.",
+    "If you rotate open, pause and reset; a shorter clean ROM beats a full ROM with rotation.",
+    "Eyes on a fixed spot on the floor a few feet in front helps balance."
+  ]
+},
+  "rp_one-arm-single-leg-kettlebell-romanian-deadlift":{
+  r:"one-arm-single-leg-kettlebell-romanian-deadlift",
+  im:["one-arm-single-leg-kettlebell-romanian-deadlift-start","one-arm-single-leg-kettlebell-romanian-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"advanced",
+  i:[
+    "Stand on one leg holding a kettlebell in the opposite hand by the handle.",
+    "Free arm out to the side for balance, free leg hovering behind.",
+    "Hinge at the standing hip, pushing it back while the free leg extends to counterbalance.",
+    "Keep hips square to the floor; the kettlebell tracks straight down the shin.",
+    "Feel a deep hamstring stretch on the standing leg at the bottom.",
+    "Drive the hip forward to return to standing.",
+    "Complete all reps on one side, then switch."
+  ],
+  t:[
+    "The kettlebell hangs lower than a dumbbell — shorten the ROM slightly to keep the back flat.",
+    "If the bell swings, you are moving too fast. Slow the eccentric.",
+    "Build up from the two-arm (dumbbell) single-leg RDL first."
+  ]
+},
+  "db_Overhead_Squat":{
+  r:"overhead-squat",
+  im:["overhead-squat-start","overhead-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold a barbell overhead with a wide snatch grip and arms locked out.",
+    "Stand with feet slightly wider than shoulder-width.",
+    "Squat down by pushing your hips back and bending your knees.",
+    "Keep the bar directly over the middle of your feet.",
+    "Drive through your heels to stand back up.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your armpits facing forward to lock the bar in place.","Keep the bar over mid-foot with a more upright torso than a back squat.","Work on shoulder and ankle mobility before adding load."]
+},
+  "rp_overhead-tricep-extension":{
+  r:"overhead-tricep-extension",
+  im:["overhead-tricep-extension-start","overhead-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand or sit holding a dumbbell overhead with both hands.",
+    "Lower the dumbbell behind your head by bending your elbows.",
+    "Extend your arms back to the starting position.",
+    "Keep your elbows close to your head throughout.",
+    "Repeat."
+  ],
+  t:["Keep your ribs down and avoid arching your lower back.","Lower until you feel a deep stretch in your triceps.","Check your grip is secure before lowering the dumbbell behind your head."]
+},
+  "rp_overhead-triceps-stretch":{
+  r:"overhead-triceps-stretch",
+  im:["overhead-triceps-stretch-main"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:["Raise one arm overhead and bend the elbow.","Let your hand drop down behind your head.","Use the other hand to press the bent elbow back.","Hold for 20 to 30 seconds, breathing steadily.","Switch sides and repeat."],
+  t:["Keep your head upright, do not push it forward.","Relax and keep breathing throughout."]
+},
+  "rp_pause-deadlift":{
+  r:"pause-deadlift",
+  im:["pause-deadlift-start","pause-deadlift-peak"],
+  m:["erector_spinae","gluteus_maximus","hamstrings"],
+  lv:"advanced",
+  i:["Set up for a conventional deadlift.","Pull the bar off the floor and pause when it passes your knees.","Hold for 2–3 seconds, then complete the lift.","Lower under control.","Repeat."],
+  t:["The pause removes momentum and builds strength and control from the knees to lockout.","Keep your back flat during the pause."]
+},
+  "rp_pause-pull-up":{
+  r:"pause-pull-up",
+  im:["pause-pull-up-start","pause-pull-up-peak"],
+  m:["latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Hang from a pull-up bar with an overhand grip, arms fully extended.",
+    "Pull yourself up until your chin clears the bar.",
+    "Pause and hold that top position for a moment.",
+    "Lower yourself back down under control to a full hang.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "The pause removes momentum, so the pull is harder than a regular pull-up -- expect fewer reps.",
+    "Keep your shoulders engaged during the hold instead of relaxing into the bar.",
+    "Lower slowly instead of dropping straight into the next rep."
+  ]
+},
+  "m_pause_squat":{
+  r:"pause-squat",
+  im:["pause-squat-start","pause-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Unrack a barbell and rest it across your upper back.",
+    "Stand with feet shoulder-width apart.",
+    "Squat down until your thighs are parallel to the floor.",
+    "Hold the bottom position for 2-3 seconds.",
+    "Drive through your heels to stand back up.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Stay braced and tight during the pause rather than relaxing.","Avoid collapsing forward or rocking as you hold the bottom.","Use lighter loads than your regular squat to maintain crisp form."]
+},
+  "m_paused_bench_press":{
+  r:"paused-bench-press",
+  im:["paused-bench-press-start","paused-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"advanced",
+  i:[
+    "Lie on a flat bench and grip the barbell slightly wider than shoulder-width.",
+    "Unrack the bar and lower it to your chest.",
+    "Pause on your chest for 1-2 seconds.",
+    "Press the bar back up until your arms are fully extended.",
+    "Control the descent on every rep.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Stay tight during the pause instead of letting the bar sink.","Keep your shoulder blades pinched and your feet planted throughout.","Touch the bar to the same spot on your chest every rep."]
+},
+  "rp_paused-incline-bench-press":{
+  r:"paused-incline-bench-press",
+  im:["paused-incline-bench-press-start","paused-incline-bench-press-peak"],
+  m:["anterior_deltoid","pectoralis_major"],
+  lv:"advanced",
+  i:[
+    "Lie on an incline bench and grip the barbell slightly wider than shoulder-width.",
+    "Unrack the bar and lower it to your upper chest.",
+    "Pause on your chest for 1-2 seconds.",
+    "Press the bar back up until your arms are fully extended.",
+    "Keep your shoulder blades retracted throughout.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your wrists stacked over your elbows during the pause.","Maintain full-body tension while the bar rests on your chest.","Avoid bouncing the bar off your chest after the pause."]
+},
+  "rp_paused-ohp":{
+  r:"paused-ohp",
+  im:["paused-ohp-start","paused-ohp-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"advanced",
+  i:[
+    "Set up with a barbell racked at shoulder height, feet shoulder-width apart, and the core braced.",
+    "Press the bar straight overhead until the elbows are fully locked out.",
+    "Lower the bar under control back down to the front of the shoulders.",
+    "Hold a full one-second pause at the shoulders, keeping tension and eliminating any bounce.",
+    "Press back up from the dead stop without using leg drive."
+  ],
+  t:["Keep the pause strict -- no rebounding the bar off the shoulders.","Brace hard and keep the bar path vertical over the mid-foot.","Use a weight you can control through the dead-stop start."]
+},
+  "m_pec_deck_machine":{
+  r:"pec-deck",
+  im:["pec-deck-start","pec-deck-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Sit in the pec deck machine and grip the handles with your arms out to the sides, elbows slightly bent.",
+    "Adjust the seat so the handles align with mid-chest height.",
+    "Squeeze the handles together in front of your chest.",
+    "Hold the contraction briefly at the center.",
+    "Return under control to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your shoulders down and back against the seat.","Avoid letting the handles fly back past a comfortable stretch.","Focus on squeezing your chest rather than pressing with your arms."]
+},
+  "m_pendlay_row":{
+  r:"pendlay-row",
+  im:["pendlay-row-start","pendlay-row-peak"],
+  m:["latissimus_dorsi","rhomboids","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Load a barbell and set it on the floor.",
+    "Hinge at the hips until your torso is parallel to the ground, knees slightly bent.",
+    "Grip the bar slightly wider than shoulder-width with an overhand grip.",
+    "Explosively pull the bar to your lower chest.",
+    "Lower the bar back to the floor under control and pause before the next rep.",
+    "Repeat."
+  ],
+  t:["Dead-stop each rep on the floor — no touch-and-go.","Keep your torso locked at roughly 90 degrees; do not use body english.","Drive the elbows up and back, not out to the sides."]
+},
+  "rp_pigeon-stretch":{
+  r:"pigeon-stretch",
+  im:["pigeon-stretch-main"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "From all fours, bring one knee forward and lay the shin across in front.",
+    "Extend the other leg straight back, top of the foot down.",
+    "Sink your hips toward the floor and keep them square.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Place a cushion under the hip if it does not reach the floor.","Walk your hands forward to deepen the stretch."]
+},
+  "m_pike_pushup":{
+  r:"pike-push-ups",
+  im:["pike-push-ups-start","pike-push-ups-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Start in a downward dog position with hips high and hands shoulder-width apart.",
+    "Walk your feet closer to your hands.",
+    "Bend your elbows and lower your head toward the floor.",
+    "Keep your hips high throughout.",
+    "Press back up until your arms are fully extended.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["The higher your hips, the more the shoulders work.","Lower your head toward a spot slightly ahead of your hands.","Walk your feet closer to your hands to progress toward handstand push-ups."]
+},
+  "rp_pilates-kneeling-side-kick":{
+  r:"pilates-kneeling-side-kick",
+  im:["pilates-kneeling-side-kick-start","pilates-kneeling-side-kick-peak"],
+  m:["gluteus_medius","obliques"],
+  lv:"intermediate",
+  i:[
+    "Kneel on one knee and place the same-side hand on the floor under the shoulder, the other hand on the hip.",
+    "Extend the top leg out to the side, the foot a little below hip height.",
+    "Keeping the trunk perfectly still, lift the leg up to hip height.",
+    "Lower it back down under control without letting the pelvis tip or the lower back arch.",
+    "Repeat for the desired number of repetitions and change sides."
+  ],
+  t:["The trunk is the exercise: if it rocks with the leg, make the lift smaller.","Keep the supporting shoulder pushed away from the ear.","Move at a controlled tempo instead of throwing the leg."]
+},
+  "rp_pilates-leg-pull-back":{
+  r:"pilates-leg-pull-back",
+  im:["pilates-leg-pull-back-start","pilates-leg-pull-back-peak"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Sit with the legs straight and the hands on the floor behind the hips, fingers pointing forward.",
+    "Press into the hands and heels and lift the hips into a reverse plank.",
+    "Keeping the hips level and high, lift one straight leg as far as the pelvis stays still.",
+    "Lower the leg under control and repeat with the other one.",
+    "Finish the set and lower the hips to the floor."
+  ],
+  t:["Stop the leg lift where the hips start to drop; height is not the point.","Keep the chest open and the shoulders away from the ears.","Bend the knees slightly if the straight-leg version pulls at the hamstrings."]
+},
+  "rp_pilates-leg-pull-front":{
+  r:"pilates-leg-pull-front",
+  im:["pilates-leg-pull-front-start","pilates-leg-pull-front-peak"],
+  m:["gluteus_maximus","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Set up in a high plank with the hands under the shoulders and the body in one line.",
+    "Brace the trunk and squeeze the glutes so the hips cannot rotate.",
+    "Lift one straight leg a few centimetres above hip height without letting the pelvis tilt.",
+    "Lower it under control and repeat with the other leg.",
+    "Keep alternating for the desired number of repetitions."
+  ],
+  t:[
+    "Lift the leg from the glute rather than by arching the lower back.",
+    "Keep the weight even in both hands; the tendency is to lean away from the lifted side.",
+    "Reduce the lift height until the hips stay perfectly level."
+  ]
+},
+  "rp_pilates-roll-down":{
+  r:"pilates-roll-down",
+  im:["pilates-roll-down-start","pilates-roll-down-peak"],
+  m:["erector_spinae"],
+  lv:"beginner",
+  i:[
+    "Stand tall with the feet hip-width apart and the arms hanging at the sides.",
+    "Drop the chin to the chest and start rolling down one vertebra at a time.",
+    "Let the arms and head hang heavy once the spine is fully rolled down.",
+    "Roll back up the same way, stacking the vertebrae one by one, head last.",
+    "Repeat for the desired number of repetitions."
+  ],
+  t:["Keep the knees soft so the movement comes from the spine, not the hamstrings.","Move slowly enough to feel each segment; speed defeats the purpose.","Keep the weight in the middle of the feet as you roll down."]
+},
+  "rp_pilates-roll-over":{
+  r:"pilates-roll-over",
+  im:["pilates-roll-over-start","pilates-roll-over-peak"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"advanced",
+  i:[
+    "Lie on your back with the legs straight and the arms pressed into the mat beside you.",
+    "Lift both legs to vertical without letting the lower back arch.",
+    "Press the arms down and take the legs overhead until they are parallel to the floor behind you.",
+    "Open the legs slightly, flex the feet, and roll the spine down one vertebra at a time.",
+    "Return the legs to vertical and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Drive the movement with the abdominals, not by throwing the legs.",
+    "Keep the weight off the neck: the roll stops at the shoulder blades.",
+    "Skip this exercise if you have neck complaints, and build it up with smaller curls first."
+  ]
+},
+  "rp_pilates-saw":{
+  r:"pilates-saw",
+  im:["pilates-saw-start","pilates-saw-peak"],
+  m:["erector_spinae","obliques"],
+  lv:"intermediate",
+  i:[
+    "Sit tall with the legs straight and slightly wider than the hips, arms out to the sides.",
+    "Rotate the torso to one side, keeping both sit bones on the floor.",
+    "Fold forward over that leg and reach the opposite hand past the little toe.",
+    "Roll back up through the spine and return to the centre.",
+    "Repeat to the other side and continue alternating."
+  ],
+  t:["Anchor both sit bones; lifting one of them turns the twist into a lean.","Rotate first, then fold - the order is what makes the exercise work.","Sit on a folded blanket if the pelvis cannot stay upright."]
+},
+  "rp_pilates-side-bend":{
+  r:"pilates-side-bend",
+  im:["pilates-side-bend-start","pilates-side-bend-peak"],
+  m:["gluteus_medius","obliques"],
+  lv:"intermediate",
+  i:[
+    "Sit on one hip with the legs bent to the side and the supporting hand on the floor under the shoulder.",
+    "Press into the hand and the lower leg to lift the hips off the floor.",
+    "Reach the top arm overhead so the body forms a long arc from the hand to the feet.",
+    "Lower the hips under control back towards the mat.",
+    "Complete the repetitions and change sides."
+  ],
+  t:["Push the floor away so the supporting shoulder stays stacked and stable.","Reach the top arm long rather than collapsing sideways.","Keep the movement smooth; the lift and the lower take the same time."]
+},
+  "rp_pilates-spine-stretch-forward":{
+  r:"pilates-spine-stretch-forward",
+  im:["pilates-spine-stretch-forward-start","pilates-spine-stretch-forward-peak"],
+  m:["erector_spinae","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Sit tall with the legs straight and slightly wider than the hips, feet flexed.",
+    "Reach the arms forward at shoulder height.",
+    "Drop the chin and curl the spine forward one vertebra at a time, reaching past the toes.",
+    "Restack the spine from the base upwards until you are sitting tall again.",
+    "Repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Keep the pelvis upright: the curl comes from the spine, not from tipping the hips.",
+    "Press the heels away throughout so the legs stay active.",
+    "Sit on a folded blanket if sitting upright already rounds the lower back."
+  ]
+},
+  "rp_pilates-spine-twist":{
+  r:"pilates-spine-twist",
+  im:["pilates-spine-twist-start","pilates-spine-twist-peak"],
+  m:["obliques"],
+  lv:"intermediate",
+  i:[
+    "Sit tall with the legs straight and together, feet flexed, arms out to the sides at shoulder height.",
+    "Grow tall through the spine and press both sit bones into the floor.",
+    "Rotate the trunk to one side as far as the hips stay square, then return to the centre.",
+    "Rotate to the other side in the same way.",
+    "Keep alternating for the desired number of repetitions."
+  ],
+  t:["The legs are the anchor: if one foot slides forward, the pelvis has moved.","Lengthen upwards before each rotation instead of sinking into it.","Turn the head with the trunk rather than leading with it."]
+},
+  "m_pistol_squat":{
+  r:"pistol-squat",
+  im:["pistol-squat-start","pistol-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Stand on one leg with the other extended forward, arms out for balance.",
+    "Hinge at the hips and bend the standing knee, keeping the chest up.",
+    "Descend slowly until the back of the thigh touches the calf.",
+    "Drive through the standing heel to return to standing.",
+    "Complete reps per side, then switch legs."
+  ],
+  t:["Hold a light counterweight at the chest if balance is hard.","Build the strength with box-assisted pistols first.","Keep the working heel flat on the floor."]
+},
+  "m_planche":{
+  r:"planche",
+  im:["planche-main"],
+  m:["anterior_deltoid","pectoralis_major"],
+  lv:"advanced",
+  i:[
+    "Begin in a push-up position with your hands turned outward on the floor, or on parallettes.",
+    "Lean forward until your center of mass is over your hands.",
+    "Lift your feet off the ground keeping the body horizontal.",
+    "Hold the position.",
+    "Return to the floor with control."
+  ],
+  t:["Progress through tuck, straddle, and full planche.","Build wrist and shoulder strength before attempting."]
+},
+  "rp_planche-lean-floor":{
+  r:"planche-lean-floor",
+  im:["planche-lean-floor-main"],
+  m:["anterior_deltoid","pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Start in a high plank with your hands on the floor, a little below your hips and turned out slightly.",
+    "Lock your elbows and protract your shoulder blades so your upper back is slightly rounded and strong.",
+    "Lean your body forward until your shoulders are well in front of your hands.",
+    "Keep your whole body in a straight line, with your glutes squeezed and your core braced.",
+    "Hold the lean for the planned time while breathing steadily.",
+    "Shift back to the neutral plank to finish."
+  ],
+  t:[
+    "Keep your arms straight; bending the elbows turns the hold into a push-up.",
+    "Push the floor away so your shoulder blades stay wide rather than sinking between the shoulders.",
+    "Lean only as far as you can keep the hold for several seconds; increase the lean gradually over weeks."
+  ]
+},
+  "m_plank":{
+  r:"plank",
+  im:["plank-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"beginner",
+  i:[
+    "Place your forearms on the floor with elbows under your shoulders.",
+    "Extend your legs back and rise onto your toes.",
+    "Keep your body in a straight line from head to heels.",
+    "Brace your core and squeeze your glutes.",
+    "Hold the position for the desired duration.",
+    "Lower your knees to exit the hold."
+  ],
+  t:["Do not let your hips sag or pike up.","Squeeze your glutes and quads."]
+},
+  "rp_plank-knee-tuck":{
+  r:"plank-knee-tuck",
+  im:["plank-knee-tuck-start","plank-knee-tuck-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Set up in a high plank with the hands under the shoulders and the body in a straight line from head to heels.",
+    "Press the floor away and brace the trunk so the hips neither sag nor pike.",
+    "Draw one knee in towards the chest without letting the hips rise.",
+    "Extend the leg back to the starting position under control.",
+    "Repeat with the other leg and keep alternating for the desired number of repetitions."
+  ],
+  t:[
+    "Keep the hips level with the shoulders; letting them lift turns this into a pike.",
+    "Pull the knee in with the abdominals rather than by hopping off the supporting foot.",
+    "Keep the shoulders stacked over the wrists and push the floor away so the upper body does not sink."
+  ]
+},
+  "rp_plate-loaded-donkey-calf-raise":{
+  r:"plate-loaded-donkey-calf-raise",
+  im:["plate-loaded-donkey-calf-raise-start","plate-loaded-donkey-calf-raise-peak"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:[
+    "Load the plate horns and step onto the platform with the balls of your feet on the edge and your heels hanging free.",
+    "Bend forward at the hips and settle the pad across your hips, then rest your forearms on the support in front of you.",
+    "Keep your knees straight and your back flat, with your torso close to parallel to the floor.",
+    "Push through the balls of your feet and raise your heels as high as you can, pausing briefly at the top.",
+    "Lower your heels below the platform until you feel a strong calf stretch, and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "The forward hinge is the exercise. Standing up straight turns this into an ordinary standing calf raise and gives away the extra stretch you came for.",
+    "Keep the knees straight throughout. Bending them shifts the work from the gastrocnemius to the soleus, which is the seated calf raise, not this one.",
+    "Let the heels drop all the way below the platform edge. The bottom of the range is where this machine earns its place, and cutting it short wastes the setup."
+  ]
+},
+  "rp_plate-loaded-glute-drive":{
+  r:"plate-loaded-glute-drive",
+  im:["plate-loaded-glute-drive-start","plate-loaded-glute-drive-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Load the plate horns evenly and sit into the machine with your upper back against the pad and your feet flat on the platform.",
+    "Pull the hip pad or lap bar across your hips and adjust it so it sits on the crease of the hips, not on your stomach.",
+    "Set your feet so that your shins will be roughly vertical when your hips are at the top, and take hold of the handles.",
+    "Drive your hips up by squeezing the glutes until your thighs are level with your torso, and hold briefly at the top.",
+    "Lower under control until your hips are just short of the bottom of the range, and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Get the pad on the hip crease. Sitting it up on the stomach is the only genuinely uncomfortable thing this machine does, and it is fixed by moving the pad, not by adding padding.",
+    "Finish with the hips, not the lower back. If the ribs flare at the top you have run out of hip extension and started arching, which is where the machine stops training the glutes.",
+    "This is the hip thrust to reach for when the bench and barbell are taken -- the back pad and platform are part of the frame, so there is no setup to get wrong."
+  ]
+},
+  "rp_plate-loaded-lateral-raise":{
+  r:"plate-loaded-lateral-raise",
+  im:["plate-loaded-lateral-raise-start","plate-loaded-lateral-raise-peak"],
+  m:["lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Set the seat height so that the pivot of the arm pads lines up with the point of your shoulders when you sit down.",
+    "Load the plate horns evenly on both sides and sit with your back flat against the pad.",
+    "Place the outside of your upper arms against the pads with your elbows bent and your arms hanging down.",
+    "Push out and up against the pads until your upper arms are roughly level with your shoulders.",
+    "Lower under control until your arms are back at your sides, and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Set the seat first. If the pivot sits below your shoulder the pads drive your arm across your body instead of out to the side, and the side deltoid stops being the muscle doing the work.",
+    "Push with the arm, not the hand. The handles are there to stop your arms sliding off the pads -- gripping hard pulls the biceps and forearms into a raise that should be all deltoid.",
+    "Stop at shoulder height. Going higher hands the last part of the rep to the traps, and the machine will happily let you."
+  ]
+},
+  "rp_plate-loaded-seated-dip-machine":{
+  r:"plate-loaded-seated-dip-machine",
+  im:["plate-loaded-seated-dip-machine-start","plate-loaded-seated-dip-machine-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Load the plates evenly on the sleeve and adjust the seat so the handles are at about shoulder height when you are seated.",
+    "Sit upright with your back against the pad and grip the handles at your sides with your elbows bent.",
+    "Keep your shoulders down and your chest up, then press the handles down by straightening your elbows.",
+    "Squeeze your triceps at the bottom, with your arms straight but not locked out hard.",
+    "Let the handles rise back up under control until your elbows are bent to about 90 degrees.",
+    "Repeat for the planned repetitions, then return the lever to its safety stop before you stand up."
+  ],
+  t:[
+    "Start light and add plates gradually; if the handles stop short of full extension the load is too heavy.",
+    "Keep the elbows close to your sides and your back against the pad so the work stays on the triceps.",
+    "Do not let the shoulders roll forward or shrug as the handles rise; stop where the stretch in the chest and shoulders is comfortable."
+  ]
+},
+  "rp_plate-loaded-shrug":{
+  r:"plate-loaded-shrug",
+  im:["plate-loaded-shrug-start","plate-loaded-shrug-peak"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:[
+    "Load the plate horns evenly and stand on the machine platform, facing away from the frame.",
+    "Take a handle in each hand with your arms hanging straight down at your sides and your shoulders relaxed.",
+    "Stand tall with your chest up, your chin level and your knees soft.",
+    "Shrug your shoulders straight up toward your ears as high as they will go, and hold for a moment at the top.",
+    "Lower under control until your shoulders are fully down, and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Shrug straight up. Rolling the shoulders adds travel but no extra trap work, and it takes the shoulder joint through a loaded circle for nothing.",
+    "Keep the arms straight and passive. Bending the elbows turns the movement into a short upright row and takes the load off the traps.",
+    "The handles hanging at your sides are what this machine is for -- there is no bar to clear your thighs, so you can stand upright and use a full range without shortening the top."
+  ]
+},
+  "m_plate_pinch":{
+  r:"plate-pinch",
+  im:["plate-pinch-start","plate-pinch-peak"],
+  m:["forearm_flexors"],
+  lv:"intermediate",
+  i:[
+    "Stand a weight plate on its edge on the floor.",
+    "Squat down and pinch the plate by its rim between the fingers and thumb of one hand — no handles, just pinch.",
+    "Stand up and hold the plate at the side for time, keeping the arm straight.",
+    "Set it back down under control.",
+    "Repeat on the other hand."
+  ],
+  t:["Start with a 5 kg / 10 lb plate and build up; pinching two plates together smooth-side out is a harder variation.","Chalk on the hands makes a huge difference; sweaty pinches fail fast."]
+},
+  "rp_plate-pullover":{
+  r:"plate-pullover",
+  im:["plate-pullover-start","plate-pullover-peak"],
+  m:["latissimus_dorsi","pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Lie flat on a bench holding a plate with both hands.",
+    "Press the plate over the chest with arms nearly straight.",
+    "Lower the plate back in an arc behind the head until you feel a stretch.",
+    "Pull the plate back over the chest along the same arc.",
+    "Repeat for the prescribed reps."
+  ],
+  t:["Keep the elbows soft but locked at the same angle.","Stop at the bottom of your clean range — no excessive shoulder stretch.","Plant the feet firmly for stability."]
+},
+  "rp_plow-pose":{
+  r:"plow-pose",
+  im:["plow-pose-main"],
+  m:["erector_spinae","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with the arms alongside the body, palms down.",
+    "Lift both legs overhead and support the lower back with the hands.",
+    "Lower the toes towards the floor behind the head, keeping the legs as straight as comfort allows.",
+    "Hold the position for the prescribed time, breathing steadily and keeping the head still.",
+    "Roll down one vertebra at a time with the hands supporting the back."
+  ],
+  t:[
+    "Never turn the head while you are in the pose; the neck is loaded and must stay neutral.",
+    "Rest the toes on a chair or a stack of cushions if the floor is out of reach.",
+    "Skip this pose entirely if you have any neck complaints."
+  ]
+},
+  "rp_plyo-lunge":{
+  r:"plyo-lunge",
+  im:["plyo-lunge-start","plyo-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Start in a forward lunge with one foot ahead of the other.",
+    "Drop into a deep lunge with the back knee almost touching the floor.",
+    "Drive both feet off the floor, switching legs in mid-air.",
+    "Land softly in a lunge with the opposite leg forward.",
+    "Continue alternating without pausing."
+  ],
+  t:["Land softly with bent knees to absorb impact.","Switch the leg position fully — do not just hop in place.","Keep the torso upright — do not pitch forward."]
+},
+  "db_Plyo_Push-up":{
+  r:"plyo-push-up",
+  im:["plyo-push-up-start","plyo-push-up-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Set up in a standard push-up position with hands shoulder-width.",
+    "Lower yourself with control until the chest nearly touches the floor.",
+    "Drive up explosively so the hands leave the floor.",
+    "Land softly with the elbows slightly bent.",
+    "Repeat without pausing for the prescribed reps."
+  ],
+  t:["Keep the body in a straight line — no piking or sagging.","Land softly with bent elbows to absorb impact.","Drop to knees if you cannot clear the floor cleanly."]
+},
+  "db_Preacher_Curl":{
+  r:"preacher-curl",
+  im:["preacher-curl-start","preacher-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:["Sit at a preacher bench with your upper arms resting on the pad.","Hold an EZ-bar with an underhand grip.","Curl the bar up toward your shoulders.","Lower with control until arms are nearly straight.","Repeat."],
+  t:["Avoid bouncing at the bottom to protect the biceps tendon.","Keep your wrists neutral rather than letting them bend back.","Don't shrug your shoulders as the bar rises."]
+},
+  "db_Preacher_Hammer_Dumbbell_Curl":{
+  r:"preacher-hammer-curl",
+  im:["preacher-hammer-curl-start","preacher-hammer-curl-peak"],
+  m:["brachialis","brachioradialis"],
+  lv:"intermediate",
+  i:[
+    "Sit at a preacher bench with a dumbbell in each hand.",
+    "Rest your upper arms on the pad with palms facing each other.",
+    "Curl the dumbbells up while keeping your wrists neutral.",
+    "Squeeze your biceps at the top of the movement.",
+    "Lower the dumbbells with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your upper arms flat against the pad.","Avoid locking out the elbows completely at the bottom.","Control the lowering phase rather than dropping the weight."]
+},
+  "rp_pseudo-planche-push-ups":{
+  r:"pseudo-planche-push-ups",
+  im:["pseudo-planche-push-ups-start","pseudo-planche-push-ups-peak"],
+  m:["anterior_deltoid","pectoralis_major"],
+  lv:"advanced",
+  i:[
+    "Start in a push-up position with your hands turned so fingers point back.",
+    "Lean your shoulders forward past your wrists.",
+    "Lower your chest toward the floor by bending your elbows.",
+    "Keep your body in a straight line.",
+    "Press back up while maintaining the forward lean.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["The further you lean forward, the harder each rep becomes.","Keep your elbows close to your body as you lower.","Keep your shoulder blades protracted and your body rigid."]
+},
+  "m_pullup":{
+  r:"pull-up",
+  im:["pull-up-start","pull-up-peak"],
+  m:["latissimus_dorsi"],
+  lv:"intermediate",
+  i:["Hang from a bar with an overhand grip, slightly wider than shoulder-width.","Pull yourself up until your chin is over the bar.","Lower yourself under control to a dead hang.","Repeat."],
+  t:["Avoid swinging or kipping.","Engage your lats by pulling your elbows down."]
+},
+  "rp_puppy-pose":{
+  r:"puppy-pose",
+  im:["puppy-pose-main"],
+  m:["latissimus_dorsi","posterior_deltoid"],
+  lv:"beginner",
+  i:[
+    "Kneel on all fours with the hips over the knees and the hands under the shoulders.",
+    "Walk the hands forward and lower the chest towards the floor, keeping the hips high.",
+    "Rest the forehead or the chin on the mat and let the armpits soften downwards.",
+    "Hold the position for the prescribed time, breathing into the upper back.",
+    "Walk the hands back and sit onto the heels to come out."
+  ],
+  t:[
+    "Keep the hips stacked over the knees; sitting back turns this into child's pose.",
+    "Press the palms down and lift the elbows off the floor to keep the arms working.",
+    "Rest the forehead on a block if the chest does not reach comfortably."
+  ]
+},
+  "m_push_jerk":{
+  r:"push-jerk",
+  im:["push-jerk-start","push-jerk-peak"],
+  m:["anterior_deltoid","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Hold a barbell in the front rack position at your shoulders.",
+    "Stand with feet hip-width apart.",
+    "Dip by bending your knees slightly.",
+    "Drive explosively through your legs and press the bar overhead.",
+    "Drop into a quarter-squat under the bar and lock out your arms.",
+    "Stand up fully and lower the bar to repeat."
+  ],
+  t:["Keep your torso upright during the dip.","Drive with your legs before pressing with your arms.","Lock your arms out as you drop under the bar."]
+},
+  "m_push_press":{
+  r:"push-press",
+  im:["push-press-start","push-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:["Stand with a barbell racked on your front deltoids.","Dip slightly at the knees.","Drive up with your legs and press the bar overhead.","Lock out fully.","Lower to the start.","Repeat."],
+  t:["Use leg drive only to initiate — finish with the shoulders.","Keep the core braced throughout."]
+},
+  "m_pushup":{
+  r:"push-up",
+  im:["push-up-start","push-up-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Start in a high plank position with hands shoulder-width apart.",
+    "Lower your body until your chest nearly touches the floor.",
+    "Push back up to the starting position.",
+    "Keep your body in a straight line throughout.",
+    "Repeat."
+  ],
+  t:["Tuck your elbows toward your body rather than flaring them out wide.","Brace your core and squeeze your glutes to prevent sagging hips.","Keep your neck neutral by gazing slightly ahead of your hands."]
+},
+  "rp_pyramid-pose":{
+  r:"pyramid-pose",
+  im:["pyramid-pose-main"],
+  m:["hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Step one foot back about a leg's length and turn the back foot out slightly.",
+    "Square both hip points towards the front of the mat and keep both legs straight.",
+    "Hinge from the hips and fold over the front leg, bringing the hands to the floor, blocks or the shin.",
+    "Hold the fold for the prescribed time with the spine long rather than rounded.",
+    "Press into the feet to come up and repeat on the other side."
+  ],
+  t:[
+    "Shorten the stance until both hips can face forward; length is worth less than square hips.",
+    "Use blocks under the hands so the chest can keep reaching towards the shin.",
+    "Micro-bend the front knee if the hamstring grips."
+  ]
+},
+  "m_rack_pull":{
+  r:"rack-pull",
+  im:["rack-pull-start","rack-pull-peak"],
+  m:["erector_spinae","gluteus_maximus","hamstrings","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Set the safety pins in a power rack at knee height and place a loaded barbell on them.",
+    "Stand with feet hip-width apart and grip the bar just outside your legs.",
+    "Brace your core, retract your shoulder blades, and drive through your legs to lift the bar.",
+    "Lock out your hips and knees fully at the top.",
+    "Return the bar to the pins under control and reset before the next rep."
+  ],
+  t:[
+    "Use a hip-hinge pattern — keep the bar close to your body throughout.",
+    "Rack pulls allow loads well above your full deadlift max to overload the lockout.",
+    "Focus on upper back tightness to prevent rounding at heavy weights."
+  ]
+},
+  "rp_rear-delt-fly":{
+  r:"rear-delt-fly",
+  im:["rear-delt-fly-start","rear-delt-fly-peak"],
+  m:["posterior_deltoid","rhomboids"],
+  lv:"beginner",
+  i:["Hold dumbbells and hinge forward at the hips.","With a slight bend in elbows, raise the dumbbells out to the sides.","Squeeze your shoulder blades at the top.","Lower with control.","Repeat."],
+  t:["Choose a light weight to keep the movement strict.","Avoid using momentum from the torso to swing the weights up.","Lead with your elbows rather than your hands."]
+},
+  "rp_reclined-butterfly":{
+  r:"reclined-butterfly",
+  im:["reclined-butterfly-main"],
+  m:["adductors"],
+  lv:"beginner",
+  i:[
+    "Lie on your back with your knees bent and the soles of your feet flat on the floor.",
+    "Bring the soles of your feet together and let both knees fall out to the sides.",
+    "Rest your arms on the floor with your palms up, or place your hands on your belly.",
+    "Keep your lower back resting on the floor and your shoulders relaxed.",
+    "Breathe slowly and let your knees sink toward the floor for the planned time.",
+    "Bring your knees together with your hands to finish."
+  ],
+  t:[
+    "Do not push the knees down with your hands; let gravity do the work so the inner thighs relax.",
+    "Slide your feet further from the hips to ease the stretch, or closer to deepen it.",
+    "Put a pillow or folded blanket under each knee if the stretch feels too strong."
+  ]
+},
+  "m_renegade_row":{
+  r:"renegade-row",
+  im:["renegade-row-start","renegade-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Start in a high plank with a hand on each of two dumbbells, shoulder-width apart, and the feet set wide for stability.",
+    "Brace the trunk so the body forms a straight line from head to heels.",
+    "Row one dumbbell up toward the hip, driving the elbow back along the ribs.",
+    "Keep the hips square to the floor and do not let the body twist.",
+    "Lower the dumbbell to the floor under control.",
+    "Repeat on the other side and keep alternating."
+  ],
+  t:["Use hexagonal dumbbells so they do not roll, and start light.","Set the feet wider to make it easier to keep the hips level.","Do not shrug or twist; pause briefly at the top of each row to prove control."]
+},
+  "m_reverse_crunch":{
+  r:"reverse-crunches",
+  im:["reverse-crunches-start","reverse-crunches-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with your arms at your sides.",
+    "Raise your legs with knees bent to 90 degrees.",
+    "Curl your hips off the floor by contracting your lower abs.",
+    "Bring your knees toward your chest.",
+    "Lower your hips with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Curl your pelvis rather than swinging your legs for momentum.","Exhale as your hips lift to deepen the abdominal contraction.","Press your arms into the floor for added stability."]
+},
+  "m_reverse_curl":{
+  r:"reverse-curl",
+  im:["reverse-curl-start","reverse-curl-peak"],
+  m:["brachialis","forearm_extensors"],
+  lv:"beginner",
+  i:["Stand and hold a barbell with an overhand grip.","Curl the bar up toward your shoulders.","Lower under control.","Repeat."],
+  t:["Keep wrists straight.","Move through a full range of motion."]
+},
+  "db_Reverse_Grip_Bent-Over_Rows":{
+  r:"reverse-grip-bent-over-row",
+  im:["reverse-grip-bent-over-row-start","reverse-grip-bent-over-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet shoulder-width apart and grip a barbell underhand.",
+    "Hinge forward at the hips with a slight knee bend.",
+    "Let the bar hang with your arms extended.",
+    "Pull the bar to your lower abdomen by driving your elbows back.",
+    "Squeeze your back at the top.",
+    "Lower the bar with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your back flat and your core braced throughout.","Maintain a fixed torso angle instead of heaving upright as you pull.","Keep the bar close to your legs throughout the movement."]
+},
+  "rp_reverse-grip-lat-pulldown":{
+  r:"reverse-grip-lat-pulldown",
+  im:["reverse-grip-lat-pulldown-start","reverse-grip-lat-pulldown-peak"],
+  m:["biceps_brachii","latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Attach a straight bar to a lat pulldown machine.",
+    "Grip the bar with an underhand grip, shoulder-width apart.",
+    "Sit and secure your thighs under the pad.",
+    "Pull the bar down to your upper chest.",
+    "Squeeze your lats and biceps at the bottom.",
+    "Return the bar to the starting position with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your chest up and avoid leaning back excessively.","Pull with your elbows, not just your hands.","Squeeze your lats at the bottom of the movement."]
+},
+  "m_reverse_nordic_curl":{
+  r:"reverse-nordic-curl",
+  im:["reverse-nordic-curl-start","reverse-nordic-curl-peak"],
+  m:["quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Kneel on a pad with your knees hip-width apart, shins and the tops of your feet on the floor, and your torso upright.",
+    "Keep your hips extended and core braced.",
+    "Slowly lean your torso backward while keeping your body in a straight line.",
+    "Lower as far as you can control with your quadriceps.",
+    "Pull yourself back up to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your hips extended throughout — don't let them fold.","Lower only as far as you can control.","Use a pad under the knees for comfort."]
+},
+  "rp_reverse-plank":{
+  r:"reverse-plank",
+  im:["reverse-plank-main"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with your legs extended in front of you.",
+    "Place your hands behind you with fingers pointing toward your feet.",
+    "Lift your hips off the floor to form a straight line from head to heels.",
+    "Squeeze your glutes and brace your core.",
+    "Hold the position for the desired duration.",
+    "Lower your hips with control to exit."
+  ],
+  t:["Don't let your hips sag as the hold progresses.","Keep your gaze up to maintain a neutral neck.","Press evenly through your palms to reduce wrist strain."]
+},
+  "rp_reverse-plank-dips":{
+  r:"reverse-plank-dips",
+  im:["reverse-plank-dips-start","reverse-plank-dips-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Sit with the legs straight and the hands on the floor behind the hips, fingers pointing forward.",
+    "Press into the hands and heels and lift the hips into a straight-leg reverse plank.",
+    "Bend the elbows straight back and lower the hips a short way towards the floor.",
+    "Push back up until the arms lock out, keeping the hips high.",
+    "Repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Keep the hips lifted at the bottom; sitting down between reps removes the load.",
+    "Keep the elbows tracking straight back rather than flaring outwards.",
+    "Bend the knees if the straight-leg version is too demanding on the hamstrings."
+  ]
+},
+  "rp_reverse-tabletop-hip-pulses":{
+  r:"reverse-tabletop-hip-pulses",
+  im:["reverse-tabletop-hip-pulses-start","reverse-tabletop-hip-pulses-peak"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Sit with the knees bent, the feet flat and the hands on the floor behind you.",
+    "Press into the hands and feet and lift the hips until the trunk is level with the knees.",
+    "Keeping the elbows straight, lower the hips a few centimetres.",
+    "Squeeze the glutes to lift them back to level.",
+    "Pulse for the desired number of repetitions and lower down."
+  ],
+  t:["Keep the arms locked: bending the elbows turns this into a dip.","Drive the lift from the heels and the glutes, not from the lower back.","Keep the chest open and the shoulders down away from the ears."]
+},
+  "rp_reverse-tabletop-hold":{
+  r:"reverse-tabletop-hold",
+  im:["reverse-tabletop-hold-main"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Sit with the knees bent, the feet flat and the hands on the floor behind you, fingers pointing towards the heels.",
+    "Press into the hands and feet and lift the hips until the trunk is level with the knees.",
+    "Open the chest, draw the shoulders away from the ears and look straight ahead.",
+    "Hold the position for the prescribed time with the hips high.",
+    "Lower the hips under control to finish."
+  ],
+  t:["Push the floor away rather than hanging on the shoulders.","Keep the knees stacked over the ankles and pointing straight ahead.","Let the head follow the line of the spine instead of dropping it back."]
+},
+  "rp_revolved-chair-pose":{
+  r:"revolved-chair-pose",
+  im:["revolved-chair-pose-main"],
+  m:["obliques","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Set up in chair pose with the knees bent, the hips back and the palms together at the chest.",
+    "Keep the knees level with each other so the hips do not open into the twist.",
+    "Rotate the chest to one side and hook the opposite elbow outside that thigh.",
+    "Press the palms together and hold for the prescribed time, lengthening the spine on each inhale.",
+    "Come back to centre and repeat on the other side."
+  ],
+  t:[
+    "Line the knees up before you twist; a knee sliding forward fakes most of the rotation.",
+    "Rotate from the mid-back rather than pulling with the arm against the leg.",
+    "Keep the weight in the heels so the position stays a squat, not a lean."
+  ]
+},
+  "rp_revolved-crescent-lunge":{
+  r:"revolved-crescent-lunge",
+  im:["revolved-crescent-lunge-main"],
+  m:["obliques","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Step into a high lunge with the front knee over the ankle and the back heel lifted.",
+    "Bring the palms together at the chest and square both hips towards the front of the mat.",
+    "Rotate the chest towards the front leg and hook the opposite elbow outside the thigh.",
+    "Hold the twist for the prescribed time, pressing the back heel towards the wall behind you.",
+    "Unwind and repeat on the other side."
+  ],
+  t:[
+    "Keep the back leg straight and long; it is what stops the twist collapsing into the hips.",
+    "Drop the back knee to the floor for an easier version with the same rotation.",
+    "Lengthen the spine first, then rotate — twisting a rounded back gets you nowhere."
+  ]
+},
+  "rp_ring-dead-hang":{
+  r:"ring-dead-hang",
+  im:["ring-dead-hang-main"],
+  m:["forearm_flexors"],
+  lv:"intermediate",
+  i:[
+    "Grip a pair of gymnastic rings with a neutral grip, palms facing each other.",
+    "Hang with your arms fully extended and feet off the ground.",
+    "Let the rings rotate naturally; do not fight the grip.",
+    "Keep your shoulders engaged (no shrug to the ears) and core lightly braced.",
+    "Hold for the desired duration."
+  ],
+  t:["Breathe steadily rather than holding your breath.","Build hold duration gradually as your grip strengthens.","Step down under control before your grip fails completely."]
+},
+  "m_ring_dip":{
+  r:"ring-dips",
+  im:["ring-dips-start","ring-dips-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"advanced",
+  i:["Support yourself on the rings with arms locked out.","Lower your body by bending the elbows until upper arms are parallel to the ground.","Press back up to the starting position.","Repeat."],
+  t:["Keep the rings close to your body.","Turn the rings out at the top for additional chest activation."]
+},
+  "rp_ring-face-pull":{
+  r:"ring-face-pull",
+  im:["ring-face-pull-start","ring-face-pull-peak"],
+  m:["posterior_deltoid","rhomboids"],
+  lv:"intermediate",
+  i:["Grip the rings and lean back so your body is at an angle.","Pull the rings toward your face, flaring elbows to the sides.","Hold briefly, then return.","Repeat."],
+  t:["Adjust your body angle to control difficulty.","Externally rotate your arms at the top."]
+},
+  "rp_ring-l-sit":{
+  r:"ring-l-sit",
+  im:["ring-l-sit-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"advanced",
+  i:[
+    "Set the rings at about hip height and grip them with the arms straight beside the body.",
+    "Press down on the rings and lift the body into the support position, with the shoulders pushed down and away from the ears.",
+    "Turn the rings out slightly, brace the abdominals and raise the straight legs until they are parallel to the floor.",
+    "Hold the position, keeping the rings steady and the knees locked.",
+    "Lower the legs, then the body, under control."
+  ],
+  t:[
+    "Keep the arms locked and the shoulders pushed down; do not sag between the rings.",
+    "Build up from tucked holds, and from parallettes or a dip station, before moving to rings.",
+    "Point the toes and squeeze the legs together."
+  ]
+},
+  "m_ring_muscleup":{
+  r:"ring-muscle-up",
+  im:["ring-muscle-up-start","ring-muscle-up-peak"],
+  m:["latissimus_dorsi","pectoralis_major","triceps_brachii"],
+  lv:"advanced",
+  i:[
+    "Hang from the rings with a false grip, palms facing each other.",
+    "Pull explosively, driving the chest up to the rings.",
+    "Transition the elbows over the rings as the chest rises.",
+    "Press to full arm extension at the top.",
+    "Lower under control through the transition back to the hang."
+  ],
+  t:["A false grip is essential for the transition.","Drive the elbows down hard during the transition.","Build the strength with negatives and band-assisted reps first."]
+},
+  "rp_ring-plank":{
+  r:"ring-plank",
+  im:["ring-plank-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"advanced",
+  i:[
+    "Set the rings at about knee height and take hold of them with the arms straight under the shoulders.",
+    "Step the feet back into a plank, with the body in a straight line from head to heels.",
+    "Brace the abdominals and glutes and press the rings down and slightly out to keep them steady.",
+    "Hold the position without letting the hips sag or the rings drift apart.",
+    "Step the feet in and stand up to finish."
+  ],
+  t:[
+    "Keep the rings directly under the shoulders; if they swing, place the feet wider.",
+    "Push the floor away through the rings so the shoulder blades stay wide.",
+    "Raise the rings to make the hold easier and lower them to make it harder."
+  ]
+},
+  "m_ring_pushup":{
+  r:"ring-push-up",
+  im:["ring-push-up-start","ring-push-up-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Set the rings just above floor height.",
+    "Grip the rings and assume a plank position with arms straight.",
+    "Lower the chest toward the rings, keeping the elbows close to the body.",
+    "Press back up to full arm extension.",
+    "Repeat for the prescribed reps."
+  ],
+  t:["Keep the rings turned out at the top to engage the chest.","Brace the core — the rings will magnify any wobble.","Drop to knees to scale the difficulty."]
+},
+  "m_ring_row":{
+  r:"ring-row",
+  im:["ring-row-start","ring-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"beginner",
+  i:[
+    "Set the rings at hip to chest height.",
+    "Grip the rings with palms facing each other, lean back at an angle with arms straight.",
+    "Brace the core and pull the chest toward the rings.",
+    "Squeeze the shoulder blades together at the top.",
+    "Lower under control to a full-arm extension."
+  ],
+  t:["The lower the body angle, the harder the row.","Keep the body in a straight line — do not let the hips sag.","Pull the elbows back, not flared out, for more lat involvement."]
+},
+  "rp_ring-support-hold":{
+  r:"ring-support-hold",
+  im:["ring-support-hold-main"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Hang the rings at about hip height and take one ring in each hand, with your thumbs wrapped around the ring.",
+    "Press up so that your arms are straight and your body is lifted off the floor above the rings.",
+    "Turn your palms slightly outward so the rings sit beside your hips, with your elbows locked.",
+    "Push down on the rings and keep your shoulders away from your ears, with your chest lifted.",
+    "Squeeze your glutes and keep your legs together, with your feet pointed.",
+    "Hold the position for the planned time, then lower down under control."
+  ],
+  t:[
+    "Keep the rings close to your body and still; any wobble tells you which side needs more control.",
+    "Press the shoulders down and away from the ears instead of letting them shrug up.",
+    "Start with the rings low and your feet on the floor if you cannot hold the position with straight arms."
+  ]
+},
+  "rp_rings-inverted-row":{
+  r:"rings-inverted-row",
+  im:["rings-inverted-row-start","rings-inverted-row-peak"],
+  m:["latissimus_dorsi","rhomboids","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Set the rings just above hip height.",
+    "Lie under the rings and grip them with palms facing each other.",
+    "Walk the feet forward so the body forms a straight line.",
+    "Pull the chest toward the rings, squeezing the shoulder blades.",
+    "Lower under control to a full-arm extension."
+  ],
+  t:["Keep the body in a straight line — heels through head.","Squeeze the glutes and core to prevent sagging.","Elevate the feet on a box for a harder version."]
+},
+  "m_romanian_deadlift":{
+  r:"romanian-deadlift",
+  im:["romanian-deadlift-start","romanian-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a barbell at hip level with an overhand grip.",
+    "Hinge at the hips, pushing them back while keeping legs nearly straight.",
+    "Lower the bar along your legs until you feel a hamstring stretch.",
+    "Drive your hips forward to return to standing.",
+    "Repeat."
+  ],
+  t:["Keep your spine neutral and avoid rounding the lower back.","Maintain the same slight knee bend for the entire rep.","Go only as deep as your hamstring flexibility allows."]
+},
+  "db_Rope_Climb":{
+  r:"rope-climb",
+  im:["rope-climb-main"],
+  m:["latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Grip the rope as high as you can with both hands.",
+    "Either wrap the rope around one foot (S-hook or J-hook) or pinch it between both feet.",
+    "Pull with your arms and bring your knees up, then clamp the rope with your feet and stand up on the foot lock.",
+    "Reach higher with one hand, then the other, release the feet, and clamp the rope again higher up.",
+    "Repeat until you reach the top of the rope.",
+    "Descend hand-under-hand with the feet controlling the speed — never slide."
+  ],
+  t:["Learn the foot lock before attempting longer climbs; it doubles your work capacity.","Never drop from the top; controlled descent is part of the exercise."]
+},
+  "rp_rowing-machine":{
+  r:"rowing-machine",
+  im:["rowing-machine-start","rowing-machine-peak"],
+  m:["latissimus_dorsi","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Sit on the rower, strap your feet into the footplates and take the handle with an overhand grip.",
+    "Slide forward into the catch: shins vertical, torso leaning slightly ahead of the hips, arms straight out toward the flywheel.",
+    "Drive through your legs first, pushing the seat back until your knees are almost straight.",
+    "Swing your torso back past vertical, then pull the handle in to your lower ribs with your elbows travelling past your sides.",
+    "Reverse the order on the recovery — arms away, torso forward, then bend the knees — and slide back to the catch for the next stroke.",
+    "Continue for the desired time, distance or number of strokes."
+  ],
+  t:[
+    "Keep the order: legs, then body, then arms on the drive, and arms, body, legs on the recovery. Breaking the arms early wastes the strongest part of the stroke.",
+    "Row with a flat back and a braced core — rounding the lower back at the catch is what turns rowing into a back ache instead of conditioning.",
+    "Let the handle travel in a straight, level line to the lower ribs, and make the recovery about twice as slow as the drive rather than rushing back to the catch."
+  ]
+},
+  "rp_running":{
+  r:"running",
+  im:["running-main"],
+  m:["gastrocnemius","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Start from an easy jog and build into your pace over the first few minutes rather than setting off at target speed.",
+    "Land with your foot under your hips, not out in front, and keep the contact with the ground short and quiet.",
+    "Run tall through the hips with a slight forward lean from the ankles, not a fold at the waist.",
+    "Bend your elbows to about ninety degrees and drive your arms forward and back, keeping them off your chest.",
+    "Breathe rhythmically and keep your shoulders, jaw and hands loose.",
+    "Hold the pace for the desired time or distance, then jog and walk for a few minutes to finish."
+  ],
+  t:[
+    "Build weekly distance gradually. Almost every running injury comes from adding volume faster than the tendons and bones adapt, not from a single hard run.",
+    "Most of your running should be easy enough to talk in. Running every session at a middling hard pace is the fastest way to plateau.",
+    "Shorten your stride and let your cadence rise if you feel yourself thudding — reaching for a longer stride puts the brakes on with every footfall."
+  ]
+},
+  "m_russian_twist":{
+  r:"russian-twist",
+  im:["russian-twist-start","russian-twist-peak"],
+  m:["obliques","rectus_abdominis"],
+  lv:"beginner",
+  i:["Sit on the floor with knees bent, lean back slightly.","Hold your hands together or hold a weight at chest level.","Rotate your torso to one side, then the other.","Keep your core braced throughout.","Repeat."],
+  t:["Rotate from the torso rather than just swinging the arms.","Keep your chest lifted and your spine long as you twist.","Move at a controlled tempo instead of racing through reps."]
+},
+  "rp_sandbag-carry":{
+  r:"sandbag-carry",
+  im:["sandbag-carry-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand over a sandbag, squat down and wrap both arms around it, with your hands or forearms locked together underneath it.",
+    "Lift the sandbag by standing up, and hold it tight against your chest.",
+    "Brace your trunk and keep your chest tall, with the bag high enough that it does not pull your shoulders forward.",
+    "Walk forward with short, controlled steps for the planned distance or time.",
+    "Keep squeezing the bag throughout the walk.",
+    "Lower the bag to the floor with a straight back by squatting down."
+  ],
+  t:[
+    "Hold the bag high on your chest; if it slides down, your lower back takes the load.",
+    "Take short steps and keep your hips level rather than swaying with the bag.",
+    "Start with a lighter bag until you can walk the full distance with a tall posture."
+  ]
+},
+  "rp_savasana":{
+  r:"savasana",
+  im:["savasana-main"],
+  m:[],
+  lv:"beginner",
+  i:[
+    "Lie on your back with the legs a comfortable distance apart and the feet falling open.",
+    "Rest the arms slightly away from the body with the palms facing up.",
+    "Let the whole body soften into the floor, including the jaw, the eyes and the hands.",
+    "Stay for the prescribed time, breathing naturally without controlling the breath.",
+    "Bend the knees and roll to one side before sitting up slowly."
+  ],
+  t:[
+    "Place a bolster under the knees if the lower back does not settle.",
+    "Cover yourself with a blanket; the body cools quickly once it stops moving.",
+    "This pose is meant to require no effort at all — resist the urge to adjust constantly."
+  ]
+},
+  "db_Scapular_Pull-Up":{
+  r:"scapular-pull-ups",
+  im:["scapular-pull-ups-start","scapular-pull-ups-peak"],
+  m:["latissimus_dorsi","trapezius"],
+  lv:"beginner",
+  i:[
+    "Hang from a pull-up bar with arms fully extended.",
+    "Keep your arms straight throughout the movement.",
+    "Depress and retract your shoulder blades to lift your chest.",
+    "Pause briefly at the top of the movement.",
+    "Return to a fully hanging position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Think of pulling your shoulder blades down into your back pockets.","Avoid swinging or kipping to keep the movement strict.","Focus on small, precise movement quality rather than maximum height."]
+},
+  "m_scissor_kick":{
+  r:"scissor-kicks",
+  im:["scissor-kicks-start","scissor-kicks-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie flat on your back with your hands under your glutes.",
+    "Lift both legs a few inches off the floor.",
+    "Alternate crossing one leg over the other in a scissor motion.",
+    "Keep your lower back pressed into the floor.",
+    "Maintain a steady rhythm throughout.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Press your lower back into the floor throughout.","Keep your legs straight and close to the ground.","Move with control rather than speed."]
+},
+  "m_seated_barbell_overhead_press":{
+  r:"seated-barbell-overhead-press",
+  im:["seated-barbell-overhead-press-start","seated-barbell-overhead-press-peak"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Set an upright bench inside a rack with the pins at about shoulder height when seated.",
+    "Sit with your back flat against the pad and unrack the barbell at the front of the shoulders.",
+    "Press the bar overhead until the arms are fully extended, tucking the head through at the top.",
+    "Lower the bar back to the collarbones under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Keep the ribs down and glutes tight; do not lean back into a bench press.","Drive the bar straight up, not forward."]
+},
+  "m_seated_cable_row":{
+  r:"seated-cable-row",
+  im:["seated-cable-row-start","seated-cable-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Sit at the cable row station and place your feet on the footrests.",
+    "Grip the handle and sit upright with a slight forward lean.",
+    "Drive your elbows back and pull the handle toward your lower abdomen.",
+    "Squeeze your shoulder blades together at the end of the pull.",
+    "Extend your arms under control back to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your torso upright with minimal rocking.","Drive your elbows straight back, not out to the sides.","Squeeze your shoulder blades together at the end of the pull."]
+},
+  "m_seated_calf_raise":{
+  r:"seated-calf-raise",
+  im:["seated-calf-raise-start","seated-calf-raise-peak"],
+  m:["soleus"],
+  lv:"beginner",
+  i:["Sit at a calf raise machine with the pads resting on your thighs.","Lower your heels as far as possible.","Raise up onto your toes.","Lower under control.","Repeat."],
+  t:["The bent knee slackens the gastrocnemius, so the soleus does more of the work.","Use a full range of motion."]
+},
+  "m_seated_dumbbell_overhead_press":{
+  r:"seated-db-press",
+  im:["seated-db-press-start","seated-db-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"intermediate",
+  i:["Sit on a bench with back support, holding dumbbells at shoulder height.","Press the dumbbells overhead until arms are fully extended.","Lower the dumbbells back to shoulder level.","Repeat."],
+  t:["Keep your lower back against the pad instead of arching excessively.","Avoid clanging the dumbbells together at the top.","Keep your forearms vertical under the dumbbells throughout the press."]
+},
+  "db_Dip_Machine":{
+  r:"seated-dip-machine",
+  im:["seated-dip-machine-start","seated-dip-machine-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Select your weight on the stack and adjust the seat so the handles are at about shoulder height when you are seated.",
+    "Sit upright with your back against the pad and grip the handles at your sides with your elbows bent.",
+    "Keep your shoulders down and your chest up, then press the handles down by straightening your elbows.",
+    "Squeeze your triceps at the bottom, with your arms straight but not locked out hard.",
+    "Let the handles rise back up under control until your elbows are bent to about 90 degrees.",
+    "Repeat for the planned repetitions, keeping your back against the pad."
+  ],
+  t:[
+    "Keep the elbows close to your sides so the work stays on the triceps.",
+    "Do not let the shoulders roll forward or shrug as the handles rise; stop where the stretch in the chest and shoulders is comfortable.",
+    "Keep your back against the pad; leaning forward shifts the work toward the chest."
+  ]
+},
+  "db_Seated_Dumbbell_Curl":{
+  r:"seated-dumbbell-curl",
+  im:["seated-dumbbell-curl-start","seated-dumbbell-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with a dumbbell in each hand.",
+    "Let your arms hang at your sides with palms facing forward.",
+    "Curl both dumbbells toward your shoulders by flexing your biceps.",
+    "Squeeze at the top of the movement.",
+    "Lower the dumbbells with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your elbows pinned at your sides throughout.","Avoid leaning back to help lift the weight.","Straighten your arms fully at the bottom of each rep."]
+},
+  "rp_seated-dumbbell-lateral-raise":{
+  r:"seated-dumbbell-lateral-raise",
+  im:["seated-dumbbell-lateral-raise-start","seated-dumbbell-lateral-raise-peak"],
+  m:["lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with a dumbbell in each hand at your sides.",
+    "Keep your back upright and core braced.",
+    "Raise both dumbbells out to the sides until they reach shoulder height.",
+    "Keep a slight bend in your elbows.",
+    "Lower the dumbbells with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Use a light weight to keep the raise strict.","Lead with your elbows rather than your hands.","Raise to shoulder height and lower with control."]
+},
+  "rp_seated-dumbbell-tricep-extension":{
+  r:"seated-dumbbell-tricep-extension",
+  im:["seated-dumbbell-tricep-extension-start","seated-dumbbell-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench with a dumbbell held overhead in both hands.",
+    "Keep your upper arms vertical next to your ears.",
+    "Lower the dumbbell behind your head by bending your elbows.",
+    "Extend your arms to press the dumbbell back overhead.",
+    "Squeeze your triceps at the top.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your upper arms vertical next to your ears.","Move only your forearms, keeping the elbows still.","Brace your core to avoid arching your lower back."]
+},
+  "rp_seated-forward-fold":{
+  r:"seated-forward-fold",
+  im:["seated-forward-fold-main"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:["Sit on the floor with both legs straight out in front.","Keep your back long and hinge forward from the hips.","Reach your hands toward your feet.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Lead with your chest, not your head, to keep the back long.","Stretch to mild tension, never to pain."]
+},
+  "m_seated_leg_curl":{
+  r:"seated-leg-curl",
+  im:["seated-leg-curl-start","seated-leg-curl-peak"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Adjust the seat back and ankle pad so your knees align with the machine's pivot point.",
+    "Sit upright, place the backs of your ankles on top of the pad, and grip the handles.",
+    "Curl your lower legs down and back under the seat as far as the machine allows.",
+    "Pause at peak contraction, then return the weight slowly to the starting position.",
+    "Repeat for the desired reps."
+  ],
+  t:[
+    "Keep your back firmly against the backrest throughout the movement.",
+    "Point toes slightly toward your shins at peak contraction to increase hamstring activation.",
+    "Control the eccentric phase — do not let the weight pull your legs back quickly."
+  ]
+},
+  "rp_seated-smith-machine-shoulder-press":{
+  r:"seated-smith-machine-shoulder-press",
+  im:["seated-smith-machine-shoulder-press-start","seated-smith-machine-shoulder-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Position a bench inside a Smith machine.",
+    "Sit facing forward with the bar at shoulder height.",
+    "Grip the bar slightly wider than shoulder-width.",
+    "Unrack and press the bar straight up until your arms are extended.",
+    "Lower the bar back to shoulder height with control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Align the bench so the bar tracks just in front of your nose.","Brace your core to keep the lower back from over-arching.","Plant your feet firmly on the floor for a stable base."]
+},
+  "rp_seated-spinal-twist":{
+  r:"seated-spinal-twist",
+  im:["seated-spinal-twist-main"],
+  m:["erector_spinae","obliques"],
+  lv:"beginner",
+  i:[
+    "Sit with one leg straight and cross the other foot over it.",
+    "Brace the opposite elbow against the outside of the bent knee.",
+    "Rotate your torso toward the bent knee and look over your shoulder.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Sit tall and lengthen your spine before twisting.","Twist from the mid-back, not the lower back."]
+},
+  "rp_seated-straddle-stretch":{
+  r:"seated-straddle-stretch",
+  im:["seated-straddle-stretch-main"],
+  m:["adductors","hamstrings"],
+  lv:"beginner",
+  i:["Sit with your legs straight and spread wide in a V.","Keep your back long and hinge forward from the hips.","Walk your hands forward along the floor.","Hold for 20 to 30 seconds, breathing steadily."],
+  t:["Keep your toes pointing up, not rolled in.","Ease into the stretch slowly — never bounce."]
+},
+  "m_shrimp_squat":{
+  r:"shrimp-squat",
+  im:["shrimp-squat-start","shrimp-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Stand on one leg, bend the other knee and hold that foot behind you with the same-side hand.",
+    "Hold your arms and chest steady and begin to bend the standing knee, sitting your hips down and slightly back.",
+    "Lower until the back knee lightly touches the floor behind the standing foot.",
+    "Keep your chest up and your standing heel on the floor throughout the descent.",
+    "Press through the whole standing foot and straighten that leg to return to standing without letting go of the rear foot.",
+    "Complete the planned repetitions, then repeat on the other leg."
+  ],
+  t:[
+    "Touch the floor with the knee lightly and do not drop onto it; control the descent with the standing leg.",
+    "Lean the trunk forward a little to keep your balance; the front knee tracks over the toes and the heel stays down.",
+    "Learn the movement first by holding a support with your free hand or lowering onto a folded mat."
+  ]
+},
+  "m_barbell_shrug":{
+  r:"shrug",
+  im:["shrug-start","shrug-peak"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:["Stand holding a barbell at arm's length with an overhand grip.","Shrug your shoulders straight up toward your ears.","Hold briefly at the top.","Lower your shoulders back down with control.","Repeat."],
+  t:["Avoid rolling the shoulders forward or backward at the top.","Keep your arms relaxed and let the traps do the work.","Keep your neck neutral instead of jutting the chin forward."]
+},
+  "m_lateral_lunge":{
+  r:"side-lunge",
+  im:["side-lunge-start","side-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet hip-width apart and hands at your chest.",
+    "Step one leg wide to the side, keeping the other leg straight.",
+    "Bend the stepping knee and push your hips back into a lateral squat.",
+    "Keep your chest up and the working heel planted.",
+    "Drive through the bent leg to return to standing.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Push your hips back as you bend the stepping knee.","Keep your trailing leg straight and both heels planted.","Keep your chest up rather than rounding forward."]
+},
+  "m_side_lying_hip_abduction":{
+  r:"side-lying-hip-abduction",
+  im:["side-lying-hip-abduction-start","side-lying-hip-abduction-peak"],
+  m:["abductors","gluteus_medius"],
+  lv:"beginner",
+  i:["Lie on your side with legs stacked.","Keep the bottom leg slightly bent.","Raise the top leg toward the ceiling.","Lower under control.","Repeat on both sides."],
+  t:["Keep hips stacked throughout.","Avoid tilting the pelvis."]
+},
+  "rp_side-lying-hip-abduction-hold":{
+  r:"side-lying-hip-abduction-hold",
+  im:["side-lying-hip-abduction-hold-main"],
+  m:["abductors","gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Lie on one side with the legs stacked and straight, and support the head on the lower arm.",
+    "Brace the trunk so the torso stays square and does not roll backwards.",
+    "Lift the top leg to about 30 to 45 degrees, keeping the toes pointing forward.",
+    "Hold the leg there for the prescribed time, breathing normally.",
+    "Lower the leg under control and repeat on the other side."
+  ],
+  t:[
+    "Turning the toes towards the ceiling shifts the work to the hip flexor; keep them facing forward.",
+    "Take the leg slightly behind the line of the body to bias the glute medius.",
+    "Rest the top hand on the floor in front of you if balance is the limiting factor."
+  ]
+},
+  "rp_side-lying-hip-adduction":{
+  r:"side-lying-hip-adduction",
+  im:["side-lying-hip-adduction-start","side-lying-hip-adduction-peak"],
+  m:["adductors"],
+  lv:"intermediate",
+  i:[
+    "Lie on your side with your bottom leg straight.",
+    "Bend your top leg and place its foot flat in front of the bottom thigh.",
+    "Support your head with your bottom arm.",
+    "Lift the bottom leg upward toward the ceiling.",
+    "Lower the leg back down under control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your hips stacked vertically to avoid rolling backward.","Keep the movement slow and deliberate through the short range of motion.","Pause briefly at the top of each lift."]
+},
+  "rp_side-lying-hip-adduction-hold":{
+  r:"side-lying-hip-adduction-hold",
+  im:["side-lying-hip-adduction-hold-main"],
+  m:["adductors"],
+  lv:"intermediate",
+  i:[
+    "Lie on one side with the bottom leg straight and the top leg crossed over it, foot flat on the floor.",
+    "Support the head on the lower arm and keep the hips stacked vertically.",
+    "Lift the bottom leg as high as it will go with the knee straight and the toes pointing forward.",
+    "Hold that lifted position for the prescribed time without rolling the hips back.",
+    "Lower the leg under control and repeat on the other side."
+  ],
+  t:[
+    "The range is short; a few centimetres of lift with a still pelvis beats a big swing.",
+    "Keep the lifted leg in line with the torso rather than drifting forward.",
+    "Press the top foot lightly into the floor if you need to steady the position."
+  ]
+},
+  "rp_side-lying-lateral-raise":{
+  r:"side-lying-lateral-raise",
+  im:["side-lying-lateral-raise-start","side-lying-lateral-raise-peak"],
+  m:["lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Lie on your side on a flat bench with your bottom arm supporting your head or gripping the bench edge.",
+    "Hold a dumbbell in your top hand with your arm resting along your side.",
+    "Keeping your elbow slightly bent, raise the dumbbell upward until your arm is perpendicular to the floor.",
+    "Pause briefly at the top, then lower the dumbbell slowly back to your side.",
+    "Complete all reps on one side before switching."
+  ],
+  t:[
+    "Keep your torso still — only the working arm should move.",
+    "The lying position removes momentum and isolates the lateral deltoid effectively.",
+    "Use a lighter weight than your standing lateral raise — the leverage is more challenging."
+  ]
+},
+  "m_side_plank":{
+  r:"side-plank",
+  im:["side-plank-main"],
+  m:["obliques","transverse_abdominis"],
+  lv:"beginner",
+  i:[
+    "Lie on your side with your forearm on the floor, elbow under your shoulder.",
+    "Lift your hips off the floor, forming a straight line from head to feet.",
+    "Hold the position, keeping your core tight.",
+    "Breathe steadily.",
+    "Repeat on both sides."
+  ],
+  t:["Don't let your top shoulder roll forward during the hold.","Push the floor away through the forearm rather than sinking into the shoulder.","Keep your head in line with your spine."]
+},
+  "rp_side-plank-leg-lift":{
+  r:"side-plank-leg-lift",
+  im:["side-plank-leg-lift-start","side-plank-leg-lift-peak"],
+  m:["gluteus_medius","obliques"],
+  lv:"intermediate",
+  i:[
+    "Lie on your side with the forearm on the floor, elbow under the shoulder.",
+    "Stack the feet and lift the hips into a side plank.",
+    "From this stable side plank, raise the top leg straight up toward the ceiling.",
+    "Lower the leg back down with control without dropping the hips.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep the hips lifted the entire set — do not let them sag.","Lead the leg lift with the heel, not the toes.","Keep the body in one straight line from head to bottom foot."]
+},
+  "rp_side-plank-leg-lift-hold":{
+  r:"side-plank-leg-lift-hold",
+  im:["side-plank-leg-lift-hold-main"],
+  m:["gluteus_medius","obliques"],
+  lv:"intermediate",
+  i:[
+    "Set up in a side plank on the forearm with the elbow under the shoulder and the feet stacked.",
+    "Lift the hips until the body forms a straight line from the ankles to the head.",
+    "Raise the top leg to roughly hip height, keeping the toes pointing forward.",
+    "Hold the position for the prescribed time, keeping the hips high and the supporting shoulder stacked over the elbow.",
+    "Lower the leg and the hips under control and repeat on the other side."
+  ],
+  t:[
+    "Push the supporting shoulder away from the ear so the chest does not collapse towards the floor.",
+    "Stop the set when the hips start to drop, not when the leg gets tired.",
+    "Bend the bottom knee to the floor for an easier version that keeps the leg lift intact."
+  ]
+},
+  "rp_single-arm-chest-supported-dumbbell-row":{
+  r:"single-arm-chest-supported-dumbbell-row",
+  im:["single-arm-chest-supported-dumbbell-row-start","single-arm-chest-supported-dumbbell-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Lie face-down on an incline bench holding a dumbbell in one hand, arm hanging straight down.",
+    "Row the dumbbell up to your side, driving your elbow past your torso.",
+    "Squeeze your shoulder blade at the top, then lower under control.",
+    "Complete all reps on one side before switching arms."
+  ],
+  t:[
+    "Working one side at a time lets you focus on a full contraction without the other arm compensating.",
+    "Keep your chest pressed into the bench throughout to avoid using momentum.",
+    "Match the rep count on both sides to avoid imbalances."
+  ]
+},
+  "m_single_arm_dumbbell_row":{
+  r:"single-arm-db-row",
+  im:["single-arm-db-row-start","single-arm-db-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Place one knee and hand on a bench for support.",
+    "Hold a dumbbell in the other hand with arm extended.",
+    "Pull the dumbbell up toward your hip, squeezing your shoulder blade.",
+    "Lower the dumbbell with control.",
+    "Repeat on both sides."
+  ],
+  t:["Avoid rotating the torso to hoist the weight higher.","Let your arm extend fully at the bottom for a complete stretch.","Keep your back flat from head to hips throughout the set."]
+},
+  "db_One_Arm_Dumbbell_Bench_Press":{
+  r:"single-arm-dumbbell-bench-press",
+  im:["single-arm-dumbbell-bench-press-start","single-arm-dumbbell-bench-press-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Lie back on a flat bench with the feet planted on the floor and a dumbbell held at chest level in one hand.",
+    "Rest the free hand on your stomach or hold it out to the side for balance.",
+    "Press the dumbbell up over the chest until the arm is straight.",
+    "Pause briefly at the top without letting the body roll toward the pressing arm.",
+    "Lower the dumbbell slowly to the side of the chest.",
+    "Complete the repetitions on one side, then switch arms."
+  ],
+  t:[
+    "Squeeze the glutes and keep the shoulder blades pinned to the bench to resist rotation.",
+    "Lower to the side of the chest, with the elbow about 45 degrees from the body.",
+    "Use a weight you can hold level without twisting; add load only when both sides match."
+  ]
+},
+  "m_single_arm_overhead_tricep_extension":{
+  r:"single-arm-dumbbell-overhead-tricep-extension",
+  im:["single-arm-dumbbell-overhead-tricep-extension-start","single-arm-dumbbell-overhead-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand or sit holding a dumbbell in one hand overhead, arm fully extended.",
+    "The palm faces forward; the other hand can hold your waist or an upright for stability.",
+    "Bend the elbow to lower the dumbbell behind the head in a controlled arc.",
+    "Keep the upper arm vertical and close to the head throughout.",
+    "Extend the elbow to return the dumbbell overhead.",
+    "Complete all reps on one side, then switch."
+  ],
+  t:["Only the forearm moves — the upper arm stays glued in place.","Don't let the torso lean to the side; this is also a core exercise."]
+},
+  "rp_single-arm-hammer-curl":{
+  r:"single-arm-hammer-curl",
+  im:["single-arm-hammer-curl-start","single-arm-hammer-curl-peak"],
+  m:["brachialis","brachioradialis"],
+  lv:"intermediate",
+  i:[
+    "Stand with your feet about hip-width apart and hold one dumbbell at your side with the palm facing inward.",
+    "Brace your trunk and keep the working upper arm beside your ribs as the arm hangs straight.",
+    "Curl the dumbbell toward your shoulder without rotating the palm or swinging the torso.",
+    "Squeeze the elbow flexors at the top, then lower the dumbbell under control until the arm is straight.",
+    "Complete the repetitions on one side, then switch arms and repeat."
+  ],
+  t:[
+    "Let the weaker arm set the repetitions and weight so both sides receive the same work.",
+    "Keep the wrist neutral and the shoulder quiet; the movement should come from bending the elbow.",
+    "Use a controlled lowering phase instead of dropping the dumbbell from the top."
+  ]
+},
+  "rp_single-arm-machine-shoulder-press":{
+  r:"single-arm-machine-shoulder-press",
+  im:["single-arm-machine-shoulder-press-start","single-arm-machine-shoulder-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Adjust the seat so the working handle starts around shoulder height and sit with your back firmly against the pad.",
+    "Grip one handle with the wrist straight and keep the free hand on the support or resting comfortably.",
+    "Press the handle upward without leaning away from the back pad or rotating the torso.",
+    "Lower the handle under control until the elbow is just below the starting line, then repeat.",
+    "Complete the repetitions on one side, adjust the seat if needed, and train the other side."
+  ],
+  t:[
+    "Start with the weaker arm and let it set the weight and repetitions for both sides.",
+    "Keep the ribs down and the back against the pad instead of leaning away from the working arm.",
+    "Stop short of a painful shoulder position; the machine path should feel controlled from bottom to top."
+  ]
+},
+  "rp_single-arm-plank":{
+  r:"single-arm-plank",
+  im:["single-arm-plank-main"],
+  m:["obliques","rectus_abdominis","transverse_abdominis"],
+  lv:"advanced",
+  i:[
+    "Set up in a high plank with your hands under your shoulders and your feet a little wider than hip-width.",
+    "Brace your trunk and squeeze your glutes to keep your body in one straight line.",
+    "Shift your weight onto one arm and lift the other hand off the floor, resting it on your hip or behind your back.",
+    "Keep your hips and shoulders level and square to the floor.",
+    "Hold for the planned time, then replace the hand and rest.",
+    "Repeat on the other arm."
+  ],
+  t:[
+    "Place your feet wider than usual to give yourself a more stable base.",
+    "Stop the hips from twisting toward the lifted arm; the body should stay as flat as in a normal plank.",
+    "Progress by shortening the lift time first, then lengthen it as the trunk gets stronger."
+  ]
+},
+  "rp_single-arm-plate-loaded-lateral-raise":{
+  r:"single-arm-plate-loaded-lateral-raise",
+  im:["single-arm-plate-loaded-lateral-raise-start","single-arm-plate-loaded-lateral-raise-peak"],
+  m:["lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Set the seat height so the pad pivot lines up with your shoulder, and load only the side you are about to work.",
+    "Sit with your back flat against the pad and place the outside of your working upper arm against its pad.",
+    "Hold the handle on the free side or rest that hand in your lap, and keep your torso square to the seat.",
+    "Push the working arm out and up against the pad until the upper arm is level with your shoulder, then lower it under control.",
+    "Complete all the repetitions on that side, then load and work the other side."
+  ],
+  t:[
+    "Match the sides on the weaker arm, not the stronger one. Working one side at a time only tells you about an imbalance if you let the weaker side set the number.",
+    "Do not let the torso tip toward the working side. With load on one arm only, the machine no longer balances itself and leaning turns the raise into a side bend.",
+    "Start with the weaker arm so it sets the target, and give both sides the same rest."
+  ]
+},
+  "m_single_arm_tricep_pushdown":{
+  r:"single-arm-tricep-pushdown",
+  im:["single-arm-tricep-pushdown-start","single-arm-tricep-pushdown-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Attach a single handle to a high cable pulley.",
+    "Grasp the handle with one hand and keep your elbow pinned to your side.",
+    "Press the handle down until your arm is fully extended.",
+    "Squeeze the triceps at the bottom.",
+    "Slowly return to the start position.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your elbow pinned to your side throughout.","Avoid leaning forward to add momentum.","Fully extend your arm at the bottom for a complete contraction."]
+},
+  "rp_single-db-svend-press":{
+  r:"single-db-svend-press",
+  im:["single-db-svend-press-start","single-db-svend-press-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Stand tall and hold a single dumbbell upright in front of your sternum, the handle running vertically between your flat palms.",
+    "Squeeze your palms hard into the dumbbell so the chest takes the tension and the weight cannot slip.",
+    "Press the dumbbell straight forward until your arms are almost straight, keeping it at chest height the whole way out.",
+    "Pause briefly without letting the squeeze go, then draw the dumbbell back to your chest under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:[
+    "The squeeze on the dumbbell is what makes the exercise. If you are gripping the handle instead of crushing the weight between flat palms, the chest is not working.",
+    "Use a light dumbbell. Your palms hold it up on friction alone, so the grip sets the ceiling long before the chest does.",
+    "Keep the elbows slightly bent at the lockout and the dumbbell at sternum height throughout; letting it sag toward the hips takes the pecs out of it."
+  ]
+},
+  "rp_single-leg-box-squat":{
+  r:"single-leg-box-squat",
+  im:["single-leg-box-squat-start","single-leg-box-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand in front of a sturdy box or bench that is about knee height, with your back to it.",
+    "Shift your weight onto one leg and lift the other leg out in front of you, with your arms stretched forward for balance.",
+    "Push your hips back and bend the standing knee, lowering yourself under control toward the box.",
+    "Sit lightly on the box without dropping onto it, keeping your chest up and the free leg off the floor.",
+    "Press through the whole standing foot and straighten that leg to stand up again.",
+    "Complete the planned repetitions, then repeat on the other leg."
+  ],
+  t:[
+    "Choose a higher box to start; lower it as your strength and control improve.",
+    "Keep the knee of the standing leg tracking over your toes and your heel on the floor.",
+    "Touch the box with your hips rather than relaxing onto it, and use the arms as a counterweight."
+  ]
+},
+  "m_single_leg_calf_raise":{
+  r:"single-leg-calf-raise",
+  im:["single-leg-calf-raise-start","single-leg-calf-raise-peak"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:[
+    "Stand on one foot on the floor and lift the other foot off the ground, knee bent.",
+    "Keep the arms relaxed at your sides and brace your core to hold your balance.",
+    "Drive up onto the ball of the foot as high as possible.",
+    "Lower the heel back to the floor under control.",
+    "Complete all reps on one side, then switch."
+  ],
+  t:["Pause at the top to maximize the contraction.","Lower slowly instead of dropping onto the heel.","Hold a dumbbell on the working side once bodyweight is too easy."]
+},
+  "m_single_leg_extension":{
+  r:"single-leg-extension",
+  im:["single-leg-extension-start","single-leg-extension-peak"],
+  m:["quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Sit on a leg extension machine and place one foot under the pad.",
+    "Rest the other foot on the floor or let it hang.",
+    "Extend the working leg until it is nearly straight.",
+    "Squeeze the quadriceps at the top.",
+    "Lower the leg back down under control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Squeeze the quadriceps hard at the top of the movement.","Lower the weight under control rather than letting it drop.","Keep your back flat against the pad."]
+},
+  "m_single_leg_glute_bridge":{
+  r:"single-leg-glute-bridge",
+  im:["single-leg-glute-bridge-start","single-leg-glute-bridge-peak"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with one knee bent, foot flat, the other leg extended straight.",
+    "Brace the core and squeeze the glute on the working side.",
+    "Drive the hips up by pressing through the working heel.",
+    "Pause at the top with the body in a straight line from shoulders to knee.",
+    "Lower under control. Complete reps per side, then switch."
+  ],
+  t:["Keep the extended leg in line with the working thigh.","Squeeze the glute hard at the top — do not push with the lower back.","Slow the lowering phase for more stimulus."]
+},
+  "rp_single-leg-glute-bridge-hold":{
+  r:"single-leg-glute-bridge-hold",
+  im:["single-leg-glute-bridge-hold-main"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with one knee bent and that foot flat, and lift the other leg so the thigh is roughly vertical.",
+    "Push through the heel of the planted foot and lift the hips until the body is straight from the knee to the shoulders.",
+    "Level the pelvis so the lifted side does not drop, and tuck the ribs down.",
+    "Hold the top position for the prescribed time, keeping the lifted knee still.",
+    "Lower the hips under control and repeat on the other side."
+  ],
+  t:[
+    "Watch the pelvis rather than the height: a level hip at a lower position beats a high, twisted one.",
+    "Keep the planted heel close to the glute so the hamstring does not cramp.",
+    "Extend the free leg straight if the position feels easy, but only while the pelvis stays level."
+  ]
+},
+  "m_single_leg_hip_thrust":{
+  r:"single-leg-hip-thrust",
+  im:["single-leg-hip-thrust-start","single-leg-hip-thrust-peak"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with your back to a flat bench and rest your upper back against its edge, just below your shoulder blades.",
+    "Plant both feet flat on the floor with your knees bent, then lift one knee toward your chest and keep it there.",
+    "Keep your chin tucked toward your chest and your arms resting along the bench.",
+    "Drive through the heel of the planted foot and push your hips up until your body is level from your shoulders to your knee.",
+    "Squeeze your glute at the top without arching your lower back, then lower your hips under control.",
+    "Complete the planned repetitions, then switch legs."
+  ],
+  t:[
+    "Keep the planted shin close to vertical at the top so the glute, rather than the hamstring, does most of the work.",
+    "Do not let your hips twist toward the lifted leg; keep your pelvis level throughout.",
+    "Anchor the bench against a wall so it cannot slide, and start with the two-leg hip thrust until the movement is smooth."
+  ]
+},
+  "rp_single-leg-hip-thrust-hold":{
+  r:"single-leg-hip-thrust-hold",
+  im:["single-leg-hip-thrust-hold-main"],
+  m:["gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with your back to a flat bench and rest your upper back against its edge, just below your shoulder blades.",
+    "Plant both feet flat on the floor with your knees bent, then lift one knee toward your chest.",
+    "Keep the other foot planted under that knee and your chin tucked toward your chest.",
+    "Drive through the planted heel and push your hips up until your body is flat from shoulders to knee.",
+    "Keep your ribs down and hold the top position for the planned time.",
+    "Lower your hips under control and repeat on the other leg."
+  ],
+  t:[
+    "Do not arch the lower back at the top; finish the lift by squeezing the glute rather than thrusting the ribs up.",
+    "Keep the working shin close to vertical so the glute, not the hamstring, does most of the effort.",
+    "Anchor the bench against a wall so it cannot slide as you push."
+  ]
+},
+  "rp_single-leg-lying-leg-curl":{
+  r:"single-leg-lying-leg-curl",
+  im:["single-leg-lying-leg-curl-start","single-leg-lying-leg-curl-peak"],
+  m:["hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Lie face down on a lying leg curl machine.",
+    "Position one ankle under the pad, keeping the other foot off the machine.",
+    "Curl the working leg by bringing your heel toward your glute.",
+    "Squeeze the hamstring at the top.",
+    "Lower the leg back down under control.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your hips pressed into the bench throughout the curl.","Avoid jerking the pad up with momentum.","Start with the weaker leg and match its reps on the other side."]
+},
+  "m_single_leg_press":{
+  r:"single-leg-press",
+  im:["single-leg-press-start","single-leg-press-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Sit in a leg press machine with one foot placed on the platform.",
+    "Keep the other leg off the platform, resting to the side.",
+    "Release the safeties and lower the platform by bending your knee.",
+    "Stop when your knee is near a 90-degree angle.",
+    "Drive through the heel to press the platform back up.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your foot flat and centered on the platform.","Avoid letting your knee cave inward.","Don't lock out the knee forcefully at the top."]
+},
+  "rp_single-leg-rdl-hold":{
+  r:"single-leg-rdl-hold",
+  im:["single-leg-rdl-hold-main"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand on one leg with a slight bend in the knee and the arms hanging in front of you.",
+    "Hinge at the hip, sending the free leg straight back as the torso tips forward.",
+    "Keep the back flat and the hips square to the floor.",
+    "Stop when the torso and the free leg are roughly parallel to the floor and hold the position.",
+    "Return to standing under control, then switch legs."
+  ],
+  t:["Think of a seesaw: the torso and the free leg move together.","Keep the hips level; do not let the free hip rotate upward.","Fix your gaze on a point on the floor ahead to help your balance."]
+},
+  "m_single_leg_romanian_deadlift":{
+  r:"single-leg-romanian-deadlift",
+  im:["single-leg-romanian-deadlift-start","single-leg-romanian-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand on one leg holding a dumbbell in each hand in front of your thighs.",
+    "Keep a slight bend in the standing knee.",
+    "Hinge at the hip while extending the free leg behind you.",
+    "Lower the dumbbells along your standing leg until you feel a hamstring stretch.",
+    "Drive through the heel to return to upright.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Keep your hips square to the floor as you hinge.","Fix your eyes on a spot ahead to help balance.","Reach the rear heel straight back rather than letting the leg swing wide."]
+},
+  "m_situp":{
+  r:"sit-ups",
+  im:["sit-ups-start","sit-ups-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"beginner",
+  i:["Lie on your back with knees bent and feet anchored.","Cross your arms over your chest or place hands behind your head.","Sit all the way up until your torso is upright.","Lower back down with control.","Repeat."],
+  t:["Avoid pulling on your neck when your hands are behind your head.","Roll up through the spine rather than jerking with momentum.","Exhale on the way up to reinforce the abdominal contraction."]
+},
+  "rp_six-inch-hold":{
+  r:"six-inch-hold",
+  im:["six-inch-hold-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with the legs straight and the arms resting along your sides.",
+    "Press the lower back into the floor and brace the abdominals.",
+    "Lift the head, shoulders and straight legs about six inches off the floor.",
+    "Hold the position while breathing steadily.",
+    "Lower slowly to rest."
+  ],
+  t:["Keep the lower back flat; if it arches, raise the legs a little higher or bend the knees.","Keep the neck relaxed and the chin slightly tucked.","Build up with short holds and rest in between."]
+},
+  "rp_ski-erg":{
+  r:"ski-erg",
+  im:["ski-erg-start","ski-erg-peak"],
+  m:["latissimus_dorsi","rectus_abdominis","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand facing the SkiErg with the handles overhead and the feet about hip-width apart.",
+    "Brace the trunk and drive the handles down by pulling with the lats while hinging slightly at the hips.",
+    "Finish with the hands beside the thighs and the knees softly bent.",
+    "Let the cords retract as you return the arms overhead and stand tall.",
+    "Repeat smoothly while keeping the heels planted and the torso controlled."
+  ],
+  t:["Lead the pull with the lats instead of turning it into an arm-only movement.","Keep the hinge compact; do not collapse into a deep squat.","Allow the handles to return under control so the cords stay taut."]
+},
+  "m_skull_crusher":{
+  r:"skull-crusher",
+  im:["skull-crusher-start","skull-crusher-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:["Lie on a flat bench holding a barbell over your chest with a narrow grip.","Lower the bar toward your forehead by bending at the elbows.","Extend your arms back to the start.","Repeat."],
+  t:["Keep upper arms vertical throughout.","Lower slowly to protect the elbows."]
+},
+  "m_sled_push":{
+  r:"sled-push",
+  im:["sled-push-main"],
+  m:["gastrocnemius","gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Load the sled and stand behind it, holding the uprights with your hands at about chest height.",
+    "Lean forward so your body forms a straight diagonal line from your head to your back heel, with your arms extended.",
+    "Brace your trunk and drive one knee forward, pushing the floor away with the ball of your back foot.",
+    "Keep taking short, powerful steps, driving each leg back hard to move the sled forward.",
+    "Keep your hips low and your back flat, and look a short distance ahead of the sled.",
+    "Push for the planned distance or time, then stop under control and rest before the next push."
+  ],
+  t:[
+    "Stay low with your arms locked or slightly bent; standing up tall makes you lose drive and push the sled with your arms.",
+    "Push through the balls of the feet with short, quick steps rather than long strides.",
+    "Pick a load you can keep moving at a steady pace; if the sled stops, the load is too heavy for the set."
+  ]
+},
+  "db_Sled_Row":{
+  r:"sled-row",
+  im:["sled-row-start","sled-row-peak"],
+  m:["latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Load a sled with two straps attached and take one strap handle in each hand.",
+    "Stand facing the sled with the arms extended and the torso leaned back slightly against the load.",
+    "Pull the sled toward you by driving the elbows back, and take a short step backwards as you do.",
+    "Extend the arms again, step back once more, and repeat the pull.",
+    "Continue for distance or time, keeping a steady pull-and-step rhythm."
+  ],
+  t:[
+    "Keep the chest up and the back flat — let the legs carry you backwards rather than rounding over the sled.",
+    "Use a load you can move continuously; the point is a steady drag, not a maximal pull.",
+    "No straps? A rope looped around the sled works the same way."
+  ]
+},
+  "m_smith_machine_bench_press":{
+  r:"smith-machine-bench-press",
+  im:["smith-machine-bench-press-start","smith-machine-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Lie on a flat bench set inside a Smith machine.",
+    "Grip the bar slightly wider than shoulder-width and unrack it.",
+    "Lower the bar under control to your mid-chest.",
+    "Pause briefly without bouncing.",
+    "Press the bar back up until your arms are fully extended.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Align the bench so the bar lands at mid-chest, not the neck.","Keep your shoulder blades pulled back and down against the bench.","Keep your feet planted and your glutes on the bench."]
+},
+  "db_Smith_Machine_Bent_Over_Row":{
+  r:"smith-machine-bent-over-row",
+  im:["smith-machine-bent-over-row-start","smith-machine-bent-over-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"beginner",
+  i:[
+    "Stand inside a Smith machine with feet shoulder-width apart.",
+    "Grip the bar with an overhand grip slightly wider than shoulders.",
+    "Hinge at the hips until your torso is roughly 45 degrees.",
+    "Pull the bar toward your lower chest by driving your elbows back.",
+    "Squeeze your shoulder blades at the top.",
+    "Lower the bar under control and repeat."
+  ],
+  t:["Hold your hip hinge steady rather than rising as you fatigue.","Keep your neck neutral by looking at the floor slightly ahead.","Brace your core to protect the lower back throughout."]
+},
+  "rp_smith-machine-bulgarian-split":{
+  r:"smith-machine-bulgarian-split",
+  im:["smith-machine-bulgarian-split-start","smith-machine-bulgarian-split-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Set up a bench behind the Smith machine. Rest the bar on your traps.",
+    "Place the rear foot on the bench and front foot forward.",
+    "Lower your back knee toward the floor.",
+    "Push through the front heel to return.",
+    "Repeat on both sides."
+  ],
+  t:["The Smith machine guides the bar path.","Focus on keeping front knee tracking over toes."]
+},
+  "m_smith_machine_calf_raise":{
+  r:"smith-machine-calf-raise",
+  im:["smith-machine-calf-raise-start","smith-machine-calf-raise-peak"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:[
+    "Stand in the Smith machine with your back to the bar, set just below hip height.",
+    "Reach back and grip the bar behind your thighs with both hands, arms straight.",
+    "Unrack the bar and raise up onto the balls of your feet.",
+    "Squeeze your calves hard at the top.",
+    "Lower your heels to the floor under control (below the edge if you stand on a low platform).",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Avoid bouncing out of the bottom stretch position.","Keep your knees straight but not forcefully locked.","Use a slow tempo through the full range rather than pumping short reps."]
+},
+  "rp_smith-machine-decline-bench-press":{
+  r:"smith-machine-decline-bench-press",
+  im:["smith-machine-decline-bench-press-start","smith-machine-decline-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Set a decline bench in the machine so the bar lines up with your lower chest when you lie down, and hook your legs under the pads.",
+    "Lie back with your head at the low end, take an overhand grip slightly wider than your shoulders and unrack the bar.",
+    "Lower the bar under control until it touches your lower chest, keeping your elbows at roughly forty-five degrees from your torso.",
+    "Press the bar back up until your arms are extended, without locking the elbows out hard.",
+    "Repeat for the desired number of repetitions, then rack the bar before releasing your legs."
+  ],
+  t:[
+    "Line the bench up before you load it. The bar only moves in one plane, so if the bench is a few centimetres out the bar will meet your throat or your stomach instead of your lower chest.",
+    "Secure your legs under the pads first. Head-down and unsecured, you slide toward the low end of the bench on the first hard rep.",
+    "Come down and sit up slowly between sets. Long sets with the head below the heart make people light-headed, and this variation is where it happens."
+  ]
+},
+  "rp_smith-machine-front-squat":{
+  r:"smith-machine-front-squat",
+  im:["smith-machine-front-squat-start","smith-machine-front-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Set the bar at upper-chest height and step under it so it rests across the front of your shoulders, against your collarbones.",
+    "Cross your arms over the bar or take an open front-rack grip, and drive your elbows up until your upper arms are close to parallel with the floor.",
+    "Unrack the bar and stand with your feet about shoulder-width apart and slightly forward of it.",
+    "Sit straight down, keeping your elbows high and your torso upright, until your thighs are at least parallel to the floor.",
+    "Drive through the middle of your feet to stand back up, and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "High elbows are the whole exercise. As soon as they drop, the bar rolls off your shoulders onto your hands and the rack position collapses.",
+    "Set the safety stops just below your deepest squat position before you unrack anything -- on a front squat the fastest way out of a failed rep is to let the bar go.",
+    "Standing slightly ahead of the bar lets you keep your torso vertical. Under a fixed path, a stance directly beneath the bar forces you to lean and pushes the bar off the front rack."
+  ]
+},
+  "rp_smith-machine-good-morning":{
+  r:"smith-machine-good-morning",
+  im:["smith-machine-good-morning-start","smith-machine-good-morning-peak"],
+  m:["erector_spinae","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Set the bar at upper-back height, step under it and settle it across your traps, then unrack it with your feet about hip-width apart.",
+    "Soften your knees slightly and keep them there -- this is a hinge, not a squat.",
+    "Push your hips straight back and let your torso tip forward, keeping your back flat and your head in line with your spine.",
+    "Stop when you feel a strong stretch in your hamstrings, with your torso somewhere near parallel to the floor.",
+    "Drive your hips forward to stand back up, squeezing the glutes at the top, and repeat for the desired reps."
+  ],
+  t:[
+    "Use much less weight than you would for a squat. The bar is a long way from your hips at the bottom, and that lever, not the number on the bar, is what the exercise costs you.",
+    "Hips back, not chest down. If your torso drops without your hips travelling backwards you are bending your spine instead of hinging at the hip.",
+    "Let the range of motion end where your back would start to round. Depth on a good morning is set by your hamstrings, and the machine will happily take you past that point."
+  ]
+},
+  "m_smith_machine_hip_thrust":{
+  r:"smith-machine-hip-thrust",
+  im:["smith-machine-hip-thrust-start","smith-machine-hip-thrust-peak"],
+  m:["gluteus_maximus","gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Set a flat bench inside the Smith machine, parallel to the bar and positioned so the bar will sit over your hip crease.",
+    "Set the bar low enough that you can get under it while seated on the floor, then sit with your upper back against the bench.",
+    "Slide your hips under the bar so it sits over your hip crease, pad it if you need to, and unhook it with your feet flat and about hip-width apart.",
+    "Drive through your heels and extend your hips until your thighs and torso form a straight line, squeezing the glutes at the top.",
+    "Lower your hips under control until they are just off the floor, and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Line the bench up before you load the bar. The bar can only move straight up and down, so if the bench is out of place the bar lands on your stomach or your thighs and there is no adjusting mid-set.",
+    "Set the safety stops where the bar sits at the bottom of your range. Getting out from under a loaded Smith bar on the floor is awkward, and the stops make it a non-event.",
+    "Look at a point in front of you rather than at the ceiling. Keeping the chin tucked stops the movement turning into a lower-back arch at lockout."
+  ]
+},
+  "db_Smith_Machine_Incline_Bench_Press":{
+  r:"smith-machine-incline-bench-press",
+  im:["smith-machine-incline-bench-press-start","smith-machine-incline-bench-press-peak"],
+  m:["anterior_deltoid","pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Set an incline bench at 30-45 degrees inside a Smith machine.",
+    "Lie back and grip the bar slightly wider than shoulder-width.",
+    "Unrack and lower the bar to your upper chest.",
+    "Pause briefly at the bottom.",
+    "Press the bar back up until your arms are extended.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Position the bench so the bar lands on the upper chest, not the throat.","Stack your wrists directly above your elbows.","Avoid driving your head forward off the bench as you press."]
+},
+  "rp_smith-machine-rdl":{
+  r:"smith-machine-rdl",
+  im:["smith-machine-rdl-start","smith-machine-rdl-peak"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Set the Smith machine bar at mid-thigh height and stand facing it, feet hip-width, close enough that the bar touches your thighs.",
+    "Unrack the bar with an overhand grip just outside the hips.",
+    "Push the hips back while letting the bar slide down the front of the legs.",
+    "Go until you feel a deep hamstring stretch, with a flat back and a soft knee bend.",
+    "Drive the hips forward to return to standing, keeping the bar close to the body.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["The bar is locked to a straight path — use that to groove the hinge pattern.","Do not round the lower back at the bottom; stop at the end of your hamstring range."]
+},
+  "rp_smith-machine-reverse-grip-bent-over-row":{
+  r:"smith-machine-reverse-grip-bent-over-row",
+  im:["smith-machine-reverse-grip-bent-over-row-start","smith-machine-reverse-grip-bent-over-row-peak"],
+  m:["biceps_brachii","latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Stand inside a Smith machine and grip the bar with an underhand grip.",
+    "Hinge forward at the hips until your torso is about 45 degrees.",
+    "Keep your back flat and core braced.",
+    "Pull the bar toward your lower abdomen.",
+    "Squeeze your lats and shoulder blades at the top.",
+    "Lower the bar under control and repeat."
+  ],
+  t:["Keep your wrists straight under the underhand grip.","Drive your elbows back close to your sides.","Avoid rising out of the hinge to cheat the bar up."]
+},
+  "rp_smith-machine-reverse-lunge":{
+  r:"smith-machine-reverse-lunge",
+  im:["smith-machine-reverse-lunge-start","smith-machine-reverse-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Set the bar so it sits across your upper traps when you stand, then unrack it with your feet under your hips.",
+    "Step one foot straight back and lower the rear knee toward the floor, keeping the front shin vertical and most of your weight on the front foot.",
+    "Stop when the rear knee is just short of the floor and the front thigh is roughly parallel to it.",
+    "Push through the front heel and bring the rear foot back to standing under the bar.",
+    "Complete all the repetitions on one side, then switch legs, or alternate legs on every repetition."
+  ],
+  t:[
+    "Step back far enough. A short step puts the front knee well past the toes, which the fixed bar path will not let you correct once you are loaded.",
+    "The stepping foot does the travelling; the front foot does not move at all. If it shifts between reps, your step is too long or too short.",
+    "The rack removes the balance, not the load -- keep the trunk braced and stand up out of the bottom rather than leaning back into the bar."
+  ]
+},
+  "db_Smith_Machine_Overhead_Shoulder_Press":{
+  r:"smith-machine-shoulder-press",
+  im:["smith-machine-shoulder-press-start","smith-machine-shoulder-press-peak"],
+  m:["anterior_deltoid","lateral_deltoid"],
+  lv:"beginner",
+  i:[
+    "Stand inside a Smith machine with your feet hip-width apart and the bar at shoulder level.",
+    "Grip the bar slightly wider than shoulder-width at shoulder level.",
+    "Unrack the bar and press it overhead until your arms are extended.",
+    "Lower the bar back to shoulder level under control.",
+    "Keep your core tight throughout.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Stand directly under the bar path before unracking.","Tilt your head back slightly as the bar passes your face.","Avoid flaring your ribs as the bar travels overhead."]
+},
+  "rp_smith-machine-shrug":{
+  r:"smith-machine-shrug",
+  im:["smith-machine-shrug-start","smith-machine-shrug-peak"],
+  m:["trapezius"],
+  lv:"beginner",
+  i:[
+    "Stand upright inside a Smith machine with the bar at thigh height.",
+    "Grip the bar slightly wider than shoulder-width with an overhand grip.",
+    "Unrack the bar and let it hang in front of your thighs.",
+    "Shrug your shoulders straight up toward your ears.",
+    "Hold the top for a moment, then lower slowly.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your arms straight so the traps, not the biceps, do the work.","Lift straight up and down rather than rolling the shoulders.","Keep your neck neutral and avoid jutting the chin forward."]
+},
+  "m_smith_machine_split_squat":{
+  r:"smith-machine-split-squat",
+  im:["smith-machine-split-squat-start","smith-machine-split-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Set the bar on the hooks just below shoulder height, then step under it and rest it across your upper traps.",
+    "Unrack the bar and take a long stride forward with one foot, leaving the rear foot planted on the floor with the heel lifted.",
+    "Check that your front shin will stay roughly vertical when you descend; adjust the stride length before you start loading it.",
+    "Lower straight down by bending both knees until the rear knee is just above the floor and the front thigh is close to parallel.",
+    "Drive through the front heel to return to the start, keeping both feet in place, and repeat for the desired reps before switching sides."
+  ],
+  t:[
+    "Set the stride length first, unloaded. Once the bar is on your back the fixed path will not let you shuffle forward to fix a stance that is too short.",
+    "Go straight down rather than forward. The bar can only travel vertically, so pushing the hips forward just jams your front knee past your toes.",
+    "Do the same number of reps on each side and start with the weaker leg, since a machine-guided split squat hides a side-to-side difference that a free bar would expose."
+  ]
+},
+  "m_smith_machine_squat":{
+  r:"smith-machine-squat",
+  im:["smith-machine-squat-start","smith-machine-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Set the Smith machine bar at shoulder height and step under it.",
+    "Position the bar across your upper traps and unrack it.",
+    "Stand with feet shoulder-width apart, slightly forward of the bar.",
+    "Descend until your thighs are parallel to the floor.",
+    "Drive through your heels to return to standing.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your knees tracking in line with your toes.","Brace your core and keep your chest up throughout the movement.","Set the safety stops just below your lowest squat depth."]
+},
+  "db_Smith_Machine_Upright_Row":{
+  r:"smith-machine-upright-row",
+  im:["smith-machine-upright-row-start","smith-machine-upright-row-peak"],
+  m:["lateral_deltoid","trapezius"],
+  lv:"beginner",
+  i:[
+    "Set the bar at hip height, take an overhand grip a little wider than shoulder-width and stand close to it with your arms straight.",
+    "Unrack the bar and stand tall with your shoulders back and your core braced.",
+    "Pull the bar straight up the front of your body, leading with your elbows and keeping the bar close.",
+    "Stop when the bar reaches your lower chest and your elbows are level with your shoulders, then pause briefly.",
+    "Lower the bar under control until your arms are straight again, and repeat for the desired reps."
+  ],
+  t:[
+    "Stop at chest height. Pulling the bar to the collarbone rotates the shoulder into the position that causes the impingement this exercise is known for.",
+    "Lead with the elbows, not the hands. If the wrists come up first the biceps take over and the side deltoids barely work.",
+    "Widen the grip if the movement pinches. A narrow grip forces more internal rotation, and the fixed bar path gives you nowhere else to go."
+  ]
+},
+  "db_Snatch":{
+  r:"snatch",
+  im:["snatch-start","snatch-peak"],
+  m:["gluteus_maximus","quadriceps","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet hip-width apart and grip the bar wide.",
+    "Hinge down, keeping your back flat and chest up.",
+    "Explosively extend hips, knees, and ankles to drive the bar up.",
+    "Pull yourself under the bar into an overhead squat.",
+    "Stand up with the bar locked out overhead.",
+    "Return the bar to the floor and repeat."
+  ],
+  t:["Keep the bar close to your body as it travels up.","Extend your hips fully before pulling under the bar.","Lock your arms out and stabilize before standing up."]
+},
+  "rp_sphinx-pose":{
+  r:"sphinx-pose",
+  im:["sphinx-pose-main"],
+  m:["erector_spinae"],
+  lv:"beginner",
+  i:[
+    "Lie face down and place the forearms on the floor with the elbows directly under the shoulders.",
+    "Press the forearms and the tops of the feet down and lift the chest.",
+    "Draw the shoulders away from the ears and lengthen the back of the neck.",
+    "Hold the position for the prescribed time, breathing into the front of the chest.",
+    "Lower the chest to the floor and rest."
+  ],
+  t:["Slide the elbows slightly forward for a gentler bend, back for a deeper one.","Keep the glutes soft so the lower back does not clench.","Stop where the position feels like a stretch, not like a pinch."]
+},
+  "m_spider_curl":{
+  r:"spider-curl",
+  im:["spider-curl-start","spider-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Lie face down on an incline bench with arms hanging straight down.",
+    "Hold a dumbbell in each hand with an underhand grip.",
+    "Keep your upper arms vertical as you curl the weights up.",
+    "Squeeze the biceps hard at the top.",
+    "Lower the dumbbells under control to full extension.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your chest glued to the pad for the whole set.","Squeeze at the top without letting the elbows drift backward.","Use the full range — the stretch at the bottom is half the value."]
+},
+  "rp_spiderman-push-up":{
+  r:"spiderman-push-up",
+  im:["spiderman-push-up-start","spiderman-push-up-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Start in a high plank with the hands slightly wider than the shoulders and the body in a straight line.",
+    "Begin to lower the chest toward the floor and at the same time lift one foot off the floor.",
+    "Draw that knee out and up toward the elbow on the same side, keeping the hips low.",
+    "Press back up to the plank while returning the leg to the starting position.",
+    "Repeat on the other side and keep alternating."
+  ],
+  t:[
+    "Keep the hips level; letting them pike or sag takes the work off the trunk.",
+    "Bring the knee toward the elbow without letting the foot touch the floor.",
+    "Lower with control and keep the elbows at about 45 degrees to the body."
+  ]
+},
+  "m_split_jerk":{
+  r:"split-jerk",
+  im:["split-jerk-start","split-jerk-peak"],
+  m:["anterior_deltoid","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold the barbell across your front rack with elbows high.",
+    "Dip straight down by bending your knees slightly.",
+    "Explosively drive the bar overhead with your legs and arms.",
+    "Split your feet forward and back as the bar locks out.",
+    "Stand up by bringing your feet back together under the bar.",
+    "Lower the bar and repeat."
+  ],
+  t:["Dip straight down rather than letting your torso tip forward.","Split your feet front and back as the bar locks out.","Bring your front foot back first when recovering."]
+},
+  "rp_split-squat":{
+  r:"split-squat",
+  im:["split-squat-start","split-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand in a split stance with one foot forward and one back.",
+    "Keep your torso upright and core braced.",
+    "Lower your hips straight down by bending both knees.",
+    "Stop when the back knee is just above the floor.",
+    "Drive through the front heel to return to the start.",
+    "Complete reps on one side, then switch."
+  ],
+  t:["Lower straight down rather than lunging forward.","Keep most of your weight over the front foot.","Keep the front heel planted throughout the rep."]
+},
+  "rp_spoto-press":{
+  r:"spoto-press",
+  im:["spoto-press-start","spoto-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Lie on a flat bench and grip the barbell slightly wider than shoulders.",
+    "Unrack the bar and hold it over your chest with arms extended.",
+    "Lower the bar until it is one inch above your chest.",
+    "Pause there for a full second without touching the chest.",
+    "Press the bar back up until your arms are extended.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your shoulder blades retracted and pinned to the bench.","Hold the bar motionless during the pause instead of letting it drift.","Use a lighter load than your standard bench press."]
+},
+  "m_barbell_back_squat":{
+  r:"squat",
+  im:["squat-start","squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:["Position the bar on your upper traps.","Unrack and step back, feet shoulder-width apart.","Brace your core and squat down until thighs are parallel.","Drive through your heels to stand back up.","Repeat."],
+  t:["Keep your chest up throughout the movement.","Push your knees out in line with your toes."]
+},
+  "rp_squat-hold":{
+  r:"squat-hold",
+  im:["squat-hold-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet shoulder-width apart and the toes turned slightly out.",
+    "Reach the arms straight forward to counterbalance.",
+    "Squat down until the thighs are parallel to the floor, keeping the chest up and the heels down.",
+    "Hold the position, keeping the knees in line with the toes.",
+    "Stand up to finish."
+  ],
+  t:["Keep the weight through the middle of the feet and the heels on the floor.","Do not let the knees cave in or the back round.","Build the hold time gradually and rest when the thighs begin to shake."]
+},
+  "rp_squat-pulse":{
+  r:"squat-pulse",
+  im:["squat-pulse-start","squat-pulse-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet about shoulder-width apart and the toes turned slightly out, arms reaching forward for balance.",
+    "Squat down until the thighs are at least parallel to the floor, keeping the chest up and the heels down.",
+    "From the bottom, rise only a short way, a few inches, then sink back down.",
+    "Keep pulsing in the lower range without locking out or resting at the top.",
+    "Stand up fully when the set is finished."
+  ],
+  t:[
+    "Keep the knees tracking over the toes; do not let them cave inward.",
+    "Stay in the bottom half of the squat; standing up between pulses removes the tension this move is for.",
+    "Keep the pulses small and quick but controlled; do not bounce off the bottom."
+  ]
+},
+  "rp_stability-ball-hip-bridge":{
+  r:"stability-ball-hip-bridge",
+  im:["stability-ball-hip-bridge-start","stability-ball-hip-bridge-peak"],
+  m:["gluteus_maximus"],
+  lv:"beginner",
+  i:[
+    "Lie face-up on the floor and place both feet on top of a stability ball.",
+    "Arms rest at the sides on the floor for balance.",
+    "Squeeze the glutes and press the heels into the ball to raise the hips.",
+    "Finish with a straight line from shoulders to knees.",
+    "Lower the hips under control without the ball rolling away.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["The ball will try to drift — keep the feet pressed straight down.","No hyperextension at the top; stop when the body is in a line."]
+},
+  "rp_stability-ball-knee-tuck":{
+  r:"stability-ball-knee-tuck",
+  im:["stability-ball-knee-tuck-start","stability-ball-knee-tuck-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Start in a high plank with both shins or the tops of the feet on top of a stability ball.",
+    "Hands are under the shoulders, body in a straight line.",
+    "Brace the core and pull the ball toward the chest by tucking the knees in.",
+    "Roll it back out by extending the legs fully back to the plank position.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Hips do not pike up; keep a level trunk throughout the roll-in.","Shoulders stay over the wrists — don't let them drift forward."]
+},
+  "rp_stability-ball-push-up":{
+  r:"stability-ball-push-up",
+  im:["stability-ball-push-up-start","stability-ball-push-up-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Kneel in front of a stability ball and place your shins or feet on top of it.",
+    "Set the hands on the floor under the shoulders in a high-plank position.",
+    "Brace the core hard — the ball will want to roll sideways.",
+    "Lower the chest to the floor by bending the elbows.",
+    "Press back up to the starting position without letting the ball wobble.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Start with shins on the ball; feet-only is much harder.","If the ball drifts side to side, you're lacking core bracing — slow down."]
+},
+  "rp_stability-ball-push-up-hands-on-ball":{
+  r:"stability-ball-push-up-hands-on-ball",
+  im:["stability-ball-push-up-hands-on-ball-start","stability-ball-push-up-hands-on-ball-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Place both hands on top of a stability ball and walk your feet back into a straight-arm plank, body in a straight line from head to heels.",
+    "Brace your core and keep the ball steady beneath your hands.",
+    "Bend your elbows to lower your chest toward the ball under control.",
+    "Press back up to full arm extension without letting the ball roll.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Keep your body in a rigid straight line — do not let your hips sag or pike up.",
+    "Move slowly and deliberately; the wobble of the ball is what makes the exercise work, so resist it rather than fight it fast.",
+    "Set your hands slightly wider than shoulder width on the ball for a more stable base, and keep your elbows tucked to about 45 degrees."
+  ]
+},
+  "rp_stability-ball-wall-squat":{
+  r:"stability-ball-wall-squat",
+  im:["stability-ball-wall-squat-start","stability-ball-wall-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Place a stability ball between your lower back and a wall.",
+    "Step the feet forward about a foot, slightly wider than shoulder-width.",
+    "Squat down, letting the ball roll up the back as you descend.",
+    "Stop when thighs are parallel to the floor.",
+    "Drive through the heels to stand back up."
+  ],
+  t:["Keep the weight in the heels and mid-foot.","Do not let the knees travel past the toes.","The ball should roll smoothly — do not lean off it."]
+},
+  "rp_stair-climber":{
+  r:"stair-climber",
+  im:["stair-climber-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Step onto the bottom stair with the machine at its slowest setting and take the rails lightly for balance.",
+    "Climb one step at a time, placing the whole foot on each stair rather than just the toes.",
+    "Stand upright with your chest open and your hips under your shoulders instead of hunching over the console.",
+    "Push the step down through the heel of the front foot, letting the glute of that leg do the work.",
+    "Set the pace so you can hold your posture, and keep climbing for the desired time or number of floors."
+  ],
+  t:[
+    "Do not lean on the rails or hook your forearms over them — supporting your weight there takes the load off the legs and the readout stops meaning anything.",
+    "Full foot on the step, heel included. Climbing on the toes shifts the whole session into the calves and burns them out early.",
+    "Take one step at a time before you try skipping steps; deliberate, upright climbing beats a fast shuffle at the bottom of the staircase."
+  ]
+},
+  "rp_standing-adductor-stretch":{
+  r:"standing-adductor-stretch",
+  im:["standing-adductor-stretch-main"],
+  m:["adductors"],
+  lv:"beginner",
+  i:[
+    "Stand with your feet about twice shoulder-width apart and your toes pointing forward.",
+    "Put your hands on the bent knee or in front of you for support.",
+    "Bend one knee and shift your hips sideways over that leg, keeping the other leg straight.",
+    "Keep your chest up and both feet flat on the floor.",
+    "Sink down until you feel a stretch along the inner thigh of the straight leg and hold it.",
+    "Shift to the other side and repeat."
+  ],
+  t:[
+    "Keep the straight leg's foot flat or lift only the toes slightly; letting the foot roll out takes the stretch away.",
+    "Use your hands on the bent thigh to support your weight and keep your torso tall.",
+    "Do not bounce; sink slowly and stay within a stretch that feels strong but comfortable."
+  ]
+},
+  "m_standing_calf_raise":{
+  r:"standing-calf-raise",
+  im:["standing-calf-raise-start","standing-calf-raise-peak"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:["Stand on the edge of a platform or calf raise machine.","Lower heels below the platform.","Push up onto your toes.","Lower slowly.","Repeat."],
+  t:["Pause at the top to maximize contraction.","Full heel drop increases range of motion."]
+},
+  "rp_standing-calf-stretch":{
+  r:"standing-calf-stretch",
+  im:["standing-calf-stretch-main"],
+  m:["gastrocnemius"],
+  lv:"beginner",
+  i:[
+    "Step one foot back into a staggered stance.",
+    "Keep the back leg straight and the heel pressed down.",
+    "Bend the front knee and lean your weight forward.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep the rear heel flat and toes pointing forward.","Bend the rear knee slightly to target the lower calf."]
+},
+  "rp_standing-forward-fold":{
+  r:"standing-forward-fold",
+  im:["standing-forward-fold-main"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your feet hip-width apart and legs straight.",
+    "Hinge at your hips and fold your torso down toward the floor.",
+    "Let your hands and head hang toward your feet.",
+    "Hold for 20 to 30 seconds, breathing steadily."
+  ],
+  t:["Bend your knees slightly if your hamstrings feel tight.","Ease into the stretch slowly — never bounce."]
+},
+  "rp_standing-forward-fold-to-half-lift":{
+  r:"standing-forward-fold-to-half-lift",
+  im:["standing-forward-fold-to-half-lift-start","standing-forward-fold-to-half-lift-peak"],
+  m:["erector_spinae","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet hip-width apart and fold forward from the hips.",
+    "Rest the hands on the shins, the floor or blocks.",
+    "Slide the hands up the shins and lift the chest until the back is flat and the spine is long.",
+    "Fold back down, letting the head and neck release.",
+    "Continue alternating between the two for the desired number of repetitions."
+  ],
+  t:["Keep a soft bend in the knees so the movement comes from the hips.","Lift to a flat back rather than looking up; the neck follows the spine.","Draw the shoulders away from the ears in the lifted position."]
+},
+  "m_standing_hip_abduction":{
+  r:"standing-hip-abduction",
+  im:["standing-hip-abduction-start","standing-hip-abduction-peak"],
+  m:["abductors","gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your hands on your hips and your feet close together.",
+    "Shift your weight onto one leg and keep that knee slightly bent.",
+    "Lift the other leg straight out to the side, keeping the toes pointing forward and your trunk upright.",
+    "Raise the leg only as high as you can without leaning your upper body away from it.",
+    "Lower the leg slowly back next to the standing foot.",
+    "Complete the planned repetitions, then repeat on the other leg."
+  ],
+  t:[
+    "Keep your hips square and your trunk still; leaning away from the lifted leg takes the work away from the hip.",
+    "Move with control on the way down as well; do not let the leg swing.",
+    "Hold on to a wall or a chair if you cannot stay balanced; add a loop band around your thighs once the movement is easy."
+  ]
+},
+  "rp_standing-quad-stretch":{
+  r:"standing-quad-stretch",
+  im:["standing-quad-stretch-main"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand on one leg, holding a wall for balance if needed.",
+    "Bend the other knee and grab that ankle behind you.",
+    "Pull the heel toward your glute, keeping knees together.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Tuck your pelvis under to deepen the stretch.","Keep your knees close together throughout."]
+},
+  "rp_standing-side-bend":{
+  r:"standing-side-bend",
+  im:["standing-side-bend-main"],
+  m:["obliques"],
+  lv:"beginner",
+  i:[
+    "Stand with feet hip-width and reach both arms overhead.",
+    "Clasp your hands and lengthen up tall.",
+    "Bend smoothly to one side in a long curve.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep both feet planted and hips steady.","Reach up and over rather than just leaning down."]
+},
+  "rp_standing-side-bend-flow":{
+  r:"standing-side-bend-flow",
+  im:["standing-side-bend-flow-start","standing-side-bend-flow-peak"],
+  m:["obliques"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet hip-width apart and reach both arms overhead.",
+    "Bend the trunk to one side, keeping both feet planted and the hips level.",
+    "Return through the centre with the ribs stacked over the pelvis.",
+    "Bend to the other side in the same way.",
+    "Keep alternating for the desired number of repetitions."
+  ],
+  t:["Bend sideways only: letting the chest rotate turns it into a twist.","Keep both heels down so the movement stays in the trunk.","Move with the breath rather than bouncing at the end of the range."]
+},
+  "rp_standing-split":{
+  r:"standing-split",
+  im:["standing-split-main"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"advanced",
+  i:[
+    "From a forward fold, place both hands on the floor or on blocks beside the standing foot.",
+    "Shift the weight onto one leg and lift the other leg behind you.",
+    "Keep the standing leg straight and the hips as level as the lift allows.",
+    "Hold the position for the prescribed time, drawing the chest towards the standing shin.",
+    "Lower the lifted foot down and repeat on the other side."
+  ],
+  t:[
+    "Level the hips first and accept a lower lift; an open hip turns this into a different pose.",
+    "Use blocks under the hands so the spine can stay long.",
+    "Hold the standing ankle with one hand only when the balance is already steady."
+  ]
+},
+  "rp_stationary-bike":{
+  r:"stationary-bike",
+  im:["stationary-bike-main"],
+  m:["quadriceps"],
+  lv:"beginner",
+  i:[
+    "Set the saddle height so your knee stays slightly bent at the bottom of the pedal stroke, then sit down and place the balls of your feet on the pedals.",
+    "Take the handlebars with a relaxed grip and sit tall, with your back neutral and your shoulders down.",
+    "Push one pedal down and forward while the other rises, keeping the effort in your legs rather than pulling on the bars.",
+    "Keep pedalling in a smooth, even circle at a steady cadence, breathing in rhythm with the stroke.",
+    "Adjust the resistance to hold your target effort, and continue for the desired time or distance."
+  ],
+  t:[
+    "Set the saddle before you start: too low grinds the knees, too high rocks your hips side to side at the bottom of every stroke.",
+    "Drive with the legs and keep the upper body quiet — gripping and hauling on the bars adds nothing but neck and shoulder tension.",
+    "Raise the resistance rather than spinning the pedals loose and fast; a light flywheel at high cadence feels hard on the lungs but does little for the legs."
+  ]
+},
+  "rp_step-up-to-balance":{
+  r:"step-up-to-balance",
+  im:["step-up-to-balance-start","step-up-to-balance-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand facing a low, stable step or bench and place one foot flat on top of it.",
+    "Press through the whole of the front foot and straighten that leg to lift your body onto the step.",
+    "As you rise, drive the other knee up in front of you until the thigh is about hip height.",
+    "Stand tall on the working leg and hold the knee-up position for a moment without leaning back.",
+    "Lower the free foot back to the floor under control, then step the working leg down as well.",
+    "Complete the planned repetitions on one leg, then switch to the other."
+  ],
+  t:[
+    "Keep the whole foot on the step and push through it; pushing off the floor leg takes the work away from the front leg.",
+    "Keep the trunk upright and your hips level during the balance hold rather than tilting toward the lifted knee.",
+    "Choose a step low enough to stand up on without hopping; use a hand on a wall to start if balance is a limit."
+  ]
+},
+  "m_step_up":{
+  r:"step-ups",
+  im:["step-ups-start","step-ups-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand facing a sturdy box or bench.",
+    "Place one foot fully on the box surface.",
+    "Drive through that heel to lift your body onto the box.",
+    "Bring your trailing foot up to stand fully on the box.",
+    "Step back down leading with the same foot.",
+    "Alternate legs or complete all reps on one side before switching."
+  ],
+  t:["Push through the lead heel rather than springing off the back leg.","Keep your torso upright and avoid leaning forward excessively.","Control the descent instead of dropping off the box."]
+},
+  "db_Stiff-Legged_Barbell_Deadlift":{
+  r:"stiff-leg-deadlift",
+  im:["stiff-leg-deadlift-start","stiff-leg-deadlift-peak"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet hip-width apart and hinge at the hips, legs nearly straight, holding a barbell low in front of your shins with a flat back.",
+    "Keep your legs nearly straight with only a slight knee bend throughout.",
+    "Drive the hips forward and stand upright, the bar travelling along your legs.",
+    "Hinge at the hips again and lower the bar along your legs.",
+    "Go as low as your hamstring flexibility allows with a flat back.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Push your hips back and keep the bar close to your legs.","Go only as deep as a flat back allows.","Feel the hamstrings load in the stretch, then drive the hips forward to stand."]
+},
+  "m_straight_arm_pulldown":{
+  r:"straight-arm-pulldown",
+  im:["straight-arm-pulldown-start","straight-arm-pulldown-peak"],
+  m:["latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Stand facing a cable machine with a straight bar attached to the high pulley.",
+    "With arms nearly straight, push the bar down in an arc toward your thighs.",
+    "Squeeze your lats at the bottom.",
+    "Slowly return the bar to the starting position.",
+    "Repeat."
+  ],
+  t:["Maintain a slight elbow bend without turning the movement into a pressdown.","Hinge slightly at the hips and keep your back flat.","Avoid using body momentum to swing the bar down."]
+},
+  "rp_straight-bar-cable-front-raise":{
+  r:"straight-bar-cable-front-raise",
+  im:["straight-bar-cable-front-raise-start","straight-bar-cable-front-raise-peak"],
+  m:["anterior_deltoid"],
+  lv:"intermediate",
+  i:[
+    "Attach a straight bar to a low cable pulley and stand facing away from the machine with the cable running forward past your legs.",
+    "Hold the bar with an overhand grip, hands about shoulder-width apart, arms hanging straight down in front of your thighs.",
+    "Keep the elbows almost straight and the core braced so the torso does not lean back.",
+    "Raise the bar forward in a smooth arc until it reaches shoulder height.",
+    "Lower it under control back to the thighs and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Use a light weight — swinging the bar up with the legs or leaning back takes the work off the front delts.",
+    "Stop at shoulder height; raising the bar higher shifts the load onto the traps.",
+    "Keep the wrists neutral rather than letting them bend back under the bar."
+  ]
+},
+  "rp_straight-bar-dips":{
+  r:"straight-bar-dips",
+  im:["straight-bar-dips-start","straight-bar-dips-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Grip a straight bar overhand, slightly wider than shoulder-width, and jump into a straight-arm support on top of it with the bar at your hips.",
+    "Lean your chest slightly forward and bend your elbows to lower yourself toward the bar, keeping the elbows pointing back.",
+    "Stop when the bar is close to your upper chest or at the deepest point you can control.",
+    "Press down through the bar to straighten your arms and return to the support position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Lean the chest forward over the bar as you lower; the bar is in front of you, so staying upright tips you backwards.",
+    "Engage your core to keep your body from swinging.",
+    "This is a harder wrist and shoulder position than standard dips -- build up volume gradually."
+  ]
+},
+  "rp_strict-curl":{
+  r:"strict-curl",
+  im:["strict-curl-start","strict-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand tall with a dumbbell in each hand, arms at your sides and palms facing forward.",
+    "Pin your elbows against your sides and brace your core so your torso cannot swing.",
+    "Curl both dumbbells up by bending only at the elbows.",
+    "Lower them under control until your arms are straight.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Standing with your back against a wall or post is a useful self-check — if your shoulders or hips leave it, you are using momentum.",
+    "Keep the elbows from drifting forward; the upper arms should stay vertical throughout.",
+    "Lower slower than you lift — the strict version lives in the descent."
+  ]
+},
+  "m_suitcase_carry":{
+  r:"suitcase-carry",
+  im:["suitcase-carry-main"],
+  m:["forearm_flexors","obliques","quadratus_lumborum"],
+  lv:"beginner",
+  i:[
+    "Stand beside a single kettlebell or dumbbell with your feet under your hips.",
+    "Hinge at the hips, take the handle in one hand and stand up with the weight hanging at your side.",
+    "Pull that shoulder down and back, and brace as if you were about to be pushed sideways.",
+    "Walk forward with normal, even strides, keeping your torso upright and square rather than leaning away from the weight.",
+    "Keep the free arm relaxed at your side instead of sticking it out as a counterweight.",
+    "Carry for the desired distance or time, set the weight down under control, then repeat on the other side."
+  ],
+  t:[
+    "Do the same distance on both sides. The whole value is in the asymmetry, and it only works if you load both directions equally.",
+    "If you find yourself tipping toward the weight or hiking the opposite hip, the weight is too heavy — this is a posture drill first.",
+    "Grip usually gives out before the trunk does. That is a legitimate training effect, but if it is always the limit, use straps for the heavier sets."
+  ]
+},
+  "m_sumo_deadlift":{
+  r:"sumo-deadlift",
+  im:["sumo-deadlift-start","sumo-deadlift-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:["Stand with feet wider than shoulder-width, toes pointed outward.","Grip the bar between your legs.","Brace your core and drive through your heels to stand.","Lower under control.","Repeat."],
+  t:["Keep the bar close to your body.","Push your knees out in line with your toes."]
+},
+  "m_sumo_squat":{
+  r:"sumo-squat",
+  im:["sumo-squat-start","sumo-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand with feet wider than shoulder-width and toes turned out.",
+    "Hold a barbell across your upper back.",
+    "Brace your core and keep your chest up.",
+    "Bend at the hips and knees to lower into a deep squat.",
+    "Drive through your heels to stand back up.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Push your knees outward in line with your toes.","Keep the bar path vertical over the middle of your feet.","Avoid letting your lower back round at the bottom of the squat."]
+},
+  "m_superman":{
+  r:"superman",
+  im:["superman-start","superman-peak"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"beginner",
+  i:["Lie face down with arms extended overhead.","Simultaneously lift your arms, chest, and legs off the floor.","Hold briefly at the top.","Lower under control.","Repeat."],
+  t:["Squeeze glutes as you lift.","Avoid jerking movements."]
+},
+  "rp_supine-spinal-twist":{
+  r:"supine-spinal-twist",
+  im:["supine-spinal-twist-main"],
+  m:["erector_spinae","obliques"],
+  lv:"beginner",
+  i:[
+    "Lie on your back and bend one knee toward your chest.",
+    "Guide that knee across your body toward the floor.",
+    "Stretch your arms out wide and turn your head away.",
+    "Hold for 20 to 30 seconds, breathing steadily.",
+    "Switch sides and repeat."
+  ],
+  t:["Keep both shoulders on the floor.","Relax and keep breathing throughout."]
+},
+  "m_windshield_wiper":{
+  r:"supine-windshield-wipers",
+  im:["supine-windshield-wipers-start","supine-windshield-wipers-peak"],
+  m:["obliques","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with the arms out to the sides and the knees bent over the hips.",
+    "Brace the trunk so the lower back does not lift off the floor.",
+    "Lower both legs together towards one side as far as the shoulders stay down.",
+    "Bring them back through the centre and lower to the other side.",
+    "Keep alternating for the desired number of repetitions."
+  ],
+  t:["Both shoulders stay on the floor; the range is defined by them, not by the legs.","Keep the knees together so the pelvis moves as one unit.","Straighten the legs for a much harder version once the control is there."]
+},
+  "rp_supported-shoulderstand":{
+  r:"supported-shoulderstand",
+  im:["supported-shoulderstand-main"],
+  m:["erector_spinae","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back, ideally with a folded blanket under the shoulders and the head off it.",
+    "Lift the legs overhead and support the lower back with both hands, elbows shoulder-width apart.",
+    "Walk the hands up the back and stack the hips over the shoulders until the body is vertical.",
+    "Hold the position for the prescribed time, keeping the head and neck completely still.",
+    "Lower the legs overhead and roll down slowly with the hands supporting the back."
+  ],
+  t:["Keep the weight on the shoulders and upper arms, never on the neck.","Do not turn the head while inverted.","Build up with legs-up-the-wall and plow pose before holding this one for long."]
+},
+  "rp_supported-single-leg-stand":{
+  r:"supported-single-leg-stand",
+  im:["supported-single-leg-stand-main"],
+  m:["gastrocnemius","gluteus_medius"],
+  lv:"beginner",
+  i:[
+    "Stand tall beside a sturdy chair, wall or rail and rest one hand lightly on it.",
+    "Shift your weight onto the leg nearer the support and keep that knee soft.",
+    "Lift the other knee in front of you until your thigh is about hip height.",
+    "Keep your chest tall, your hips level and your eyes on a fixed point ahead.",
+    "Hold the position for the planned time, using the support only as much as needed.",
+    "Lower the foot, rest briefly and repeat on the other leg."
+  ],
+  t:[
+    "Press the standing foot evenly into the floor and let the toes spread; the ankle makes constant small adjustments.",
+    "Use only your fingertips on the support, and let go for a moment once you feel steady.",
+    "Do not lean toward the support or lift the hip; keep the pelvis level the whole time."
+  ]
+},
+  "m_svend_press":{
+  r:"svend-press",
+  im:["svend-press-start","svend-press-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Stand upright holding a single weight plate (or two pressed together) between your palms at chest height.",
+    "Squeeze the plates hard to generate tension through the pecs.",
+    "Press the plates straight out in front of you until the arms are fully extended.",
+    "Pause briefly, keeping the squeeze, then return the plates to the chest.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["The harder you squeeze the plates, the more chest activation you get.","Keep the plates at sternum height throughout — do not let them drop toward the hips."]
+},
+  "m_tbar_row":{
+  r:"t-bar-row",
+  im:["t-bar-row-start","t-bar-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Straddle the loaded T-bar with feet shoulder-width apart.",
+    "Hinge at the hips until your torso is around 45 degrees.",
+    "Grip the handles and keep your back flat.",
+    "Pull the bar up toward your chest by driving your elbows back.",
+    "Squeeze your shoulder blades at the top.",
+    "Lower the bar under control and repeat."
+  ],
+  t:["Keep your hips fixed and avoid heaving the torso upright.","Maintain a soft bend in your knees to protect the lower back.","Let the weight stretch your lats fully at the bottom."]
+},
+  "rp_tandem-stance":{
+  r:"tandem-stance",
+  im:["tandem-stance-main"],
+  m:["gastrocnemius","soleus"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your feet together and your arms out to the sides at shoulder height.",
+    "Step one foot forward and place it directly in front of the other, heel against toes.",
+    "Spread your weight evenly over both feet and keep your knees soft.",
+    "Look at a fixed point ahead of you and keep your hips and shoulders level.",
+    "Hold the position for the planned time, using your arms to correct small sways.",
+    "Swap the front foot and repeat."
+  ],
+  t:[
+    "Do this beside a counter or wall at first so you can reach out if you lose your balance.",
+    "Keep your gaze on a fixed point; looking down makes it harder.",
+    "Make it harder by closing your eyes or standing on a folded towel once you can hold it for 30 seconds."
+  ]
+},
+  "rp_thoracic-bridge":{
+  r:"thoracic-bridge",
+  im:["thoracic-bridge-main"],
+  m:["erector_spinae","gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with knees bent and hands behind you, fingers pointing back.",
+    "Press through your hands and feet to lift your hips off the floor.",
+    "Continue pressing until your chest opens and your arms are extended.",
+    "Drop your head back and hold the position.",
+    "Breathe steadily while maintaining the bridge.",
+    "Lower back down under control."
+  ],
+  t:["Drive the hips high and squeeze the glutes to protect the lower back.","Keep the feet flat and the weight even between hands and feet."]
+},
+  "rp_thread-the-needle":{
+  r:"thread-the-needle",
+  im:["thread-the-needle-main"],
+  m:["posterior_deltoid","trapezius"],
+  lv:"beginner",
+  i:[
+    "Start on all fours with the hands under the shoulders and the knees under the hips.",
+    "Slide one arm underneath the body, palm facing up, until the shoulder and the side of the head rest on the mat.",
+    "Keep the hips stacked over the knees and walk the top hand forward or wrap it behind the back.",
+    "Hold the twist for the prescribed time, breathing into the upper back.",
+    "Press the top hand into the floor to come up and repeat on the other side."
+  ],
+  t:[
+    "Keep the hips high over the knees; dropping them turns the rotation into a side bend.",
+    "Rest the head on a block if the shoulder cannot reach the floor comfortably.",
+    "Let the shoulder settle with the breath instead of pushing the twist deeper by force."
+  ]
+},
+  "rp_thread-the-needle-flow":{
+  r:"thread-the-needle-flow",
+  im:["thread-the-needle-flow-start","thread-the-needle-flow-peak"],
+  m:["obliques","trapezius"],
+  lv:"beginner",
+  i:[
+    "Start on all fours with the hands under the shoulders and the knees under the hips.",
+    "Slide one arm under the body until the shoulder approaches the mat.",
+    "Reverse the motion and open that arm up towards the ceiling, following the hand with the eyes.",
+    "Return through the centre and repeat for the desired number of repetitions.",
+    "Change sides and repeat."
+  ],
+  t:["Keep the hips over the knees so the rotation stays in the upper back.","Move at an even tempo instead of throwing the arm open.","Let the head follow the hand rather than leading the movement."]
+},
+  "rp_three-legged-dog":{
+  r:"three-legged-dog",
+  im:["three-legged-dog-main"],
+  m:["anterior_deltoid","gluteus_maximus"],
+  lv:"intermediate",
+  i:[
+    "Set up in downward dog with the hands shoulder-width apart and the hips high.",
+    "Press both hands evenly into the floor and shift the weight slightly forward.",
+    "Lift one leg behind you until it is in line with the spine, keeping both hip points level.",
+    "Hold the position for the prescribed time with the standing heel reaching down.",
+    "Lower the leg and repeat on the other side."
+  ],
+  t:[
+    "Keep the lifted hip from opening; a square pelvis matters more than height.",
+    "Press the base of the index finger down so the wrists stay comfortable.",
+    "Bend the standing knee slightly if the hamstring limits the shape."
+  ]
+},
+  "rp_thruster":{
+  r:"thruster",
+  im:["thruster-start","thruster-peak"],
+  m:["anterior_deltoid","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Hold a barbell in a front rack position with elbows high.",
+    "Stand with feet shoulder-width apart.",
+    "Squat down to parallel while keeping your torso upright.",
+    "Drive up out of the squat and press the bar overhead in one motion.",
+    "Lock out your arms at the top with the bar overhead.",
+    "Lower the bar back to the front rack and repeat."
+  ],
+  t:["Use the momentum from the squat drive to launch the press.","Keep your elbows high so the bar rests on your shoulders, not your wrists.","Finish each rep with the bar locked out over your ears."]
+},
+  "m_toes_to_bar":{
+  r:"toes-to-bar",
+  im:["toes-to-bar-start","toes-to-bar-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Hang from a pull-up bar with an overhand grip, arms fully extended and body still.",
+    "Engage your lats and core to prevent swinging.",
+    "Raise your legs with straight knees, reaching your toes up toward the bar.",
+    "Touch the bar with your toes, then lower your legs under control.",
+    "Repeat for the desired reps."
+  ],
+  t:[
+    "Initiate the movement from your core, not by kicking with momentum.",
+    "Exhale forcefully as you raise your legs to increase intra-abdominal pressure.",
+    "If you cannot reach the bar yet, build up with hanging leg raises first; they are the easier step towards it."
+  ]
+},
+  "rp_torso-twists":{
+  r:"torso-twists",
+  im:["torso-twists-main"],
+  m:["obliques","transverse_abdominis"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet about shoulder-width apart and the knees softly bent.",
+    "Brace lightly and hold the hands together in front of the chest.",
+    "Rotate the rib cage to one side without shifting the feet.",
+    "Return through centre and rotate to the other side.",
+    "Continue alternating smoothly through a comfortable range."
+  ],
+  t:[
+    "Turn from the upper back rather than wrenching the lower spine.",
+    "Keep the hips mostly forward and distribute the weight evenly between the feet.",
+    "Use a controlled rhythm; this is mobility work, not a ballistic swing."
+  ]
+},
+  "rp_treadmill-running":{
+  r:"treadmill-running",
+  im:["treadmill-running-main"],
+  m:["gastrocnemius","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Step onto the treadmill with a foot on each side rail, start the belt at a walking speed and step on once it is moving.",
+    "Build up to your running pace, landing under your hips rather than reaching out in front of you.",
+    "Run tall with your shoulders relaxed, your elbows bent at about ninety degrees and your arms swinging forward and back, not across your body.",
+    "Keep your eyes forward and stay in the middle of the belt instead of drifting back toward the rear roller.",
+    "Hold the pace for the desired time or distance, then slow the belt and walk for a few minutes before stepping off."
+  ],
+  t:[
+    "Clip the safety key to your waistband — it is the only thing that stops the belt if you lose your footing.",
+    "Do not hold the handrails while running. Leaning on them shortens your stride, twists your posture and hides how hard you are actually working.",
+    "A one to two percent incline makes indoor running feel closer to running outdoors, where you have to push through air resistance."
+  ]
+},
+  "rp_tree-pose":{
+  r:"tree-pose",
+  im:["tree-pose-main"],
+  m:["gluteus_medius","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand tall and shift the weight onto one foot.",
+    "Place the sole of the other foot on the inner calf or the inner thigh, avoiding the knee.",
+    "Press the foot and the leg into each other and level the hips.",
+    "Bring the hands to the chest or overhead and hold for the prescribed time.",
+    "Lower the foot and repeat on the other side."
+  ],
+  t:["Never rest the foot against the side of the knee; above or below it only.","Fix the gaze on a still point to steady the balance.","Keep the pelvis facing forward instead of letting the lifted knee pull it open."]
+},
+  "rp_triangle-pose":{
+  r:"triangle-pose",
+  im:["triangle-pose-main"],
+  m:["hamstrings","obliques"],
+  lv:"intermediate",
+  i:[
+    "Stand wide with the front foot turned out and the back foot angled slightly in.",
+    "Keep both legs straight and reach the front hand forward as the hips shift back.",
+    "Tilt sideways and bring the bottom hand to the shin, a block or the floor, top arm reaching up.",
+    "Hold the position for the prescribed time, turning the chest towards the ceiling.",
+    "Press into the feet to come up and repeat on the other side."
+  ],
+  t:[
+    "Reach out over the front leg before you tilt down; folding early collapses the pose.",
+    "Use a block under the bottom hand rather than dragging the chest towards the floor.",
+    "Keep both legs straight and the kneecaps lifted."
+  ]
+},
+  "db_Tricep_Dumbbell_Kickback":{
+  r:"tricep-kickback",
+  im:["tricep-kickback-start","tricep-kickback-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Hinge forward at the hips, holding a dumbbell in each hand with the elbows bent at 90 degrees.",
+    "Extend both arms straight back, squeezing the triceps.",
+    "Hold briefly at full extension.",
+    "Lower with control.",
+    "Repeat for the planned number of reps."
+  ],
+  t:[
+    "Keep your elbows close to your sides and finish with your arms in line with your torso.",
+    "Use light dumbbells and avoid swinging them with momentum.",
+    "Keep your back flat and your knees slightly bent to hold the hinge."
+  ]
+},
+  "m_tricep_pushdown":{
+  r:"tricep-pushdown",
+  im:["tricep-pushdown-start","tricep-pushdown-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Stand facing a cable machine with a straight bar attachment.",
+    "Grip the bar and pin your elbows to your sides.",
+    "Push the bar down until your arms are fully extended.",
+    "Slowly return to the starting position.",
+    "Repeat."
+  ],
+  t:["Keep your torso upright.","Only your forearms should move."]
+},
+  "rp_triceps-dip-hold-bars":{
+  r:"triceps-dip-hold-bars",
+  im:["triceps-dip-hold-bars-main"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Grip the parallel bars of a dip station, press up and straighten your arms with your shoulders pushed down away from your ears.",
+    "Lean slightly forward, keep your legs together and cross your feet behind you if you want.",
+    "Lower yourself slowly by bending your elbows until your upper arms are about parallel to the floor.",
+    "Stop there and hold, with your elbows pointing back and your chest open.",
+    "Keep your shoulders down and your body steady while you hold for the planned time.",
+    "Press back up to straight arms and step down."
+  ],
+  t:[
+    "Do not sink so far that your shoulders roll forward; if they do, hold a little higher.",
+    "Keep the elbows close to your body to load the triceps; flaring them sends the work to the chest and the shoulders.",
+    "Use a bench or a pair of stable boxes under your feet if the hold is too hard at first."
+  ]
+},
+  "rp_triceps-dip-hold-bench":{
+  r:"triceps-dip-hold-bench",
+  im:["triceps-dip-hold-bench-main"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Sit on the edge of a bench, place your hands next to your hips with your fingers pointing forward and walk your feet out so that your legs are straight.",
+    "Slide your hips off the bench and straighten your arms to hold your weight.",
+    "Lower your body by bending your elbows until they reach about 90 degrees, keeping your back close to the bench.",
+    "Stop there and hold, with your elbows pointing straight back and your chest open.",
+    "Keep your shoulders down and away from your ears while you hold for the planned time.",
+    "Press up to straight arms and sit back down."
+  ],
+  t:[
+    "Do not drop lower than 90 degrees at the elbow; going deeper puts a lot of stress on the front of the shoulders.",
+    "Keep your back close to the bench and your elbows pointing back, not out to the sides.",
+    "Bend your knees and bring your feet closer to make the hold easier."
+  ]
+},
+  "rp_trx-bicep-curl":{
+  r:"trx-bicep-curl",
+  im:["trx-bicep-curl-start","trx-bicep-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Adjust the suspension trainer straps to a medium length.",
+    "Stand facing the anchor point, grasp the handles with an underhand grip, and lean back until your arms are fully extended.",
+    "Keep your body straight and core engaged, pull your chest towards your hands by bending your elbows.",
+    "Squeeze your biceps at the top of the movement.",
+    "Slowly extend your arms back to the starting position, controlling the descent.",
+    "Maintain tension throughout the set."
+  ],
+  t:[
+    "Adjust your body angle to increase or decrease difficulty; leaning further back makes it harder.",
+    "Keep your elbows high and fixed to isolate the biceps effectively.",
+    "Avoid swinging your body or using momentum; focus on a controlled contraction.",
+    "Ensure a full range of motion, from full extension to a strong peak contraction."
+  ]
+},
+  "rp_trx-chest-press":{
+  r:"trx-chest-press",
+  im:["trx-chest-press-start","trx-chest-press-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Adjust the suspension trainer handles to mid-calf height.",
+    "Stand facing away from the anchor point, holding a handle in each hand, arms extended.",
+    "Lean forward into a plank position, keeping your body straight from head to heels.",
+    "Lower your chest towards your hands by bending your elbows, maintaining tension in the straps.",
+    "Press back up to the starting position, fully extending your arms and squeezing your chest."
+  ],
+  t:[
+    "Keep your core engaged throughout the movement to maintain a rigid plank.",
+    "Control the eccentric (lowering) phase for better muscle activation.",
+    "Adjust your foot position to modify difficulty: closer to the anchor (more horizontal) is harder, further away (more upright) is easier.",
+    "Ensure your elbows track slightly out and back, not flaring wide."
+  ]
+},
+  "rp_trx-face-pull":{
+  r:"trx-face-pull",
+  im:["trx-face-pull-start","trx-face-pull-peak"],
+  m:["posterior_deltoid","rhomboids"],
+  lv:"beginner",
+  i:[
+    "Grasp the TRX handles with an overhand grip, palms facing down.",
+    "Lean back until your arms are fully extended and your body forms a straight line.",
+    "Pull the handles towards your face, driving your elbows high and wide.",
+    "Squeeze your shoulder blades together at the peak contraction.",
+    "Slowly extend your arms back to the starting position with control."
+  ],
+  t:[
+    "Maintain a rigid torso throughout the movement; avoid arching your lower back.",
+    "Focus on initiating the pull with your upper back muscles, not just your arms.",
+    "Adjust your body angle to modify difficulty: a more horizontal position is harder."
+  ]
+},
+  "rp_trx-hamstring-curl":{
+  r:"trx-hamstring-curl",
+  im:["trx-hamstring-curl-start","trx-hamstring-curl-peak"],
+  m:["hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back with heels in the suspension trainer cradles, knees bent at 90 degrees.",
+    "Lift your hips off the floor, creating a straight line from knees to shoulders.",
+    "Extend your legs forward, maintaining hip elevation and core tension.",
+    "Pull your heels back towards your glutes, contracting your hamstrings forcefully.",
+    "Control the movement, avoiding any drop in hip height throughout the set."
+  ],
+  t:["Keep your core braced to prevent your hips from sagging.","Focus on a strong hamstring contraction at the peak of the curl.","Control the eccentric phase by slowly extending your legs."]
+},
+  "rp_trx-lunge":{
+  r:"trx-lunge",
+  im:["trx-lunge-start","trx-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand facing away from the anchor point with the suspension trainer straps behind you, hands on your hips or free for balance.",
+    "Place the top of one foot in the foot cradles and extend that leg behind you.",
+    "Brace your core and lower your body by bending the front knee, keeping your torso upright.",
+    "Descend until your front thigh is parallel to the floor or just below, maintaining tension on the suspension trainer.",
+    "Drive through your front heel to return to the starting position, extending the front leg.",
+    "Complete all reps on one side, then switch legs and repeat per side."
+  ],
+  t:[
+    "Keep your front knee tracking over your toes, avoiding inward collapse.",
+    "Maintain a neutral spine throughout the movement, preventing excessive arching or rounding.",
+    "Control the eccentric (lowering) phase to maximize muscle engagement.",
+    "Adjust your distance from the anchor point to modify difficulty."
+  ]
+},
+  "rp_trx-pistol-squat":{
+  r:"trx-pistol-squat",
+  im:["trx-pistol-squat-start","trx-pistol-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Anchor the suspension trainer and hold the handles with both hands, arms extended.",
+    "Stand tall, lift one leg straight out in front of you, keeping it off the ground.",
+    "Initiate the squat by pushing your hips back and bending the standing knee, lowering your body as deep as possible.",
+    "Keep your chest up, back straight, and use the TRX for balance and support as needed.",
+    "Drive through your heel to return to the starting position, extending the standing leg fully.",
+    "Complete all reps on one side before switching to the other."
+  ],
+  t:[
+    "Maintain tension on the TRX straps throughout the movement for stability.",
+    "Focus on controlled descent and powerful ascent.",
+    "Keep the non-working leg extended and elevated to engage the hip flexors.",
+    "Adjust your grip on the TRX to modify the level of assistance."
+  ]
+},
+  "rp_trx-plank":{
+  r:"trx-plank",
+  im:["trx-plank-main"],
+  m:["rectus_abdominis","transverse_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Place both feet in the TRX foot cradles.",
+    "Assume a forearm or high plank position on the floor.",
+    "Keep your body in a straight line from head to heels.",
+    "Brace your core and squeeze your glutes.",
+    "Hold the position for the desired time.",
+    "Lower your knees to exit safely."
+  ],
+  t:["Do not let your hips sag toward the floor or pike upward.","Stack your shoulders directly over your elbows or hands.","Minimize strap sway by pressing your feet gently into the cradles."]
+},
+  "rp_trx-row":{
+  r:"trx-row",
+  im:["trx-row-start","trx-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"beginner",
+  i:[
+    "Grasp the handles of a suspension trainer with a neutral grip, palms facing each other.",
+    "Lean back, extending your arms fully, keeping your body straight from head to heels.",
+    "Engage your core and pull your chest towards your hands, squeezing your shoulder blades together.",
+    "Pause briefly at the top, then slowly lower yourself back to the starting position with control.",
+    "Maintain a rigid body throughout the movement, avoiding any sagging in the hips."
+  ],
+  t:[
+    "Adjust your foot position: the closer your feet are to the anchor point, the harder the exercise.",
+    "Keep your elbows close to your body to emphasize the lats, or flare them slightly for more upper back.",
+    "Focus on initiating the pull with your back muscles, not just your arms.",
+    "Control the eccentric (lowering) phase to maximize muscle engagement."
+  ]
+},
+  "rp_trx-side-plank":{
+  r:"trx-side-plank",
+  im:["trx-side-plank-main"],
+  m:["obliques","transverse_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Place both feet in the TRX foot cradles and lie on your side.",
+    "Prop up on your bottom forearm with your elbow under your shoulder.",
+    "Lift your hips so your body forms a straight line.",
+    "Stack your top foot over the bottom foot.",
+    "Hold the position while breathing steadily.",
+    "Lower and switch sides after the set."
+  ],
+  t:["Brace your obliques before lifting your hips off the floor.","Do not let your hips drop toward the floor.","Press the forearm into the floor to keep the shoulder active."]
+},
+  "rp_trx-squat":{
+  r:"trx-squat",
+  im:["trx-squat-start","trx-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand facing the anchor point, holding the handles with palms facing each other, arms extended.",
+    "Lean back slightly, keeping your body straight and core engaged, with feet shoulder-width apart.",
+    "Initiate the squat by pushing your hips back and bending your knees, lowering your body as if sitting in a chair.",
+    "Descend until your thighs are parallel to the floor or as deep as comfortable, maintaining tension on the straps.",
+    "Drive through your heels to return to the starting position, extending your hips and knees fully."
+  ],
+  t:[
+    "Keep your chest up and gaze forward throughout the movement to maintain a neutral spine.",
+    "Use the suspension trainer for assistance to control your descent and ascent, especially if new to squats.",
+    "Focus on pushing your knees out slightly to engage your glutes more effectively."
+  ]
+},
+  "rp_trx-tricep-extension":{
+  r:"trx-tricep-extension",
+  im:["trx-tricep-extension-start","trx-tricep-extension-peak"],
+  m:["triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand facing away from the anchor point, holding the TRX handles with an overhand grip, palms facing down.",
+    "Lean forward, extending your arms straight out in front of you at shoulder height, creating tension in the straps.",
+    "Keeping your elbows high and fixed, bend them to lower your body by letting your hands move towards your temples.",
+    "Extend your elbows forcefully to push your body back to the starting position, squeezing your triceps.",
+    "Maintain a rigid plank position throughout the movement, engaging your core and glutes."
+  ],
+  t:[
+    "Adjust your body angle to increase or decrease difficulty; the more horizontal, the harder the exercise.",
+    "Keep your elbows pointing forward and high to maximize triceps isolation and minimize shoulder involvement.",
+    "Control the eccentric (lowering) phase for better muscle engagement and growth."
+  ]
+},
+  "rp_trx-y-fly":{
+  r:"trx-y-fly",
+  im:["trx-y-fly-start","trx-y-fly-peak"],
+  m:["posterior_deltoid","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand facing the anchor point, holding the handles with an overhand grip, palms facing down.",
+    "Lean back, extending your arms straight in front of you, maintaining a plank position with your body.",
+    "Raise your arms up and out into a 'Y' overhead, pulling your shoulder blades together and down as your body rises toward the anchor.",
+    "Keep a slight, fixed bend in the elbows throughout and squeeze your shoulder blades at the top.",
+    "Slowly control the descent back to the starting position, resisting the pull of the straps."
+  ],
+  t:[
+    "Adjust your body angle to modify difficulty: leaning further back increases the challenge.",
+    "Focus on retracting and depressing your shoulder blades throughout the movement.",
+    "Maintain a rigid core and straight body line to prevent sagging hips."
+  ]
+},
+  "db_Upright_Barbell_Row":{
+  r:"upright-row",
+  im:["upright-row-start","upright-row-peak"],
+  m:["lateral_deltoid","trapezius"],
+  lv:"intermediate",
+  i:[
+    "Stand holding a barbell with a shoulder-width overhand grip.",
+    "Pull the bar straight up along your body toward your chin.",
+    "Lead with your elbows, keeping them above your hands.",
+    "Lower the bar with control.",
+    "Repeat."
+  ],
+  t:["Use a lighter weight if you feel pinching in your shoulders.","Avoid bending your wrists excessively as the bar rises.","Avoid swinging or using your legs to heave the weight up."]
+},
+  "rp_upward-dog":{
+  r:"upward-dog",
+  im:["upward-dog-main"],
+  m:["erector_spinae","triceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Lie face down with the hands beside the lower ribs and the tops of the feet on the floor.",
+    "Press the hands down and straighten the arms, lifting the chest and then the thighs off the mat.",
+    "Draw the shoulders back and down and keep the neck long.",
+    "Hold the position for the prescribed time with only the hands and the tops of the feet on the floor.",
+    "Bend the arms and lower down under control."
+  ],
+  t:["Keep the shoulders over the wrists rather than behind them.","Press the tops of the feet down; that is what lifts the thighs.","If the thighs cannot lift, stay in cobra instead of forcing the position."]
+},
+  "db_V-Bar_Pulldown":{
+  r:"v-bar-lat-pulldown",
+  im:["v-bar-lat-pulldown-start","v-bar-lat-pulldown-peak"],
+  m:["latissimus_dorsi"],
+  lv:"beginner",
+  i:[
+    "Attach a V-bar (double-D handle) to a lat pulldown cable.",
+    "Sit with the thighs secured under the pad and grip the handle, palms facing each other.",
+    "Begin with the arms fully extended overhead.",
+    "Pull the handle down to the sternum by driving the elbows down and slightly back.",
+    "Squeeze the lats at the bottom, then return slowly under control.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["The neutral grip is easier on the shoulders than pronated or supinated grips.","Imagine pulling your ribs toward your hips — think lats, not arms."]
+},
+  "db_Triceps_Pushdown_-_V-Bar_Attachment":{
+  r:"v-bar-tricep-pushdown",
+  im:["v-bar-tricep-pushdown-start","v-bar-tricep-pushdown-peak"],
+  m:["triceps_brachii"],
+  lv:"beginner",
+  i:[
+    "Attach a V-bar handle to a high cable pulley.",
+    "Stand facing the stack and grip the V-bar with both hands, palms down.",
+    "Start with the elbows tucked to the sides, forearms parallel to the floor.",
+    "Press the handle down until the arms are fully extended.",
+    "Squeeze the triceps, then return under control to the starting position.",
+    "Repeat for the recommended number of repetitions."
+  ],
+  t:["Keep the elbows pinned to the sides the entire set.","Don't lean into the bar; a small forward lean is fine, but let the triceps do the work."]
+},
+  "rp_v-sit":{
+  r:"v-sit",
+  im:["v-sit-main"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Sit on the floor with your legs extended in front of you.",
+    "Lean back slightly and lift your legs off the floor.",
+    "Reach your arms forward so your body forms a V shape.",
+    "Balance on your sit bones with core tight.",
+    "Hold the position while breathing steadily.",
+    "Lower your legs and torso to exit."
+  ],
+  t:["Keep your chest lifted and spine long rather than rounding the back.","Bend the knees if you cannot hold straight legs yet."]
+},
+  "m_vup":{
+  r:"v-ups",
+  im:["v-ups-start","v-ups-peak"],
+  m:["hip_flexors","rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie flat on your back with arms extended overhead and legs straight.",
+    "Simultaneously raise your legs and upper body toward each other.",
+    "Reach your hands toward your feet at the top, forming a V shape.",
+    "Keep your legs straight throughout the movement.",
+    "Lower both ends under control back to the floor.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your legs straight as you lift them.","Reach your hands toward your feet at the top.","Lower both ends under control rather than dropping flat."]
+},
+  "rp_walking":{
+  r:"walking",
+  im:["walking-main"],
+  m:["gastrocnemius","quadriceps"],
+  lv:"beginner",
+  i:[
+    "Stand tall with your weight over the middle of your feet and your shoulders relaxed, not pulled back.",
+    "Step forward and land on your heel, then roll through the foot and push off the ball and toes.",
+    "Keep at least one foot on the ground at all times — as soon as both leave the floor you are running, not walking.",
+    "Let your arms swing naturally from the shoulder, opposite arm to opposite leg, with the elbows softly bent.",
+    "Look ahead rather than down at your feet, and breathe through a steady, repeatable rhythm.",
+    "Continue for the desired time or distance, picking a pace at which you could still hold a conversation."
+  ],
+  t:[
+    "Pace is the whole variable here. A stroll and a brisk walk are different training stimuli, so pick one deliberately instead of drifting.",
+    "Lengthen the push behind you rather than reaching further in front — overstriding lands you on a straight leg and brakes every step.",
+    "This is the one piece of conditioning you can do daily without needing to recover from it, which is what makes it worth programming rather than leaving to chance."
+  ]
+},
+  "m_walking_lunge":{
+  r:"walking-lunge",
+  im:["walking-lunge-start","walking-lunge-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand tall with feet hip-width apart and hands on hips.",
+    "Step one foot forward into a long lunge.",
+    "Lower until both knees are around 90 degrees.",
+    "Drive through the front heel and step the back foot forward.",
+    "Continue alternating legs as you walk forward.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Lower until both knees reach about 90 degrees.","Keep your torso upright as you step.","Drive through your front heel to step forward smoothly."]
+},
+  "rp_wall-ball":{
+  r:"wall-ball",
+  im:["wall-ball-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand facing a wall about an arm's length away, feet shoulder-width apart, holding the ball at your chest with both hands.",
+    "Keep your elbows under the ball and your chest up.",
+    "Squat down until your hips are at or below knee height, keeping your heels on the floor.",
+    "Drive up hard through your legs and hips and, as you rise, throw the ball up to the target with both arms.",
+    "Catch the ball at chest height as it comes down, letting your arms absorb it.",
+    "Go straight into the next squat with the catch and repeat for the planned repetitions."
+  ],
+  t:[
+    "Let the legs throw the ball: the push from the squat should carry it most of the way, the arms only finish the movement.",
+    "Keep your chest up and the ball close to your body in the squat so your back stays neutral.",
+    "Catch and squat in one movement; resting with the ball at the top breaks the rhythm and tires the shoulders."
+  ]
+},
+  "rp_wall-hamstring-stretch":{
+  r:"wall-hamstring-stretch",
+  im:["wall-hamstring-stretch-main"],
+  m:["hamstrings"],
+  lv:"beginner",
+  i:[
+    "Lie on your back on the floor next to a wall or an open doorway, with your hips close to the wall.",
+    "Raise one leg and rest the heel on the wall with the knee as straight as you can comfortably get it.",
+    "Keep the other leg flat on the floor and your lower back relaxed.",
+    "Shuffle your hips closer to the wall to increase the stretch, or move away to ease it.",
+    "Breathe slowly and hold for the planned time while the hamstring relaxes.",
+    "Lower the leg and repeat on the other side."
+  ],
+  t:[
+    "Keep your tailbone on the floor; lifting it off the floor takes the stretch out of the hamstring.",
+    "A slight bend in the knee is fine; straighten it only as far as feels comfortable.",
+    "Do not strain; the stretch should feel like a long pull, not sharp pain or tingling."
+  ]
+},
+  "rp_wall-push-ups":{
+  r:"wall-push-ups",
+  im:["wall-push-ups-start","wall-push-ups-peak"],
+  m:["pectoralis_major"],
+  lv:"beginner",
+  i:[
+    "Stand facing a wall and place your palms on it at shoulder height.",
+    "Step your feet back until your arms are fully extended.",
+    "Bend your elbows to bring your chest toward the wall.",
+    "Keep your body in a straight line throughout.",
+    "Press back to the starting position.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Avoid flaring your elbows straight out to the sides.","Step your feet farther from the wall to increase the difficulty.","Keep your core engaged so your hips do not sag."]
+},
+  "rp_wall-sit":{
+  r:"wall-sit",
+  im:["wall-sit-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"beginner",
+  i:["Stand with back against a wall.","Slide down until thighs are parallel to the floor.","Hold the position.","Stand back up when done."],
+  t:["Keep knees at 90 degrees.","Press your back flat against the wall."]
+},
+  "rp_warrior-one":{
+  r:"warrior-one",
+  im:["warrior-one-main"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Step one foot back and turn it out about forty-five degrees, planting the whole sole.",
+    "Bend the front knee until it stacks over the ankle and keep the back leg straight.",
+    "Draw both hip points towards the front of the mat and lift the arms overhead.",
+    "Hold the position for the prescribed time with the ribs down and the chest lifted.",
+    "Step the feet together and repeat on the other side."
+  ],
+  t:[
+    "Widen the stance sideways so both hips can face forward without straining the back knee.",
+    "Press the outer edge of the back foot down to keep the base stable.",
+    "Take the arms shoulder-width apart if bringing the palms together arches the lower back."
+  ]
+},
+  "rp_warrior-three":{
+  r:"warrior-three",
+  im:["warrior-three-main"],
+  m:["gluteus_maximus","hamstrings"],
+  lv:"intermediate",
+  i:[
+    "Stand on one leg with the knee soft and the hips level.",
+    "Hinge forward from the hips as the other leg lifts behind you.",
+    "Continue until the torso and the lifted leg are roughly parallel to the floor.",
+    "Reach the arms forward, back along the body or out to the sides, and hold for the prescribed time.",
+    "Lower the leg and repeat on the other side."
+  ],
+  t:[
+    "Keep the lifted hip from opening upwards; both hip points face the floor.",
+    "Flex the lifted foot and press the heel back to keep the leg active.",
+    "Rest the hands on blocks or a wall while you are building the balance."
+  ]
+},
+  "rp_warrior-two":{
+  r:"warrior-two",
+  im:["warrior-two-main"],
+  m:["gluteus_medius","quadriceps"],
+  lv:"intermediate",
+  i:[
+    "Stand wide with the front foot turned out ninety degrees and the back foot slightly in.",
+    "Bend the front knee until it stacks over the ankle and tracks towards the middle toes.",
+    "Open the hips and chest to the side and extend the arms parallel to the floor.",
+    "Hold the position for the prescribed time, gazing over the front hand.",
+    "Straighten the front leg and repeat on the other side."
+  ],
+  t:[
+    "Keep the front knee from drifting inwards; press it towards the little-toe side.",
+    "Stack the shoulders over the hips rather than leaning towards the front leg.",
+    "Shorten the stance if the front thigh cannot get close to parallel."
+  ]
+},
+  "rp_weighted-dips":{
+  r:"weighted-dips",
+  im:["weighted-dips-start","weighted-dips-peak"],
+  m:["pectoralis_major","triceps_brachii"],
+  lv:"advanced",
+  i:[
+    "Attach a plate to a dip belt around your waist so the weight hangs between your legs.",
+    "Grip the parallel dip bars and press yourself up to the top position with your arms locked out and your feet off the floor.",
+    "Lean your torso slightly forward and lower your body by bending your elbows until your shoulders are below them.",
+    "Press back up through your palms until your arms are locked out again, keeping the hanging plate from swinging.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Add weight only once you can do clean bodyweight dips through a full range — small jumps of 2.5–5 kg are enough, since the load stacks on top of your own bodyweight.",
+    "Keep your legs together and your core braced so the plate does not start swinging; a swinging weight throws off the bottom of the rep.",
+    "Keep your shoulders pulled down away from your ears and stop the descent if you feel pinching at the front of the shoulder."
+  ]
+},
+  "m_weighted_pullup":{
+  r:"weighted-pull-up",
+  im:["weighted-pull-up-start","weighted-pull-up-peak"],
+  m:["latissimus_dorsi"],
+  lv:"advanced",
+  i:[
+    "Attach a plate to a dip belt around your waist so the weight hangs between your legs, or hold the load between your feet.",
+    "Grip the pull-up bar with an overhand grip slightly wider than shoulder-width and hang at full arm extension with your legs together.",
+    "Pull your elbows down and back to drive your chest toward the bar until your chin clears it.",
+    "Lower yourself under control back to the full dead hang, keeping tension on your lats and letting the weight settle before the next rep.",
+    "Repeat for the desired number of reps."
+  ],
+  t:[
+    "Add weight only once you can do clean bodyweight pull-ups through a full range — small jumps of 2.5–5 kg are enough, since the load stacks on top of your own bodyweight.",
+    "Keep your legs together and your core braced so the hanging plate does not start swinging; a swinging weight turns the rep into a kip.",
+    "Do not cut the bottom short — return to a full dead hang each rep, and stop the set when your chin stops clearing the bar rather than grinding out partials."
+  ]
+},
+  "rp_weighted-wall-crunch":{
+  r:"weighted-wall-crunch",
+  im:["weighted-wall-crunch-start","weighted-wall-crunch-peak"],
+  m:["rectus_abdominis"],
+  lv:"intermediate",
+  i:[
+    "Lie on your back and park your legs so your hips cannot help: brace your feet against a wall or a box, or hold your legs up with the knees bent.",
+    "Hold a weight against your chest with both hands -- a plate, a dumbbell, or a kettlebell all work.",
+    "Crunch up, lifting your shoulder blades off the floor.",
+    "Lower with control.",
+    "Repeat."
+  ],
+  t:["Exhale as you crunch up and inhale on the way down.","Keep your neck relaxed instead of pulling your head forward.","Press your lower back into the floor throughout the movement."]
+},
+  "db_Wide-Grip_Barbell_Bench_Press":{
+  r:"wide-grip-bench-press",
+  im:["wide-grip-bench-press-start","wide-grip-bench-press-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:["Lie on a flat bench. Grip the barbell wider than shoulder-width.","Lower the bar to mid-chest.","Press back up to full extension.","Repeat."],
+  t:["A wider grip reduces triceps involvement.","Avoid excessive wrist bending."]
+},
+  "m_wide_grip_pullup":{
+  r:"wide-grip-pull-ups",
+  im:["wide-grip-pull-ups-start","wide-grip-pull-ups-peak"],
+  m:["latissimus_dorsi"],
+  lv:"intermediate",
+  i:[
+    "Grip the pull-up bar with an overhand grip wider than shoulder-width.",
+    "Hang with arms fully extended and core braced.",
+    "Pull your chest toward the bar by driving your elbows down.",
+    "Keep your shoulders pulled back as you rise.",
+    "Lower yourself under control to full extension.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Initiate each rep by depressing your shoulder blades before bending the arms.","Avoid kipping or swinging your legs for momentum.","Squeeze the bar firmly and keep your wrists straight."]
+},
+  "m_wide_grip_pushup":{
+  r:"wide-grip-push-ups",
+  im:["wide-grip-push-ups-start","wide-grip-push-ups-peak"],
+  m:["pectoralis_major"],
+  lv:"intermediate",
+  i:[
+    "Start in a high plank with hands wider than shoulder-width.",
+    "Keep your body in a straight line from head to heels.",
+    "Lower your chest toward the floor by bending your elbows.",
+    "Keep your core braced and glutes engaged.",
+    "Press back up until your arms are extended.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your elbows at roughly 45 degrees from your torso.","Maintain a straight line from head to heels.","Lower until your chest is close to the floor."]
+},
+  "m_wide_grip_seated_cable_row":{
+  r:"wide-grip-seated-cable-row",
+  im:["wide-grip-seated-cable-row-start","wide-grip-seated-cable-row-peak"],
+  m:["latissimus_dorsi","rhomboids"],
+  lv:"intermediate",
+  i:[
+    "Sit at a cable row station with feet on the platform.",
+    "Grip a wide bar with an overhand grip.",
+    "Pull the bar toward your upper abdomen, squeezing your shoulder blades.",
+    "Extend your arms back to the starting position with control.",
+    "Repeat."
+  ],
+  t:["Keep your torso upright and avoid rocking back and forth.","Drive your elbows high and wide to target the upper back.","Maintain a slight bend in your knees throughout the set."]
+},
+  "rp_wide-legged-forward-fold":{
+  r:"wide-legged-forward-fold",
+  im:["wide-legged-forward-fold-main"],
+  m:["adductors","hamstrings"],
+  lv:"beginner",
+  i:[
+    "Stand with the feet wide apart and the outer edges parallel.",
+    "Place the hands on the hips, lift the chest and hinge forward from the hip joints.",
+    "Bring the hands to the floor under the shoulders and let the head hang.",
+    "Hold the fold for the prescribed time, shifting the weight slightly into the balls of the feet.",
+    "Bring the hands back to the hips and come up with a flat back."
+  ],
+  t:[
+    "Micro-bend the knees so the fold comes from the hips rather than the lower back.",
+    "Keep the feet parallel; turning them out takes the stretch out of the inner thighs.",
+    "Rest the hands on blocks when the floor is out of reach."
+  ]
+},
+  "m_wide_stance_leg_press":{
+  r:"wide-stance-leg-press",
+  im:["wide-stance-leg-press-start","wide-stance-leg-press-peak"],
+  m:["adductors"],
+  lv:"beginner",
+  i:[
+    "Set the back pad and seat so your lower back remains supported at the bottom of the repetition.",
+    "Place your feet wide on the platform with the toes turned out only as far as the knees can follow comfortably.",
+    "Lower the sled by bending the hips and knees while keeping the knees aligned with the toes and the feet flat.",
+    "Press through the whole foot and extend the hips and knees without forcing the knees into lockout.",
+    "Lower the sled under control and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Use a width and toe angle that your hips can control; wider is not automatically better.",
+    "Keep the knees moving in the same direction as the toes rather than letting them collapse inward.",
+    "Stop the descent before the pelvis rolls under and the lower back loses contact with the pad."
+  ]
+},
+  "rp_worlds-greatest-stretch":{
+  r:"worlds-greatest-stretch",
+  im:["worlds-greatest-stretch-start","worlds-greatest-stretch-peak"],
+  m:["hamstrings","hip_flexors"],
+  lv:"beginner",
+  i:[
+    "Start in a push-up position with your hands under your shoulders and your body in a straight line.",
+    "Step one foot forward, outside the same-side hand, into a deep lunge and keep the back leg straight.",
+    "Keep the hand on the back-leg side planted under your shoulder and sink your hips toward the floor.",
+    "Rotate your chest toward the front leg, lifting the arm on that side up until it points at the ceiling, and follow your hand with your eyes.",
+    "Hold the open position for a breath, then lower your hand back to the floor.",
+    "Step back to the push-up position and repeat on the other side, alternating sides for the planned repetitions."
+  ],
+  t:[
+    "Keep the back knee off the floor and the back leg active so the stretch runs through the front of the hip.",
+    "Rotate from the upper back rather than leaning sideways; the hips stay square and low throughout.",
+    "Move slowly and breathe out as you rotate; the stretch should feel open and controlled, never forced."
+  ]
+},
+  "rp_wrist-curl":{
+  r:"wrist-curl",
+  im:["wrist-curl-start","wrist-curl-peak"],
+  m:["forearm_flexors"],
+  lv:"beginner",
+  i:[
+    "Sit on a bench holding a dumbbell in each hand, forearms resting on your thighs, palms up.",
+    "Let both dumbbells roll down to your fingertips.",
+    "Curl both dumbbells up by flexing your wrists.",
+    "Squeeze at the top, then lower under control.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Keep your forearms pinned to your thighs throughout -- only the wrists move.","Use a lighter load per hand than you would single-arm, since both sides work simultaneously."]
+},
+  "db_Wrist_Roller":{
+  r:"wrist-roller",
+  im:["wrist-roller-start","wrist-roller-peak"],
+  m:["forearm_extensors","forearm_flexors"],
+  lv:"intermediate",
+  i:[
+    "Grip the wrist roller handle with your elbows bent at your sides and your forearms in front of you at waist height.",
+    "Let the weight hang from the cord.",
+    "Roll the handle forward with alternating wrist movements to wind the weight up.",
+    "Keep your elbows at your sides throughout.",
+    "Once fully wound, reverse the rotation to lower the weight.",
+    "Repeat for the desired number of reps."
+  ],
+  t:["Use full wrist rotations rather than small partial turns.","Keep your shoulders relaxed and avoid shrugging as you roll.","Control the unwinding phase instead of letting the weight drop."]
+},
+  "m_zercher_squat":{
+  r:"zercher-squat",
+  im:["zercher-squat-start","zercher-squat-peak"],
+  m:["gluteus_maximus","quadriceps"],
+  lv:"advanced",
+  i:[
+    "Set a barbell in a rack at about waist height, step in and hook it into the crooks of the elbows, with the forearms crossed or the hands clasped in front of the chest.",
+    "Lift the bar out of the rack, step back and stand with the feet about shoulder-width apart.",
+    "Brace the core and keep the chest up and the elbows pressed together.",
+    "Squat down by bending the hips and knees until the thighs are at least parallel to the floor.",
+    "Drive through the middle of the feet to stand back up.",
+    "Repeat for the desired number of repetitions, then re-rack the bar."
+  ],
+  t:[
+    "Wrap the bar in a pad or towel; the elbow crease is sensitive and can bruise.",
+    "Keep the elbows high and together so the bar does not roll toward the hands.",
+    "Keep the torso upright; if the chest drops, lower the load."
+  ]
+},
+  "m_zottman_curl":{
+  r:"zottman-curl",
+  im:["zottman-curl-start","zottman-curl-peak"],
+  m:["biceps_brachii"],
+  lv:"intermediate",
+  i:[
+    "Stand with your feet about hip-width apart, arms extended at your sides, and a dumbbell in each hand with the palms facing forward.",
+    "Keep your upper arms beside your ribs and curl both dumbbells toward your shoulders without swinging the torso.",
+    "At the top, keep the elbows bent and rotate the forearms until the palms face down.",
+    "Lower the dumbbells slowly with the pronated grip until the arms are straight.",
+    "Turn the palms forward again at the bottom and repeat for the desired number of repetitions."
+  ],
+  t:[
+    "Use less weight than for a standard dumbbell curl; the palms-down lowering phase is usually the limiting part.",
+    "Rotate through the forearms while keeping the wrists straight rather than bending them around the handles.",
+    "Keep the elbows close to the ribs and avoid turning the curl into a shoulder swing."
+  ]
+}
+};
+// How-to guides written for IronLog's hand-made exercises
+const EX_GUIDE_EXTRA = {
+  hx_run_1k:{level:"all levels",instructions:["Run 1 km at your planned race pace.","In a race simulation, go straight into the next station without stopping.","Log the distance and your split time."]},
+  hx_run_interval:{level:"all levels",instructions:["Run each rep at the pace the plan gives (easy, moderate or race pace).","Walk or stand for the prescribed rest between reps.","Log each rep as a set: distance and time."]},
+  hx_run_easy:{level:"all levels",instructions:["Run at a conversational pace: you can speak in full sentences.","Keep the effort steady; walk breaks are fine.","Log total distance and time."]},
+  hx_run_tempo:{
+    level:"intermediate",
+    instructions:["Warm up with 5–10 minutes of easy running.","Run the main block 'comfortably hard': you can say a few words, not sentences.","Cool down easy and log distance and time for the tempo block."]
+  },
+  hx_run_long:{level:"all levels",instructions:["Run the full distance at an easy, conversational pace.","Hold back early so the last kilometre feels as controlled as the first.","Log total distance and time."]},
+  hx_burpee_broad_jump:{
+    level:"intermediate",
+    instructions:[
+      "Drop to the floor with your chest touching the ground.",
+      "Push up and jump or step your feet in towards your hands.",
+      "Jump forward with both feet, landing softly with knees bent.",
+      "Repeat straight away and cover the set distance."
+    ]
+  },
+  hx_sandbag_lunge:{
+    level:"intermediate",
+    instructions:[
+      "Rest the sandbag across your upper back and shoulders, held securely.",
+      "Step forward into a lunge until your back knee touches the floor.",
+      "Drive up through the front foot and step the back foot forward into the next lunge.",
+      "Keep your torso upright and the bag supported the whole way."
+    ]
+  },
+  hx_over_bar_burpee:{
+    level:"beginner",
+    instructions:["Stand side-on to a barbell on the floor.","Drop into a burpee with your chest to the floor.","Stand up and jump sideways over the bar with both feet.","Go straight into the next burpee on the other side."]
+  },
+  hx_sandbag_rdl_clean_squat:{
+    level:"intermediate",
+    instructions:[
+      "Stand over the sandbag and hinge at the hips with a flat back to grip it.",
+      "Stand up with it (RDL), then hinge again to just below the knees.",
+      "Drive your hips forward and pull it up onto your chest (clean).",
+      "Squat with the bag held at your chest, stand, and lower it to start the next rep."
+    ]
+  },
+  hx_devil_press:{
+    level:"advanced",
+    instructions:[
+      "Hold a dumbbell in each hand and drop into a burpee, chest to the floor, hands on the dumbbells.",
+      "Jump your feet in and hinge with a flat back, dumbbells between your feet.",
+      "Swing both dumbbells from between your legs to overhead in one movement.",
+      "Lower them under control and repeat."
+    ]
+  },
+  hx_db_squat_press:{
+    level:"beginner",
+    instructions:[
+      "Hold dumbbells at your shoulders, feet shoulder-width apart.",
+      "Squat down until your thighs are about parallel.",
+      "Drive up and press both dumbbells overhead in one movement.",
+      "Lower the dumbbells to your shoulders and go into the next squat."
+    ]
+  },
+  hx_plank_hip_dip:{
+    level:"beginner",
+    instructions:["Start in a forearm plank.","Rotate your hips to lower one hip towards the floor.","Rotate through the middle to dip the other side.","Keep your shoulders over your elbows; each dip counts as a rep."]
+  },
+  hx_plank_pull_through:{
+    level:"intermediate",
+    instructions:["Start in a high plank with a dumbbell beside one hand.","Reach under your body with the opposite hand and drag the dumbbell across.","Switch hands and pull it back.","Keep your hips square and still throughout."]
+  },
+  hx_butterfly_situp:{level:"beginner",instructions:["Lie on your back with the soles of your feet together and knees falling out.","Reach your arms overhead.","Sit up and reach to touch your feet.","Lower back down under control."]},
+  hx_plank_up_down:{
+    level:"intermediate",
+    instructions:["Start in a forearm plank.","Press up onto one hand, then the other, into a high plank.","Lower back to your forearms one arm at a time.","Alternate the leading arm and keep your hips level."]
+  },
+  x_half_kneeling_db_press:{
+    level:"beginner",
+    instructions:[
+      "Kneel on one knee with the other foot flat in front, dumbbell at the shoulder on the kneeling-leg side.",
+      "Squeeze the glute of the kneeling leg and brace your core.",
+      "Press the dumbbell straight overhead without leaning.",
+      "Lower under control; switch sides after the set."
+    ]
+  },
+  x_mobility_session:{level:"all levels",instructions:["Spend 15–20 minutes on the joints your skill work needs: shoulders, wrists, hips.","Move slowly through each range; hold end positions for 20–30 seconds.","Log the total time."]},
+  x_ab_circuit:{level:"beginner",instructions:["Do one round of leg raises, a plank hold and crunches back to back.","Rest briefly, then repeat for the prescribed rounds.","Log each round as a set."]},
+  x_cross_body_lat:{
+    level:"intermediate",
+    instructions:[
+      "Set a cable at shoulder height and grab the handle with the far hand.",
+      "Step back so your arm is stretched across your body.",
+      "Pull your elbow down and back towards your hip in an arc.",
+      "Return slowly to the stretch."
+    ]
+  },
+  x_lateral_shuffle_sprint:{
+    level:"intermediate",
+    instructions:["Start in an athletic stance at one side of the court.","Shuffle sideways as fast as you can without crossing your feet.","Touch the line, change direction and shuffle back.","Log the distance and time."]
+  },
+  x_bayesian_cable_curl:{
+    level:"intermediate",
+    instructions:[
+      "Set a cable to the lowest position and hold the handle in one hand.",
+      "Face away from the stack and step forward until your arm is pulled slightly behind your body.",
+      "Curl the handle up without letting your elbow drift forward.",
+      "Lower slowly back to the full stretch behind your body, then switch arms."
+    ]
+  },
+  x_single_leg_balance:{level:"beginner",instructions:["Stand on one leg with a soft knee.","Hold your balance for the prescribed time.","Progress by closing your eyes or standing on a cushion.","Switch legs."]},
+  tn_ytw_raise:{
+    level:"beginner",
+    instructions:[
+      "Lie face down on an incline bench with light dumbbells or none.",
+      "Raise your arms into a Y, lower; then out to a T, lower; then pull into a W, lower.",
+      "Squeeze your shoulder blades back and down on every rep.",
+      "One Y-T-W sequence counts as one rep."
+    ]
+  },
+  tn_band_er_90flex:{
+    level:"beginner",
+    instructions:[
+      "Anchor a band in front of you between hand and elbow height.",
+      "Raise your arm forward to shoulder height, elbow bent 90°.",
+      "Rotate your forearm up and back, keeping your elbow still.",
+      "Return slowly (about 2 seconds)."
+    ]
+  },
+  tn_band_er_90abd:{
+    level:"intermediate",
+    instructions:[
+      "Anchor a band in front of you at shoulder height.",
+      "Raise your arm out to the side to shoulder height, elbow bent 90°, forearm pointing forward.",
+      "Rotate your forearm up until it points to the ceiling.",
+      "Lower slowly without letting your elbow drop."
+    ]
+  },
+  tn_band_ir_90abd:{
+    level:"intermediate",
+    instructions:[
+      "Anchor a band behind you at shoulder height.",
+      "Raise your arm out to the side to shoulder height, elbow bent 90°, forearm pointing up.",
+      "Rotate your forearm forward and down until it points forward.",
+      "Return slowly to the start."
+    ]
+  },
+  tn_band_d2_flex:{
+    level:"beginner",
+    instructions:[
+      "Anchor a band low on the opposite side of your body.",
+      "Start with your hand across your opposite hip, palm facing in.",
+      "Pull up and across your body, finishing with your arm overhead and out to the side, palm facing forward.",
+      "Return slowly along the same diagonal."
+    ]
+  },
+  tn_band_d2_ext:{
+    level:"beginner",
+    instructions:[
+      "Anchor a band high on the same side as your working arm.",
+      "Start with your arm up and out to the side.",
+      "Pull down and across your body towards the opposite hip, leading with the thumb.",
+      "Return slowly along the same diagonal."
+    ]
+  },
+  tn_band_reverse_throw:{
+    level:"intermediate",
+    instructions:[
+      "Face the band anchor with the band in your hitting hand, arm in a throwing position.",
+      "Let the band pull your arm forward, then resist it on the way back.",
+      "Finish in the cocked throwing position with control.",
+      "This trains the slowing-down muscles at the back of the shoulder."
+    ]
+  },
+  tn_band_forward_throw:{
+    level:"intermediate",
+    instructions:[
+      "Stand with the band anchored behind you, arm in a throwing or serving position.",
+      "Move forward through a throwing motion against the band.",
+      "Return slowly to the cocked position.",
+      "Keep the movement smooth; don't snap at the end."
+    ]
+  },
+  tn_band_wrist_flex_ext:{
+    level:"beginner",
+    instructions:[
+      "Rest your forearm on your thigh or a bench, hand off the edge, band under your foot.",
+      "Curl your wrist up against the band (flexion) for the prescribed reps.",
+      "Turn your palm down and lift the back of the hand (extension).",
+      "Lower slowly on every rep."
+    ]
+  },
+  tn_mb_overhead_throw:{
+    level:"beginner",
+    instructions:["Hold a 2 kg medicine ball overhead with both hands, facing a wall or partner.","Step forward and throw the ball forcefully, like a soccer throw-in.","Catch it or collect it and repeat."]
+  },
+  tn_mb_ear_throw:{
+    level:"intermediate",
+    instructions:["Hold a light medicine ball in one hand beside your ear, elbow up like a serve.","Rotate your trunk and throw the ball forward from your ear.","Catch or collect it and repeat for each arm."]
+  },
+  tn_mb_squat_thrust:{level:"beginner",instructions:["Hold a medicine ball at your chest and squat down.","Drive up explosively and push the ball forward and up from your chest.","Catch it or collect it and reset into the next squat."]},
+  tn_dynamic_warmup:{level:"all levels",instructions:["Do arm circles in both directions.","Add side stretches and trunk rotations.","Finish with forearm rotations (palms up and down) and wrist bends.","About 10 minutes."]},
+  tn_stretch_routine:{
+    level:"all levels",
+    instructions:[
+      "Hold each stretch twice for 15 seconds, just short of discomfort, with about 10 seconds between holds.",
+      "Cover the quads, hamstrings, trunk, lats, chest, triceps and wrist flexors.",
+      "Finish with the sleeper stretch and cross-body shoulder stretch."
+    ]
+  },
+  tn_radial_dev:{
+    level:"beginner",
+    instructions:["Stand holding one end of a light dumbbell or hammer, arm by your side, thumb pointing forward.","Lift the weighted end up and forward by bending at the wrist only.","Lower slowly; keep your forearm still."]
+  },
+  tn_ulnar_dev:{
+    level:"beginner",
+    instructions:["Stand holding one end of a light dumbbell or hammer, arm by your side, weighted end behind you.","Lift the weighted end up and back by bending at the wrist only.","Lower slowly; keep your forearm still."]
+  },
+  tn_ball_dribble:{
+    level:"beginner",
+    instructions:["Dribble a basketball or exercise ball rapidly against the floor for the set time.","Then dribble it against a wall at about eye level.","Keep the ball moving quickly using your wrist and fingers."]
+  },
+  tn_sidelying_er:{
+    level:"beginner",
+    instructions:[
+      "Lie on your side with a towel under your top elbow, elbow bent 90°.",
+      "Hold a light dumbbell with your forearm across your stomach.",
+      "Rotate your forearm up towards the ceiling, keeping your elbow at your side.",
+      "Pause, then lower slowly."
+    ]
+  },
+  tn_prone_ha_er:{
+    level:"intermediate",
+    instructions:["Lie face down on a bench with your arm hanging down.","With your thumb pointing up, raise your arm out to the side, slightly above shoulder level (about 100°).","Hold 2 seconds, then lower slowly."]
+  },
+  tn_prone_row:{
+    level:"beginner",
+    instructions:["Lie face down on a bench with a dumbbell hanging in one hand.","Pull the dumbbell up by bending your elbow towards the ceiling.","Squeeze your shoulder blade back, hold 2 seconds and lower slowly."]
+  },
+  tn_prone_row_er:{
+    level:"intermediate",
+    instructions:[
+      "Lie face down on a bench with a dumbbell hanging in one hand.",
+      "Row the dumbbell up until your elbow is level with the bench and pause.",
+      "Rotate your forearm up so the dumbbell rises towards your ear and hold 2 seconds.",
+      "Reverse the movement slowly."
+    ]
+  },
+  tn_seated_pressup:{
+    level:"beginner",
+    instructions:["Sit on a sturdy chair with your hands on the armrests or seat beside your hips.","Straighten your arms and push down, lifting your body off the seat by pushing your shoulders down.","Hold 2 seconds and lower slowly."]
+  },
+  tn_forearm_supination:{
+    level:"beginner",
+    instructions:["Rest your forearm on a table, hand off the edge, holding a hammer or a dumbbell at one end.","Start palm down, then rotate your forearm until your palm faces up.","Return slowly; keep your elbow still."]
+  },
+  tn_forearm_pronation:{
+    level:"beginner",
+    instructions:["Rest your forearm on a table, hand off the edge, holding a hammer or a dumbbell at one end.","Start palm up, then rotate your forearm until your palm faces down.","Return slowly; keep your elbow still."]
+  },
+  tn_sleeper_stretch:{
+    level:"all levels",
+    instructions:[
+      "Lie on your side with the bottom arm forward at shoulder height, elbow bent 90°.",
+      "Use your top hand to gently press your bottom forearm down towards the floor.",
+      "Stop at a gentle stretch at the back of the shoulder and hold."
+    ]
+  },
+  tn_towel_ir_stretch:{
+    level:"all levels",
+    instructions:["Hold a towel behind your back: top hand over your shoulder, bottom hand behind your waist.","Pull the towel upward with the top hand to stretch the bottom shoulder.","Hold, then switch sides."]
+  },
+  tn_lta_warmup:{
+    level:"all levels",
+    instructions:[
+      "Split-step bounce on the balls of your feet (also your recovery move).",
+      "Jog on the spot, low then high, kicking your heels back.",
+      "Shuffle side to side with bounces; add low-stance trunk rotations with feet facing forward.",
+      "Reverse lunge with a twist, then lateral drives off the outside leg into a rotation, chest up."
+    ]
+  },
+  tn_shadow_gear1:{
+    level:"all levels",
+    instructions:["Hold a racket, a pan or nothing, feet wide and core braced.","Take three quick small hops, then swing a forehand.","Repeat on the backhand side (one- or two-handed).","Keep it light and rhythmic."]
+  },
+  tn_shadow_gear2:{level:"intermediate",instructions:["Take a leap step to the side and plant your outside leg.","Swing as hard as you can using your whole body.","Recover with a bounce and repeat to the other side."]},
+  tn_shadow_gear3:{level:"intermediate",instructions:["Make a big, explosive sideways leap.","Land, load your legs and drive into a full swing.","Bounce to recover and repeat the other way."]},
+  tn_split_squat_rot_jump:{
+    level:"intermediate",
+    instructions:[
+      "Lower into a split squat with both knees at about 90°.",
+      "Rotate your trunk over the front leg (optionally holding a light weight).",
+      "Jump and switch legs, landing heel-to-toe on the new front foot.",
+      "Option: step back and twist instead of jumping."
+    ]
+  },
+  tn_fast_feet_shuffle:{level:"beginner",instructions:["Stay low on the balls of your feet.","Move your feet as fast as you can on the spot or side to side.","Pump your arms."]},
+  tn_plank_shoulder_tap:{
+    level:"beginner",
+    instructions:["Start in a high plank, feet a little wider than hips.","Lift one hand and tap the opposite shoulder.","Alternate sides while keeping your hips still.","Drop to your knees to make it easier."]
+  },
+  tn_squat_jack:{
+    level:"beginner",
+    instructions:["Start with feet together.","Jump your feet wide into a low squat and touch the ground, knees pushed out.","Jump your feet back together.","Option: step side to side instead of jumping."]
+  },
+  tn_low_high_drive:{
+    level:"intermediate",
+    instructions:[
+      "Hold a light weight (book, med ball) with both hands, feet wide.",
+      "Load low to one side, like a low forehand.",
+      "Drive up and across your body to finish high on the other side.",
+      "Control it back down; work both the forehand and backhand sides."
+    ]
+  },
+  tn_lta_cooldown:{level:"all levels",instructions:["Stretch your hamstrings, calves and shoulders.","Hold each stretch for 20–30 seconds.","To lengthen the workout, repeat the circuit before you stretch."]}
+};
+// Old program exercise ids (pre-v4.9.0) → library ids. Used to fix program data and saved history.
+const LEGACY_EX = {
+  squat:"m_barbell_back_squat",
+  bench_press:"m_flat_barbell_bench_press",
+  barbell_row:"m_barbell_row",
+  overhead_press:"m_barbell_overhead_press",
+  deadlift:"m_deadlift",
+  lat_pulldown:"m_lat_pulldown",
+  leg_press:"m_leg_press",
+  pull_up_chinup:"m_pullup",
+  face_pull:"m_face_pull",
+  incline_dumbbell_press:"m_incline_dumbbell_bench_press",
+  cable_fly:"m_cable_crossover",
+  lateral_raise:"m_dumbbell_lateral_raise",
+  overhead_tricep_ext:"m_overhead_cable_tricep_extension",
+  tricep_pushdown:"m_tricep_pushdown",
+  seated_cable_row:"m_seated_cable_row",
+  hammer_curl:"m_hammer_curl",
+  dumbbell_curl:"m_dumbbell_curl",
+  romanian_deadlift:"m_romanian_deadlift",
+  leg_curl:"m_leg_curl",
+  calf_raise:"m_standing_calf_raise",
+  skull_crusher:"m_skull_crusher",
+  barbell_curl:"m_barbell_curl",
+  leg_extension:"m_leg_extension",
+  chest_flye:"m_flat_dumbbell_fly",
+  bulgarian_split_squat:"m_bulgarian_split_squat",
+  hip_thrust:"m_barbell_hip_thrust",
+  flat_dumbbell_press:"m_flat_dumbbell_bench_press",
+  front_squat:"m_barbell_front_squat",
+  hack_squat:"m_hack_squat",
+  dumbbell_row:"m_single_arm_dumbbell_row",
+  push_up:"m_pushup",
+  ab_wheel:"m_ab_wheel_rollout",
+  dips:"m_dip",
+  weighted_pullup:"m_weighted_pullup",
+  rack_pull:"m_rack_pull",
+  dip:"m_dip",
+  incline_dumbbell_curl:"m_incline_dumbbell_curl",
+  barbell_hip_thrust:"m_barbell_hip_thrust",
+  walking_lunge:"m_walking_lunge",
+  plank:"m_plank",
+  cable_pull_through:"m_cable_pull_through",
+  side_lying_hip_abduction:"m_side_lying_hip_abduction",
+  step_up:"m_dumbbell_step_up",
+  clamshell:"m_resistance_band_clamshell",
+  low_incline_press:"m_incline_dumbbell_bench_press",
+  nordic_curl:"m_nordic_curl",
+  cable_lateral_raise:"m_cable_lateral_raise",
+  lateral_band_walk:"rp_banded-lateral-walk",
+  arnold_press:"m_arnold_press",
+  chest_supported_row:"m_chest_supported_dumbbell_row",
+  cable_rear_delt_fly:"m_cable_rear_delt_fly",
+  push_up_progression:"m_pushup",
+  row_progression:"m_inverted_row",
+  squat_progression:"m_bodyweight_squat",
+  dip_progression:"m_dip",
+  hinge_progression:"m_good_morning",
+  pike_pushup_progression:"m_pike_pushup",
+  pullup_progression:"m_pullup",
+  lunge_progression:"m_lunge",
+  pushup_variation:"db_Decline_Push-Up",
+  row_variation:"m_inverted_row",
+  hollow_body_hold:"m_hollow_body_hold",
+  wall_handstand:"m_handstand",
+  l_sit:"m_lsit",
+  muscle_up_progression:"m_muscleup",
+  bicep_curl_progression:"m_chinup",
+  single_leg_progression:"m_pistol_squat",
+  hip_hinge:"m_single_leg_romanian_deadlift",
+  plank_progression:"m_plank",
+  handstand_practice:"m_freestanding_handstand",
+  planche_lean:"rp_planche-lean-floor",
+  mobility_work:"x_mobility_session",
+  goblet_squat:"m_goblet_squat",
+  dumbbell_bench_press:"m_flat_dumbbell_bench_press",
+  dumbbell_shoulder_press:"m_seated_dumbbell_overhead_press",
+  dumbbell_pullover:"m_dumbbell_pullover",
+  single_arm_row:"m_single_arm_dumbbell_row",
+  ab_circuit:"x_ab_circuit",
+  rdl:"m_romanian_deadlift",
+  db_bench:"m_flat_dumbbell_bench_press",
+  db_row:"m_single_arm_dumbbell_row",
+  ytw_raise:"tn_ytw_raise",
+  pallof_press:"m_pallof_press",
+  box_jump:"m_box_jump",
+  lateral_bound:"m_lateral_bound",
+  med_ball_rotational:"rp_medicine-ball-side-throw",
+  bulgarian_split:"m_bulgarian_split_squat",
+  rotator_cuff_er:"db_External_Rotation_with_Band",
+  db_shoulder_press:"m_seated_dumbbell_overhead_press",
+  external_rotation:"m_external_rotation",
+  pullup:"m_pullup",
+  cable_reverse_flye:"m_cable_rear_delt_fly",
+  wrist_curl:"m_wrist_curl",
+  reverse_ez_curl:"m_reverse_curl",
+  depth_jump:"m_depth_jump",
+  db_rdl:"m_dumbbell_romanian_deadlift",
+  copenhagen_adduction:"rp_copenhagen-plank",
+  single_leg_balance:"x_single_leg_balance",
+  cable_woodchop:"db_Standing_Cable_Wood_Chop",
+  cable_flye:"m_cable_crossover",
+  pendlay_row:"m_pendlay_row",
+  cross_body_lat:"x_cross_body_lat",
+  db_curl:"m_dumbbell_curl",
+  agility_ladder:"m_agility_ladder",
+  sprint_lateral:"x_lateral_shuffle_sprint",
+  helms_row:"m_chest_supported_dumbbell_row",
+  db_hip_thrust:"m_dumbbell_hip_thrust",
+  cable_hip_abduction:"m_cable_hip_abduction",
+  glute_ham_raise:"m_glute_ham_raise",
+  dip_chest:"m_weighted_chest_dip",
+  cable_row:"m_seated_cable_row",
+  cable_crunch:"m_cable_crunch",
+  db_lateral_raise:"m_dumbbell_lateral_raise",
+  preacher_curl:"db_Preacher_Curl",
+  bayesian_curl:"x_bayesian_cable_curl",
+  pushup_bw:"m_pushup",
+  pike_pushup:"m_pike_pushup",
+  dip_bw:"m_dip",
+  inverted_row:"m_inverted_row",
+  pullup_bw:"m_pullup",
+  pistol_squat:"m_pistol_squat",
+  hanging_leg_raise:"m_hanging_leg_raise",
+  handstand:"m_handstand",
+  muscle_up:"m_muscleup"
+};
 
-const getN = (id) => ALL_EX.find(e=>e.id===id)?.name || id;
-const CATS = [...new Set(ALL_EX.map(e=>e.cat))];
+
+
+// ── Exercise lookup & logging helpers (v4.9.0) ───────────
+const APP_VERSION = "4.9.1";
+const EX_BY_ID = Object.fromEntries(ALL_EX.map(e=>[e.id,e]));
+const EX_BY_NAME = Object.fromEntries(ALL_EX.map(e=>[e.name.toLowerCase(),e]));
+const getEx = (id) => (id && (EX_BY_ID[id] || EX_BY_ID[LEGACY_EX[id]])) || null;
+const getN = (id) => getEx(id)?.name || id;
+const EX_CATS = ["chest","back","shoulders","legs","glutes","arms","core","athletic","calisthenics","hyrox","cardio","mobility"];
+
+// What gets logged for an exercise: weight × reps, distance + time, reps + time, or time only
+const TRACKS = ["strength","dist","reps_time","time"];
+const TRACK_LABEL = {strength:"W×R",dist:"Dist",reps_time:"Reps+T",time:"Time"};
+function inferTrack(ex){
+  if(!ex) return "strength";
+  if(ex.track) return ex.track;
+  const n=(ex.name||"").toLowerCase();
+  if(ex.cat==="mobility") return "time";
+  if(/sandbag lunge/.test(n)) return "dist";
+  if(/lunge/.test(n)) return "strength";
+  if(/\bhold\b|dead hang|\bhang$|wall sit|l-sit|\bpose\b|stretch/.test(n)) return "time";
+  if(/plank/.test(n)) return /dips?\b|raises?\b|lifts?\b|tucks?\b|push.?up|to plank|up.?downs?\b|jacks?\b|walk|row\b|reach|taps?\b|pull.?through/.test(n)?"strength":"time";
+  if(/run release/.test(n)) return "strength";
+  if(/\b(run|running|jog|jogging|treadmill|rowing machine|rower|skierg|ski erg|cycling|stationary bike|elliptical|sprint|sprints)\b|air bike \(fan/.test(n)) return "dist";
+  if(/\bcarry\b|farmer'?s? walk|sled push|sled pull|sled drag|prowler/.test(n)) return "dist";
+  if(/stair|battle rope|jumping jack|high knees|heel flick|jump rope|skipping/.test(n)) return "time";
+  return "strength";
+}
+const exTrack = (ex) => TRACKS.includes(ex?.track) ? ex.track : inferTrack(ex);
+function exLoad(ex){
+  if(!ex) return false;
+  if(ex.load!=null) return !!ex.load;
+  return /sled|carry|farmer|sandbag|wall ball|weighted|dumbbell|kettlebell|barbell|vest/.test((ex.name||"").toLowerCase());
+}
+function modeFromSets(sets){
+  const s=sets||[];
+  if(s.some(x=>x&&parseFloat(x.d)>0)) return "dist";
+  if(s.some(x=>x&&x.t)) return s.some(x=>x&&x.r)?"reps_time":"time";
+  return "strength";
+}
+const TRACK_COLOR = {strength:"#94a3b8",dist:"#38bdf8",reps_time:"#a78bfa",time:"#4ade80"};
+const blankSet = () => ({w:"",r:"",rpe:"",rir:"",d:"",t:"",done:false});
+// Logger entry for an exercise picked from the library (free workout)
+function newLogEx(ex){
+  const mode=exTrack(ex), str=mode==="strength";
+  return {uid:Date.now()+Math.random(), id:ex.id, name:ex.name, mode, load:exLoad(ex),
+    tSets:str?"3":"", tReps:str?"8-12":"", tRpe:str?"8":"", tRir:str?"2":"", tRest:str?"90 sec":"", notes:"",
+    sets:[blankSet()]};
+}
+// Logger entry for a program exercise: targets from the program, distance/time targets as placeholders
+function progLogEx(ex){
+  const lib=getEx(ex.id), reps=String(ex.reps??"");
+  let mode=TRACKS.includes(ex.track)?ex.track:(ex.dist?"dist":exTrack(lib));
+  if(!ex.track&&!ex.dist){
+    // the program's own target wins: "20-40 sec hold" is timed, "10-12/side" is reps
+    if(mode==="strength"&&/^\s*[~≈]?\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:s|sec|secs|seconds|min|mins|minutes)\b/i.test(reps)&&!/\breps?\b/i.test(reps)) mode="time";
+    else if(mode==="time"&&/^\s*\d+(?:\s*[–-]\s*\d+)?\s*(?:\/\s*(?:side|leg|arm))?\s*$/i.test(reps)) mode="strength";
+  }
+  const n=parseInt(String(ex.sets))||3;
+  return {uid:Date.now()+Math.random(), id:lib?.id||ex.id, name:getN(ex.id), mode, load:exLoad(lib),
+    tDist:ex.dist||parseTargetDist(reps)||"", tTime:parseTargetTime(reps),
+    tSets:String(ex.sets??""), tReps:ex.reps??"", tRpe:ex.rpe??"", tRir:ex.rir??"", tRest:ex.rest??"", notes:ex.notes||"",
+    sets:Array.from({length:n},()=>blankSet())};
+}
+// ── Weight entry (v4.9.1) ─────────────────────────────────
+// Saved weights are always lb. In the logger a set keeps three extra fields:
+//   w   – the text in the box, in unit wu (always the current unit)
+//   wIn – the value as typed (or as stored), in unit uIn
+// Boxes are converted for display when the unit changes; saving converts wIn to lb,
+// so values are never re-rounded and an untouched value is written back exactly.
+const KG_PER_LB = 0.45359237;
+const roundQ = (v) => Math.round(v*4)/4;
+function setInUnit(st,unit){
+  if(!st||st.w===""||st.w==null) return st;
+  if(!st.uIn) return {...st,wIn:String(st.w),uIn:unit,wu:unit};   // untagged (older draft): typed in the unit now shown
+  if(st.uIn===unit) return {...st,w:String(st.wIn),wu:unit};
+  const n=parseFloat(st.wIn); if(!isFinite(n)) return {...st,wu:unit};
+  return {...st,w:String(roundQ(unit==="kg"?n*KG_PER_LB:n/KG_PER_LB)),wu:unit};
+}
+// a saved set opened for editing: stored lb is the source; the box shows the current unit
+function fromStoredSet(st,unit){
+  if(!st||st.w===""||st.w==null) return {...st};
+  return {...st,wIn:String(st.w),uIn:"lb",wu:unit,w:unit==="kg"?String(dispW(st.w,"kg")):String(st.w)};
+}
+// On save: weight to lb, tidy the time, and a ticked set with no distance/time typed takes the target
+function finalizeSet(s,ex,unit){
+  const o={...s}, m=ex.mode||"strength";
+  if(o.w!==""&&o.w!=null){
+    const src=o.uIn?o.wIn:o.w, su=o.uIn||unit||"lb", n=parseFloat(src);
+    if(isFinite(n)) o.w=su==="kg"?String(Math.round(n/KG_PER_LB*100)/100):String(src);
+  }
+  delete o.wIn; delete o.uIn; delete o.wu;
+  if(o.t) o.t=normDur(o.t);
+  if(m==="dist"&&!o.d&&ex.tDist&&(o.t||o.done)) o.d=String(ex.tDist);
+  if(m!=="strength"&&!o.t&&ex.tTime&&o.done) o.t=fmtDur(ex.tTime);
+  return o;
+}
+
+// How-to content: RepDB (images, muscles, tips) first, then free-exercise-db, then IronLog's own notes
+const hasGuide = (id) => { const k=LEGACY_EX[id]||id; return !!(k&&(REPDB[k]||EX_INSTRUCTIONS[k]||EX_GUIDE_EXTRA[k])); };
+function exGuide(id){
+  const k=LEGACY_EX[id]||id; if(!k) return null;
+  const rp=REPDB[k], base=EX_INSTRUCTIONS[k], extra=EX_GUIDE_EXTRA[k];
+  if(!rp&&!base&&!extra) return null;
+  return {
+    level:(rp&&rp.lv)||(base&&base.level)||(extra&&extra.level)||"",
+    instructions:(rp&&rp.i&&rp.i.length?rp.i:null)||(base&&base.instructions)||(extra&&extra.instructions)||[],
+    tips:(rp&&rp.t)||[],
+    muscles:(rp&&rp.m)||[],
+    images:rp?(rp.im||[]).map(n=>REPDB_IMG+n+".webp"):[],
+    repdb:!!rp,
+  };
+}
+
+// Time entry: digits only ("435" → 4:35, "45" → 0:45, "12000" → 1:20:00) or m:ss / h:mm:ss
+function parseDur(v){
+  if(v==null) return null;
+  const s=String(v).trim(); if(!s) return null;
+  if(s.includes(":")){
+    const p=s.split(":").map(x=>x.trim()===""?0:Number(x));
+    if(p.length>3||p.some(x=>!isFinite(x)||x<0)) return null;
+    return Math.round(p.reduce((a,x)=>a*60+x,0));
+  }
+  const d=s.replace(/\D/g,""); if(!d) return null;
+  if(d.length<=2) return Number(d);
+  const sec=Number(d.slice(-2)), rest=d.slice(0,-2);
+  if(rest.length<=2) return Number(rest)*60+sec;
+  return Number(rest.slice(0,-2))*3600+Number(rest.slice(-2))*60+sec;
+}
+function fmtDur(sec){
+  if(sec==null||!isFinite(sec)) return "";
+  sec=Math.round(sec);
+  const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;
+}
+function normDur(v){ const s=String(v??"").trim(); if(!s) return ""; const sec=parseDur(s); return sec==null?s:fmtDur(sec); }
+function parseTargetTime(reps){
+  if(!reps) return null;
+  const t=String(reps).toLowerCase().trim().replace(/^[~≈]\s*/,"");
+  let m=t.match(/^(\d+(?:\.\d+)?)\s*(?:s|sec|secs|second|seconds)\b/); if(m) return Math.round(parseFloat(m[1]));
+  m=t.match(/^(\d+(?:\.\d+)?)\s*(?:min|mins|minute|minutes)\b/); if(m) return Math.round(parseFloat(m[1])*60);
+  m=t.match(/^(\d+):(\d{2})$/); if(m) return Number(m[1])*60+Number(m[2]);
+  return null;
+}
+function parseTargetDist(reps){
+  const m=String(reps||"").trim().match(/^([\d,]+(?:\.\d+)?)\s*(m|km)\b/i);
+  if(!m) return null;
+  const v=parseFloat(m[1].replace(/,/g,""));
+  return m[2].toLowerCase()==="km"?v*1000:v;
+}
+function fmtDist(m){
+  const n=parseFloat(m); if(!(n>0)) return "";
+  return n>=1000?`${Math.round(n/10)/100} km`:`${Math.round(n*10)/10} m`;
+}
+// Pace for runs, rows, ski and bikes: /500m for SkiErg and rowing, /km otherwise
+function paceStr(d,t,name){
+  const dist=parseFloat(d), sec=parseDur(t);
+  if(!(dist>0)||!(sec>0)) return "";
+  const n=(name||"").toLowerCase();
+  if(/ski|row/.test(n)) return `${fmtDur(sec/(dist/500))} /500m`;
+  if(/run|jog|treadmill|sprint|bike|cycl|elliptical/.test(n)) return `${fmtDur(sec/(dist/1000))} /km`;
+  return "";
+}
+// One logged set as text, whatever was recorded (weight, reps, distance, time)
+function fmtSet(st,unit,name){
+  if(!st) return "";
+  const W=st.w!==""&&st.w!=null&&parseFloat(st.w)?`${dispW(st.w,unit)}${wLabel(unit)}`:"";
+  const R=st.r!==""&&st.r!=null?String(st.r):"";
+  const D=fmtDist(st.d);
+  const T=st.t?String(st.t):"";
+  if(!D&&!T){ if(W&&R) return `${W} × ${R}`; return W||R; }
+  const parts=[W,R?`${R} reps`:"",D,T].filter(Boolean);
+  const pace=D&&T?paceStr(st.d,st.t,name):"";
+  return parts.join(" · ")+(pace?` (${pace})`:"");
+}
+function fmtVol(v,unit){ return `${Math.round(unit==="lb"?v:v*0.453592).toLocaleString()} ${wLabel(unit)}`; }
+// Most recent session that logged anything for this exercise (used for non-strength modes)
+function getLastPerf(exName, allSessions){
+  const key=(exName||"").toLowerCase().trim();
+  for(const s of [...allSessions].sort((a,b)=>new Date(b.date)-new Date(a.date))){
+    const ex=s.exercises?.find(e=>(e.name||"").toLowerCase().trim()===key);
+    if(ex){
+      const sets=(ex.sets||[]).filter(st=>st.w||st.r||st.d||st.t);
+      if(sets.length) return {exName,sessionName:s.name,date:s.date,sets,mode:ex.mode||modeFromSets(sets)};
+    }
+  }
+  return null;
+}
+
+// ── Program weeks ─────────────────────────────────────────
+const progWeekCount = (prog) => prog?.weekPlan ? prog.weekPlan.length : (prog?.weeks||null);
+function progWeek(prog,wk){
+  if(!prog) return {week:1,sched:null,workouts:{}};
+  if(!prog.weekPlan) return {week:wk||1,label:null,note:null,sched:prog.sched||null,workouts:prog.workouts||{}};
+  const n=prog.weekPlan.length;
+  const wp=prog.weekPlan[Math.max(1,Math.min(n,wk||1))-1];
+  const workouts=wp.workouts||(prog.weekTemplates&&prog.weekTemplates[wp.tpl]?.workouts)||{};
+  return {...wp,workouts};
+}
+// Workouts to offer for a week: in schedule order (so a rest day in a final week drops that workout)
+function weekWorkoutNames(prog,pw){
+  const all=Object.keys(pw.workouts||{});
+  if(!prog?.weekPlan||!pw.sched) return all;
+  const order=[...new Set(pw.sched.filter(x=>x!=="Rest"&&pw.workouts[x]))];
+  return order.length?order:all;
+}
+function currentProgWeek(prog,activeProg){
+  const n=progWeekCount(prog); if(!n) return 1;
+  if(!activeProg||activeProg.id!==prog.id||!activeProg.startDate) return 1;
+  const a=new Date(activeProg.startDate); a.setHours(0,0,0,0);
+  const b=new Date(); b.setHours(0,0,0,0);
+  const w=Math.floor(Math.round((b-a)/86400000)/7)+1;
+  return Math.max(1,Math.min(n,w));
+}
+
+// ── HYROX 2026/27 Singles standards (official rulebook) ──
+const HX_RULEBOOK = "https://hyroxbenelux.com/wp-content/uploads/2026/06/26_27_HYROX_RulebookSingles_EN_FINAL.pdf";
+const HX_DIVS = [
+  {id:"women_open",label:"Women Open",short:"WO"},
+  {id:"women_pro",label:"Women Pro",short:"WP"},
+  {id:"men_open",label:"Men Open",short:"MO"},
+  {id:"men_pro",label:"Men Pro",short:"MP"},
+];
+// kg arrays follow HX_DIVS order: women open, women pro, men open, men pro
+const HX_STATIONS = [
+  {n:1,name:"SkiErg",dist:"1,000 m",note:"Damper preset at 6"},
+  {n:2,name:"Sled Push",dist:"50 m (4 × 12.5 m)",kg:[102,152,152,202],note:"Includes the sled"},
+  {n:3,name:"Sled Pull",dist:"50 m",kg:[78,103,103,153],note:"Includes the sled"},
+  {n:4,name:"Burpee Broad Jumps",dist:"80 m"},
+  {n:5,name:"Rowing",dist:"1,000 m",note:"Damper 6, footplate 4"},
+  {n:6,name:"Farmers Carry",dist:"200 m",kg:[16,24,24,32],per:"2 × ",note:"Per hand"},
+  {n:7,name:"Sandbag Lunges",dist:"100 m",kg:[10,20,20,30]},
+  {n:8,name:"Wall Balls",dist:"100 reps",kg:[4,6,6,9],h:[2.7,2.7,3,3]},
+];
+const HX_BY_EX = {"rp_ski-erg":0,m_sled_push:1,m_sled_pull:2,hx_burpee_broad_jump:3,"rp_rowing-machine":4,m_farmer_carry:5,m_farmers_walk:5,hx_sandbag_lunge:6,"rp_wall-ball":7};
+function fmtKg(kg,unit){ return unit==="kg"?`${kg} kg`:`${Math.round(kg*2.20462)} lb (${kg} kg)`; }
+function hxLoad(st,div,unit){
+  const i=HX_DIVS.findIndex(d=>d.id===div);
+  if(i<0||!st.kg) return "";
+  const h=st.h?` @ ${st.h[i].toFixed(2)} m`:"";
+  return `${st.per||""}${fmtKg(st.kg[i],unit)}${h}`;
+}
+function getHxDiv(){ try{ const v=localStorage.getItem("il_hx_div"); return HX_DIVS.some(d=>d.id===v)?v:null; }catch{ return null; } }
+function setHxDiv(v){ try{ localStorage.setItem("il_hx_div",v); }catch{} }
+
+// One-time v4.9 history fix: v4.8 program sessions saved raw exercise ids (e.g. "bench_press") as names
+function migrateExList(exs){
+  if(!Array.isArray(exs)) return exs;
+  return exs.map(ex=>{
+    if(!ex||typeof ex.name!=="string") return ex;
+    const id=LEGACY_EX[ex.name]||(EX_BY_ID[ex.name]?ex.name:null);
+    return id&&EX_BY_ID[id]?{...ex,id,name:EX_BY_ID[id].name}:ex;
+  });
+}
+const migrateSession = (s) => (s&&s.workoutName&&Array.isArray(s.exercises)) ? {...s,exercises:migrateExList(s.exercises)} : s;
+function rebuildPRs(sessions,oldPRs){
+  let prs={};
+  [...sessions].sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(s=>{
+    const {updated,newPRs}=detectNewPRs(s,prs);
+    newPRs.forEach(p=>{ updated[p.name]={...updated[p.name],sessionName:s.name}; });
+    prs=updated;
+  });
+  // keep older records whose sessions are gone, renaming raw-id keys
+  Object.entries(oldPRs||{}).forEach(([k,v])=>{
+    const id=LEGACY_EX[k]; const key=id&&EX_BY_ID[id]?EX_BY_ID[id].name:k;
+    if(v&&typeof v.e1rm==="number"&&(!prs[key]||v.e1rm>prs[key].e1rm)) prs[key]={...v,name:key};
+  });
+  return prs;
+}
 
 const PROGRAMS = [
-
-// ══════════════════════════════════════════════════════════════
-// BEGINNER STRENGTH (3 programs)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"stronglifts_5x5", name:"StrongLifts 5×5", cat:"beginner_strength", emoji:"🏋️",
-  days:3, weeks:12, level:"Beginner", source:"Mehdi / StrongLifts",
-  tagline:"The gold-standard beginner barbell program. Add weight every session.",
-  desc:"Alternate Workout A and B, three times per week with a rest day between. Add 5 lb to upper body lifts and 10 lb to lower body lifts every session. When you fail to complete 5×5, retry twice, then deload 10%.",
-  goals:["Fast strength gains","Master the big 5 lifts","Build a foundation","Add weight every session"],
-  progression:"Linear — +5 lb upper / +10 lb lower per session. Deload 10% after 3 consecutive failures.",
-  equipment:"Barbell, squat rack, bench",
-  sched:["Workout A","Rest","Workout B","Rest","Workout A","Rest","Rest"],
-  workouts:{
-    "Workout A":{focus:"Squat · Bench · Barbell Row",exs:[
-      {id:"squat",sets:5,reps:"5",rest:"3-5 min",notes:"5×5 every session. Core lift."},
-      {id:"bench_press",sets:5,reps:"5",rest:"3-5 min",notes:"Alternate with OHP each session"},
-      {id:"barbell_row",sets:5,reps:"5",rest:"3-5 min",notes:"Pendlay or Yates style"},
-    ]},
-    "Workout B":{focus:"Squat · Overhead Press · Deadlift",exs:[
-      {id:"squat",sets:5,reps:"5",rest:"3-5 min",notes:"Same weight as last session"},
-      {id:"overhead_press",sets:5,reps:"5",rest:"3-5 min",notes:"Alternate with bench each session"},
-      {id:"deadlift",sets:1,reps:"5",rest:"5 min",notes:"1×5 — heavy single top set"},
-    ]},
+  {
+    id:"stronglifts_5x5",
+    name:"StrongLifts 5×5",
+    cat:"beginner_strength",
+    emoji:"🏋️",
+    days:3,
+    weeks:12,
+    level:"Beginner",
+    source:"Mehdi / StrongLifts",
+    tagline:"The gold-standard beginner barbell program. Add weight every session.",
+    desc:"Alternate Workout A and B, three times per week with a rest day between. Add 5 lb to upper body lifts and 10 lb to lower body lifts every session. When you fail to complete 5×5, retry twice, then deload 10%.",
+    goals:["Fast strength gains","Master the big 5 lifts","Build a foundation","Add weight every session"],
+    progression:"Linear — +5 lb upper / +10 lb lower per session. Deload 10% after 3 consecutive failures.",
+    equipment:"Barbell, squat rack, bench",
+    sched:["Workout A","Rest","Workout B","Rest","Workout A","Rest","Rest"],
+    workouts:{
+      "Workout A":{
+        focus:"Squat · Bench · Barbell Row",
+        exs:[
+          {id:"m_barbell_back_squat",sets:5,reps:"5",rest:"3-5 min",notes:"5×5 every session. Core lift."},
+          {id:"m_flat_barbell_bench_press",sets:5,reps:"5",rest:"3-5 min",notes:"Alternate with OHP each session"},
+          {id:"m_barbell_row",sets:5,reps:"5",rest:"3-5 min",notes:"Pendlay or Yates style"}
+        ]
+      },
+      "Workout B":{
+        focus:"Squat · Overhead Press · Deadlift",
+        exs:[
+          {id:"m_barbell_back_squat",sets:5,reps:"5",rest:"3-5 min",notes:"Same weight as last session"},
+          {id:"m_barbell_overhead_press",sets:5,reps:"5",rest:"3-5 min",notes:"Alternate with bench each session"},
+          {id:"m_deadlift",sets:1,reps:"5",rest:"5 min",notes:"1×5 — heavy single top set"}
+        ]
+      }
+    },
+    url:"https://stronglifts.com/stronglifts-5x5/workout-program/"
+  },
+  {
+    id:"gzclp_3day",
+    name:"GZCLP",
+    cat:"beginner_strength",
+    emoji:"⚙️",
+    days:3,
+    weeks:12,
+    level:"Beginner",
+    source:"Cody LeFever (u/gzcl)",
+    tagline:"Higher volume than StrongLifts. Teaches the T1/T2/T3 tier system.",
+    desc:"Three tiers: T1 = heavy compound (5×3 AMRAP), T2 = secondary compound (3×10 AMRAP), T3 = isolation (2-3×15+). Rotate 4 workouts (A1→A2→B1→B2) across 3 training days. Add weight after completing target reps; if you fail 3 stages, reset to 85% of last successful T1 weight.",
+    goals:["Strength + muscle","Learn tier-based training","Compound lift mastery","Higher volume than SS/SL"],
+    progression:"T1: +5 lb after completing all reps (Stage 1: 5×3, Stage 2: 6×2, Stage 3: 10×1). T2: +5-10 lb after completing AMRAP at top rep range.",
+    equipment:"Barbell, squat rack, bench",
+    sched:["A1","Rest","A2","Rest","B1","Rest","Rest"],
+    workouts:{
+      "Workout A1":{
+        focus:"Squat T1 · OHP T2 · Lat Pulldown T3",
+        exs:[
+          {id:"m_barbell_back_squat",sets:"5",reps:"3 (last set AMRAP)",rest:"3-5 min",notes:"T1 — 85% of 5RM. Last set max reps."},
+          {id:"m_barbell_overhead_press",sets:"3",reps:"10 (last set AMRAP)",rest:"2-3 min",notes:"T2 — moderate weight, high reps"},
+          {id:"m_lat_pulldown",sets:"3",reps:"15+",rest:"90 sec",notes:"T3 — pump work, 3 sets"}
+        ]
+      },
+      "Workout A2":{
+        focus:"Squat T1 · OHP T2 · Lat Pulldown T3",
+        exs:[
+          {id:"m_barbell_back_squat",sets:"6",reps:"2 (if failed A1 stage)",rest:"3-5 min",notes:"T1 — progress to Stage 2 if needed"},
+          {id:"m_barbell_overhead_press",sets:"3",reps:"10 (last AMRAP)",rest:"2-3 min",notes:"T2 — add weight if hit top reps"},
+          {id:"m_lat_pulldown",sets:"3",reps:"15+",rest:"90 sec",notes:"T3"}
+        ]
+      },
+      "Workout B1":{
+        focus:"Bench T1 · Deadlift T2 · Leg Press T3",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:"5",reps:"3 (last set AMRAP)",rest:"3-5 min",notes:"T1 — same progression as squat"},
+          {id:"m_deadlift",sets:"3",reps:"10 (last AMRAP)",rest:"3 min",notes:"T2 — 60% of 1RM start"},
+          {id:"m_leg_press",sets:"3",reps:"15+",rest:"90 sec",notes:"T3 — quad pump"}
+        ]
+      },
+      "Workout B2":{
+        focus:"Bench T1 · Deadlift T2 · Leg Press T3",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:"6",reps:"2 (if failed B1 stage)",rest:"3-5 min",notes:"T1 — progress if needed"},
+          {id:"m_deadlift",sets:"3",reps:"10 (last AMRAP)",rest:"3 min",notes:"T2"},
+          {id:"m_leg_press",sets:"3",reps:"15+",rest:"90 sec",notes:"T3"}
+        ]
+      }
+    },
+    url:"https://thefitness.wiki/routines/gzclp/"
+  },
+  {
+    id:"reddit_bbr",
+    name:"Reddit Basic Beginner",
+    cat:"beginner_strength",
+    emoji:"🔰",
+    days:3,
+    weeks:12,
+    level:"Beginner",
+    source:"r/Fitness Wiki",
+    tagline:"r/Fitness recommended first program. Simpler than SS, more balanced than SL.",
+    desc:"3-day full-body A/B rotation. Squats every session, bench/OHP and row/pull alternating. AMRAP last sets for progress monitoring. Accessory work included for shoulder health and arm balance. Add 5 lb per session to compounds.",
+    goals:["Beginner-friendly","Balanced full body","AMRAP-guided progress","Faster than SS to intermediate"],
+    progression:"+5 lb per session upper, +10 lb lower. If AMRAP last set < 5 reps for 3 sessions, deload 10%.",
+    equipment:"Barbell, squat rack, bench, pull-up bar",
+    sched:["Workout A","Rest","Workout B","Rest","Workout A","Rest","Rest"],
+    workouts:{
+      "Workout A":{
+        focus:"Squat · Bench · Row",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Last set AMRAP — track your reps"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5+",rest:"3 min",notes:"Last set AMRAP"},
+          {id:"m_barbell_row",sets:3,reps:"5+",rest:"3 min",notes:"Pendlay Row preferred"},
+          {id:"m_pullup",sets:3,reps:"max",rest:"2 min",notes:"Or lat pulldown if can't do pull-ups yet"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health — every session"}
+        ]
+      },
+      "Workout B":{
+        focus:"Squat · OHP · Deadlift",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Last set AMRAP"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"5+",rest:"3 min",notes:"Last set AMRAP"},
+          {id:"m_deadlift",sets:1,reps:"5+",rest:"5 min",notes:"1 heavy set — AMRAP your last"},
+          {id:"m_pullup",sets:3,reps:"max",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Every session"}
+        ]
+      }
+    },
+    url:"https://thefitness.wiki/routines/r-fitness-basic-beginner-routine/"
+  },
+  {
+    id:"reddit_ppl_6day",
+    name:"Reddit PPL (6-Day)",
+    cat:"ppl",
+    emoji:"🔄",
+    days:6,
+    weeks:12,
+    level:"Beginner–Intermediate",
+    source:"u/Metallicadpa (r/Fitness)",
+    tagline:"The most popular free PPL program ever. Compounds + isolation, 6 days.",
+    desc:"Combines heavy linear progression on compounds (like SS) with bodybuilding-style isolation work. Run Push/Pull/Legs twice per week. Add 2.5–5 lb to upper compounds and 5–10 lb to squats/deadlifts each session. When you stall, deload 10% and continue.",
+    goals:["Strength + size","High frequency","Fun variety","Proven for beginners"],
+    progression:"Linear: +2.5-5 lb upper compounds per session, +5-10 lb lower per session. Accessories: add weight when you can complete all sets at 12 reps.",
+    equipment:"Barbell, dumbbells, cables, pull-up bar",
+    sched:["Push","Pull","Legs","Push","Pull","Legs","Rest"],
+    workouts:{
+      Push:{
+        focus:"Chest · Shoulders · Triceps",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:4,reps:"5 / 5 / 5 / 5+",rest:"3-5 min",notes:"Last set AMRAP — linear progression"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-12",rest:"3 min",notes:"Alternate as main lift on 2nd push day"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"8-12",rest:"90 sec",notes:"Stretch at bottom"},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"15-20",rest:"60 sec",notes:"Rear and side delt"},
+          {id:"m_overhead_cable_tricep_extension",sets:3,reps:"8-12",rest:"90 sec",notes:""},
+          {id:"m_tricep_pushdown",sets:3,reps:"8-12",rest:"60 sec",notes:""}
+        ]
+      },
+      Pull:{
+        focus:"Back · Biceps · Rear Delts",
+        exs:[
+          {id:"m_deadlift",sets:1,reps:"5+",rest:"5 min",notes:"Linear progression — AMRAP last set"},
+          {id:"m_barbell_row",sets:3,reps:"5 / 5 / 5+",rest:"3 min",notes:"Linear progression"},
+          {id:"m_lat_pulldown",sets:3,reps:"8-12",rest:"2 min",notes:"Or pull-ups"},
+          {id:"m_seated_cable_row",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:5,reps:"15-20",rest:"60 sec",notes:"Critical for shoulder health"},
+          {id:"m_hammer_curl",sets:4,reps:"8-12",rest:"75 sec",notes:""},
+          {id:"m_dumbbell_curl",sets:4,reps:"8-12",rest:"75 sec",notes:""}
+        ]
+      },
+      Legs:{
+        focus:"Quads · Hamstrings · Glutes · Calves",
+        exs:[
+          {id:"m_barbell_back_squat",sets:4,reps:"5 / 5 / 5 / 5+",rest:"3-5 min",notes:"Last set AMRAP — linear progression"},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_leg_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:5,reps:"8-12",rest:"60 sec",notes:"Full stretch at bottom"}
+        ]
+      }
+    },
+    url:"https://thefitness.wiki/reddit-archive/a-linear-progression-based-ppl-program-for-beginners/"
+  },
+  {
+    id:"coolcicada_ppl_3day",
+    name:"Coolcicada PPL (3-Day)",
+    cat:"ppl",
+    emoji:"🔄",
+    days:3,
+    weeks:12,
+    level:"Beginner–Intermediate",
+    source:"u/Coolcicada (Bodybuilding Forums)",
+    tagline:"Classic 3-day PPL for those who can't train 6 days a week.",
+    desc:"The original 3-day PPL from Bodybuilding.com forums. Each muscle group trained once per week with full session focus. Good for beginners transitioning out of full-body routines who want more volume per muscle group.",
+    goals:["Muscle building","Classic bodybuilding split","Lower frequency than 6-day","Manageable volume"],
+    progression:"Progressive overload via reps then weight: complete all sets at top rep range, then add weight.",
+    equipment:"Barbell, dumbbells, cables, machine",
+    sched:["Push","Rest","Pull","Rest","Legs","Rest","Rest"],
+    workouts:{
+      Push:{
+        focus:"Chest · Shoulders · Triceps",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:4,reps:"6-10",rest:"3 min",notes:"Primary chest compound"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rest:"90 sec",notes:"Isolation chest"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-12",rest:"2 min",notes:"Primary shoulder"},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""},
+          {id:"m_tricep_pushdown",sets:3,reps:"10-15",rest:"90 sec",notes:""},
+          {id:"m_skull_crusher",sets:3,reps:"8-12",rest:"90 sec",notes:""}
+        ]
+      },
+      Pull:{
+        focus:"Back · Biceps · Rear Delts",
+        exs:[
+          {id:"m_barbell_row",sets:4,reps:"6-10",rest:"3 min",notes:"Primary back compound"},
+          {id:"m_lat_pulldown",sets:3,reps:"8-12",rest:"2 min",notes:"Vertical pull"},
+          {id:"m_seated_cable_row",sets:3,reps:"8-12",rest:"2 min",notes:"Horizontal pull"},
+          {id:"m_face_pull",sets:4,reps:"15-20",rest:"60 sec",notes:"Rear delts + rotator cuff"},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
+          {id:"m_hammer_curl",sets:3,reps:"10-12",rest:"75 sec",notes:"Brachialis"}
+        ]
+      },
+      Legs:{
+        focus:"Quads · Hamstrings · Glutes · Calves",
+        exs:[
+          {id:"m_barbell_back_squat",sets:4,reps:"6-10",rest:"3-5 min",notes:"Primary lower compound"},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rest:"2 min",notes:"Hamstrings focus"},
+          {id:"m_leg_press",sets:3,reps:"10-15",rest:"2 min",notes:"Quad volume"},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rest:"90 sec",notes:""},
+          {id:"m_leg_extension",sets:3,reps:"10-15",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:4,reps:"12-15",rest:"60 sec",notes:"Full stretch"}
+        ]
+      }
+    },
+    url:"https://liftvault.com/programs/strength/coolcicada-ppl-spreadsheet/"
+  },
+  {
+    id:"dr_swole_pplul",
+    name:"Dr. Swole PPLUL (5-Day)",
+    cat:"ppl",
+    emoji:"🔄",
+    days:5,
+    weeks:12,
+    level:"Intermediate–Advanced",
+    source:"Dr. Swole",
+    tagline:"Push Pull Legs + Upper Lower hybrid. Hits upper body twice, lower body twice.",
+    desc:"Solves the weakness of standard PPL (upper body bias) and UL (lower body bias) by combining both. Upper body gets push + pull + upper sessions; lower body gets legs + lower sessions. Requires 2+ years of consistent training. Science-based hypertrophy focus with progressive overload.",
+    goals:["Maximum hypertrophy","Balanced upper/lower emphasis","High frequency","Advanced programming"],
+    progression:"Add weight or reps each session. RPE 8-9 on all working sets.",
+    equipment:"Full gym — barbell, dumbbells, cables, machines",
+    sched:["Push","Pull","Legs","Upper","Lower","Rest","Rest"],
+    workouts:{
+      Push:{
+        focus:"Chest · Shoulders · Triceps — Heavy",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:4,reps:"4-6",rpe:"8-9",rest:"3-5 min",notes:"Heavy compound focus"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Stretch focused"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"6-10",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:4,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_tricep_pushdown",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      },
+      Pull:{
+        focus:"Back · Biceps — Heavy",
+        exs:[
+          {id:"m_deadlift",sets:3,reps:"4-6",rpe:"8",rest:"4-5 min",notes:""},
+          {id:"m_barbell_row",sets:3,reps:"6-8",rpe:"8-9",rest:"3 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Shoulder health"},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""}
+        ]
+      },
+      Legs:{
+        focus:"Quads · Hamstrings · Glutes",
+        exs:[
+          {id:"m_barbell_back_squat",sets:4,reps:"4-6",rpe:"8",rest:"4-5 min",notes:"Heavy compound"},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_leg_press",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""}
+        ]
+      },
+      Upper:{
+        focus:"Chest + Back — Hypertrophy",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_flat_dumbbell_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_seated_cable_row",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_barbell_overhead_press",sets:3,reps:"10-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_hammer_curl",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
+          {id:"m_skull_crusher",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      },
+      Lower:{
+        focus:"Quads + Hamstrings — Hypertrophy",
+        exs:[
+          {id:"m_bulgarian_split_squat",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_press",sets:3,reps:"15-20",rpe:"9",rest:"2 min",notes:"High rep pump"},
+          {id:"m_romanian_deadlift",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_barbell_hip_thrust",sets:3,reps:"12-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_standing_calf_raise",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""}
+        ]
+      }
+    },
+    url:"https://liftvault.com/programs/bodybuilding/dr-swoles-pplul-push-pull-legs-upper-lower-program-spreadsheet/"
+  },
+  {
+    id:"phul_4day",
+    name:"PHUL (Power Hypertrophy Upper Lower)",
+    cat:"upper_lower",
+    emoji:"⚡",
+    days:4,
+    weeks:12,
+    level:"Intermediate",
+    source:"Brandon Campbell / PHUL",
+    tagline:"The definitive powerbuilding program. 2 power days + 2 hypertrophy days.",
+    desc:"Monday/Tuesday/Thursday/Friday split: Upper Power, Lower Power, Upper Hypertrophy, Lower Hypertrophy. Power days focus on heavy compounds (3-5 reps, build strength). Hypertrophy days use moderate weight (8-12 reps, build size). Research-backed twice-weekly frequency per muscle group.",
+    goals:["Strength AND size","Twice-weekly frequency","Powerbuilding","Intermediate progression"],
+    progression:"Power days: add weight when all sets are completed. Hypertrophy days: add weight when top rep range is reached across all sets.",
+    equipment:"Barbell, dumbbells, cables, machines",
+    sched:["Upper Power","Lower Power","Rest","Upper Hypertrophy","Lower Hypertrophy","Rest","Rest"],
+    workouts:{
+      "Upper Power":{
+        focus:"Heavy Chest · Back · Shoulders — 3-5 reps",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"3-5",rpe:"8-9",rest:"3-5 min",notes:"Primary chest compound — heavy"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"3-5",rpe:"8-9",rest:"3-5 min",notes:""},
+          {id:"m_barbell_row",sets:3,reps:"3-5",rpe:"8-9",rest:"3-5 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"6-10",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_dumbbell_curl",sets:3,reps:"6-10",rest:"90 sec",notes:""},
+          {id:"m_skull_crusher",sets:3,reps:"6-10",rest:"90 sec",notes:""}
+        ]
+      },
+      "Lower Power":{
+        focus:"Heavy Squat · Deadlift — 3-5 reps",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"3-5",rpe:"8-9",rest:"4-5 min",notes:"Heavy squat focus"},
+          {id:"m_deadlift",sets:3,reps:"3-5",rpe:"8-9",rest:"4-5 min",notes:"Conventional"},
+          {id:"m_leg_press",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:"Volume after heavy lifts"},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_standing_calf_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""}
+        ]
+      },
+      "Upper Hypertrophy":{
+        focus:"Moderate Chest · Back · Shoulders — 8-12 reps",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_flat_dumbbell_bench_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Stretch focus"},
+          {id:"m_seated_cable_row",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Shoulder health"},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_overhead_cable_tricep_extension",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""}
+        ]
+      },
+      "Lower Hypertrophy":{
+        focus:"Moderate Lower Body — 8-15 reps",
+        exs:[
+          {id:"m_barbell_front_squat",sets:3,reps:"8-12",rpe:"9",rest:"3 min",notes:"Quad dominant"},
+          {id:"m_hack_squat",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_extension",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_barbell_hip_thrust",sets:3,reps:"12-15",rpe:"9",rest:"2 min",notes:"Glute focus"},
+          {id:"m_standing_calf_raise",sets:5,reps:"12-15",rpe:"9",rest:"60 sec",notes:""}
+        ]
+      }
+    },
+    url:"https://liftvault.com/programs/strength/phul-spreadsheet/"
+  },
+  {
+    id:"nuckols_beginner",
+    name:"Greg Nuckols Beginner",
+    cat:"upper_lower",
+    emoji:"📊",
+    days:3,
+    weeks:12,
+    level:"Beginner",
+    source:"Greg Nuckols – Stronger By Science (Free)",
+    tagline:"Science-based full body. Rep-range progression. Choose strength or hypertrophy goal.",
+    desc:"12-week free program from Stronger By Science. Full body 3x/week: squat and bench every session, deadlift on day 1. Rep-range progression: use the same weight until you exceed the top of the range, then add weight. Accessories included for balance.",
+    goals:["Beginner strength","Science-based","Flexible goal (strength or hypertrophy)","3 days/week"],
+    progression:"Rep-range: keep weight the same until you exceed the top rep of the range across all sets, then add 5 lb.",
+    equipment:"Barbell, dumbbells, machines",
+    sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
+    workouts:{
+      "Day 1":{
+        focus:"Squat · Bench · Deadlift",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5-8",rest:"3 min",notes:"If you complete all sets at 8 reps, add weight next session"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5-8",rest:"3 min",notes:"Same rep-range progression"},
+          {id:"m_deadlift",sets:3,reps:"5-8",rest:"4 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"8-15",rest:"90 sec",notes:"Accessory — choose based on goal"},
+          {id:"m_dumbbell_curl",sets:2,reps:"8-15",rest:"75 sec",notes:""}
+        ]
+      },
+      "Day 2":{
+        focus:"Squat · Bench · Accessories",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5-8",rest:"3 min",notes:"Same weight as Day 1"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5-8",rest:"3 min",notes:""},
+          {id:"m_barbell_row",sets:3,reps:"8-15",rest:"2 min",notes:"Horizontal pull"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-15",rest:"2 min",notes:"Shoulder accessory"},
+          {id:"m_tricep_pushdown",sets:2,reps:"8-15",rest:"75 sec",notes:""}
+        ]
+      },
+      "Day 3":{
+        focus:"Squat · Bench · Full Accessories",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5-8",rest:"3 min",notes:"Progress if hit all 8s since Day 1"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5-8",rest:"3 min",notes:"Progress if hit all 8s"},
+          {id:"m_deadlift",sets:3,reps:"5-8",rest:"4 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"8-15",rest:"90 sec",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health"}
+        ]
+      }
+    }
+  },
+  {
+    id:"nsuns_531_lp",
+    name:"nSuns 5/3/1 LP",
+    cat:"upper_lower",
+    emoji:"📈",
+    days:5,
+    weeks:12,
+    level:"Intermediate",
+    source:"u/nSuns (r/Fitness)",
+    tagline:"Inspired by 5/3/1. Weekly linear progression. Very high volume. 5 or 6 day variants.",
+    desc:"Created by anonymous Reddit user u/nSuns, this program takes heavy inspiration from 5/3/1 but uses weekly linear progression (add weight each week, not monthly). Very high volume with daily main lift + secondary lift. Popular with intermediate lifters who stalled on linear programs. 4-, 5-, and 6-day variants available.",
+    goals:["Intermediate strength","Weekly progression","High volume","Multiple lifts per day"],
+    progression:"Add 5 lb to upper body TM and 10 lb to lower body TM each week. Based on rep performance, not fixed schedule.",
+    equipment:"Barbell, dumbbells, pull-up bar",
+    sched:["Bench + Row","Squat + OHP","Deadlift + Bench","OHP + Deadlift","Back Squat","Rest","Rest"],
+    workouts:{
+      "Bench + Barbell Row":{
+        focus:"Bench Press Main · Row Secondary",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP (varied %)",rest:"3-5 min",notes:"Week 1: 65/75/85%. nSuns ladders with AMRAP last sets."},
+          {id:"m_barbell_row",sets:"8",reps:"6/5/3/5/5/5/5/AMRAP",rest:"2-3 min",notes:"Secondary — same nSuns ladder"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health"}
+        ]
+      },
+      "Squat + OHP":{
+        focus:"Squat Main · OHP Secondary",
+        exs:[
+          {id:"m_barbell_back_squat",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP",rest:"4-5 min",notes:"nSuns squat ladder"},
+          {id:"m_barbell_overhead_press",sets:"8",reps:"6/5/3/5/5/5/5/AMRAP",rest:"3 min",notes:"Secondary OHP"},
+          {id:"m_lat_pulldown",sets:3,reps:"8-12",rest:"2 min",notes:""}
+        ]
+      },
+      "Deadlift + Bench":{
+        focus:"Deadlift Main · Bench Secondary",
+        exs:[
+          {id:"m_deadlift",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP",rest:"5 min",notes:"Full nSuns deadlift protocol"},
+          {id:"m_flat_barbell_bench_press",sets:"8",reps:"6/5/3/5/5/5/5/AMRAP",rest:"3 min",notes:"Secondary bench"},
+          {id:"m_dumbbell_curl",sets:3,reps:"8-12",rest:"75 sec",notes:""}
+        ]
+      },
+      "OHP + Deadlift":{
+        focus:"OHP Main · Deadlift Secondary",
+        exs:[
+          {id:"m_barbell_overhead_press",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP",rest:"3-4 min",notes:""},
+          {id:"m_deadlift",sets:"6",reps:"5/5/3/3/3/AMRAP",rest:"4 min",notes:"Lighter secondary deadlift"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:""}
+        ]
+      },
+      "Back Squat":{
+        focus:"Squat Accessory Day",
+        exs:[
+          {id:"m_barbell_back_squat",sets:5,reps:"5",rest:"3-4 min",notes:"Lighter volume squat day"},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""}
+        ]
+      }
+    },
+    url:"https://thefitness.wiki/routines/nsuns-lp/"
+  },
+  {
+    id:"531_beginners",
+    name:"5/3/1 for Beginners",
+    cat:"five_three_one",
+    emoji:"5️⃣",
+    days:3,
+    weeks:12,
+    level:"Beginner–Intermediate",
+    source:"Jim Wendler",
+    tagline:"Wendler's entry point. Full body 3x/week. Monthly linear progression.",
+    desc:"3-day full body program built on 5/3/1 principles. Each session hits all 4 major lifts (squat, bench, deadlift, OHP) with one as the 'main' and others as assistance. Monthly progression: add 5 lb to upper body TM and 10 lb to lower body TM after 4 weeks. AMRAP last set each session.",
+    goals:["Slow steady strength gains","Injury-resistant approach","Long-term sustainability","Simple structure"],
+    progression:"Training Max (TM) = 90% of 1RM. Week 1: 65/75/85%×5/5/5+. Week 2: 70/80/90%×3/3/3+. Week 3: 75/85/95%×5/3/1+. Week 4: Deload 40/50/60%×5/5/5. Add 5 lb upper / 10 lb lower to TM after each 4-week cycle.",
+    equipment:"Barbell, squat rack, bench",
+    sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
+    workouts:{
+      "Day 1 (Monday)":{
+        focus:"Squat · Bench · Deadlift main / assistance",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5/5/5+ (or 3/3/3+ or 5/3/1+ depending on week)",rest:"4-5 min",notes:"Main lift at weekly %: Wk1 65/75/85, Wk2 70/80/90, Wk3 75/85/95"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3-4 min",notes:"Main lift"},
+          {id:"m_deadlift",sets:3,reps:"5/5/5+ (weekly %)",rest:"5 min",notes:"Main lift — AMRAP last set"},
+          {id:"m_single_arm_dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"Assistance — 50-100 reps total"},
+          {id:"m_pullup",sets:5,reps:"max",rest:"60 sec",notes:"Assistance pulling"},
+          {id:"m_pushup",sets:5,reps:"10-20",rest:"60 sec",notes:"Assistance pushing"},
+          {id:"m_face_pull",sets:5,reps:"15-20",rest:"60 sec",notes:"Shoulder health"}
+        ]
+      },
+      "Day 2 (Wednesday)":{
+        focus:"OHP main — same assistance template",
+        exs:[
+          {id:"m_barbell_overhead_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3-4 min",notes:"Main lift — AMRAP last set"},
+          {id:"m_barbell_back_squat",sets:3,reps:"5/5/5+ (weekly %)",rest:"4 min",notes:"Main lift"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3 min",notes:"Assistance lift"},
+          {id:"m_single_arm_dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"50-100 rep assistance"},
+          {id:"m_pullup",sets:5,reps:"max",rest:"60 sec",notes:""},
+          {id:"m_pushup",sets:5,reps:"10-20",rest:"60 sec",notes:""}
+        ]
+      },
+      "Day 3 (Friday)":{
+        focus:"Deadlift main — same template",
+        exs:[
+          {id:"m_deadlift",sets:3,reps:"5/5/5+ (weekly %)",rest:"5 min",notes:"Primary main lift for the day"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3-4 min",notes:""},
+          {id:"m_barbell_back_squat",sets:3,reps:"5/5/5+ (weekly %)",rest:"4 min",notes:""},
+          {id:"m_single_arm_dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"Assistance"},
+          {id:"m_pullup",sets:5,reps:"max",rest:"60 sec",notes:""},
+          {id:"m_pushup",sets:5,reps:"10-20",rest:"60 sec",notes:""},
+          {id:"m_face_pull",sets:5,reps:"15-20",rest:"60 sec",notes:""}
+        ]
+      }
+    },
+    url:"https://thefitness.wiki/routines/5-3-1-for-beginners/"
+  },
+  {
+    id:"531_bbb",
+    name:"5/3/1 Boring But Big",
+    cat:"five_three_one",
+    emoji:"5️⃣",
+    days:4,
+    weeks:16,
+    level:"Intermediate",
+    source:"Jim Wendler",
+    tagline:"\"The most popular 5/3/1 template.\" Heavy main work + 5×10 hypertrophy accessory.",
+    desc:"After your heavy 5/3/1 main sets, do 5×10 of the same (or complementary) lift at 50% of TM. This doubles the volume and forces both strength and size adaptations. Wendler calls it brutal, boring, and effective. Run 3-4 cycles (12-16 weeks). Deload every 4th week.",
+    goals:["Strength + significant size","High volume hypertrophy","Simple accessory work","4-day structure"],
+    progression:"TM: same as standard 5/3/1 (5/10 lb monthly). BBB 5×10 stays at 50% of TM throughout. Optionally increase to 55-60% as you adapt.",
+    equipment:"Barbell, pull-up bar, minimal accessories",
+    sched:["OHP + 5×10 Bench","Deadlift + 5×10 Squat","Rest","Bench + 5×10 OHP","Squat + 5×10 Deadlift","Rest","Rest"],
+    workouts:{
+      "OHP Day + 5×10 Bench":{
+        focus:"OHP Main · Bench Volume · Pulling",
+        exs:[
+          {id:"m_barbell_overhead_press",sets:3,reps:"5/3/1+ (week-dependent %)",rest:"3-4 min",notes:"AMRAP last set. TM: 90% of 1RM."},
+          {id:"m_flat_barbell_bench_press",sets:5,reps:"10",rest:"90 sec",notes:"BBB work: 50% of Bench TM. The key volume block."},
+          {id:"m_pullup",sets:5,reps:"max or 10",rest:"2 min",notes:"Lat work — superset with BBB pressing"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health — do not skip"},
+          {id:"m_dumbbell_curl",sets:2,reps:"10-15",rest:"60 sec",notes:""}
+        ]
+      },
+      "Deadlift Day + 5×10 Squat":{
+        focus:"Deadlift Main · Squat Volume",
+        exs:[
+          {id:"m_deadlift",sets:3,reps:"5/3/1+ (weekly %)",rest:"5 min",notes:"AMRAP last set"},
+          {id:"m_barbell_back_squat",sets:5,reps:"10",rest:"2-3 min",notes:"BBB work: 50% of Squat TM"},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rest:"90 sec",notes:"Hamstring accessory"},
+          {id:"m_ab_wheel_rollout",sets:3,reps:"10-15",rest:"90 sec",notes:"Core work"}
+        ]
+      },
+      "Bench Day + 5×10 OHP":{
+        focus:"Bench Main · OHP Volume · Pulling",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5/3/1+ (weekly %)",rest:"3-4 min",notes:"AMRAP last set"},
+          {id:"m_barbell_overhead_press",sets:5,reps:"10",rest:"90 sec",notes:"BBB work: 50% of OHP TM"},
+          {id:"m_pullup",sets:5,reps:"max or 10",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:""},
+          {id:"m_skull_crusher",sets:2,reps:"10-15",rest:"75 sec",notes:""}
+        ]
+      },
+      "Squat Day + 5×10 Deadlift":{
+        focus:"Squat Main · Deadlift Volume",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5/3/1+ (weekly %)",rest:"4-5 min",notes:"AMRAP last set"},
+          {id:"m_deadlift",sets:5,reps:"10",rest:"2-3 min",notes:"BBB work: 50% of Deadlift TM. Remove belt. Control eccentric."},
+          {id:"m_leg_press",sets:3,reps:"10-15",rest:"2 min",notes:"Optional quad volume"},
+          {id:"m_ab_wheel_rollout",sets:3,reps:"10-15",rest:"90 sec",notes:""}
+        ]
+      }
+    },
+    url:"https://www.jimwendler.com/blogs/jimwendler-com/101082438-boring-but-big-and-really-sore"
+  },
+  {
+    id:"531_btm",
+    name:"5/3/1 Building the Monolith",
+    cat:"five_three_one",
+    emoji:"5️⃣",
+    days:3,
+    weeks:12,
+    level:"Intermediate–Advanced",
+    source:"Jim Wendler",
+    tagline:"Wendler's \"most brutal\" 3-day template. Built for gaining mass and strength fast.",
+    desc:"3-day program with enormous volume: 5×10 squats, 5×10 bench/OHP, 5×10 deadlift, plus 50+ chins/dips per session. Wendler designed this to put on mass quickly. Requires a caloric surplus. Not for the faint-hearted — mentally and physically demanding.",
+    goals:["Maximum mass gain","Raw strength","Mental toughness","Dense workouts"],
+    progression:"Same 5/3/1 monthly TM progression. BBB sets at 50% TM. Volume is the adaptation driver.",
+    equipment:"Barbell, pull-up bar, dip station",
+    sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
+    workouts:{
+      "Day 1":{
+        focus:"Squat · Press · Deadlift",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5/3/1+",rest:"5 min",notes:"Main work — AMRAP last set"},
+          {id:"m_barbell_back_squat",sets:5,reps:"10",rest:"2-3 min",notes:"5×10 BBB at 50% TM"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"5/3/1+",rest:"3 min",notes:""},
+          {id:"m_pullup",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total chin-ups across the session — break into sets"},
+          {id:"m_dip",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total dips — weighted when easy"}
+        ]
+      },
+      "Day 2":{
+        focus:"Deadlift · Bench",
+        exs:[
+          {id:"m_deadlift",sets:3,reps:"5/3/1+",rest:"5 min",notes:"AMRAP last set"},
+          {id:"m_deadlift",sets:5,reps:"10",rest:"3 min",notes:"5×10 BBB at 50% TM"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5/3/1+",rest:"3 min",notes:""},
+          {id:"m_single_arm_dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"DB row — 50-100 reps"},
+          {id:"m_face_pull",sets:3,reps:"20-25",rest:"60 sec",notes:"Shoulder health"}
+        ]
+      },
+      "Day 3":{
+        focus:"Squat · Press — Volume Day",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5/3/1+",rest:"5 min",notes:"Same weekly progression as Day 1"},
+          {id:"m_barbell_back_squat",sets:5,reps:"10",rest:"2-3 min",notes:"5×10 BBB"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"5/3/1+",rest:"3 min",notes:""},
+          {id:"m_pullup",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total chin-ups"},
+          {id:"m_dip",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total dips"}
+        ]
+      }
+    },
+    url:"https://jimwendler.com/blogs/jimwendler-com/101078918-building-the-monolith-5-3-1-for-size"
+  },
+  {
+    id:"phat_5day",
+    name:"PHAT (Power Hypertrophy Adaptive Training)",
+    cat:"powerbuilding",
+    emoji:"💥",
+    days:5,
+    weeks:12,
+    level:"Intermediate–Advanced",
+    source:"Dr. Layne Norton",
+    tagline:"Layne Norton's 5-day powerbuilding classic. High frequency, high volume.",
+    desc:"Created by natural pro bodybuilder and powerlifter Dr. Layne Norton. 2 power days (Monday/Tuesday) + 3 hypertrophy days (Thursday/Friday/Saturday). Every muscle trained twice per week. More reps than PHUL — 90% more rep volume. Best after completing PHUL or a similar 4-day program.",
+    goals:["Maximize strength AND size","High frequency","Science-backed powerbuilding","Advanced physique"],
+    progression:"Power days: attempt to exceed previous session PRs. Hypertrophy days: add weight when all sets hit the top rep range.",
+    equipment:"Full gym — barbell, dumbbells, cables, machines",
+    sched:["Upper Power","Lower Power","Rest","Back/Shoulders Hyp","Lower Hyp","Chest/Arms Hyp","Rest"],
+    workouts:{
+      "Upper Power":{
+        focus:"Heavy Chest + Back — 3-5 reps",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"3-5",rpe:"9",rest:"3-5 min",notes:"Power focus — near max weight"},
+          {id:"m_barbell_row",sets:3,reps:"3-5",rpe:"9",rest:"3-5 min",notes:""},
+          {id:"m_incline_dumbbell_bench_press",sets:2,reps:"6-10",rest:"2 min",notes:"Supplemental volume"},
+          {id:"m_weighted_pullup",sets:2,reps:"6-10",rest:"2 min",notes:""},
+          {id:"m_dumbbell_curl",sets:2,reps:"6-10",rest:"90 sec",notes:""},
+          {id:"m_skull_crusher",sets:2,reps:"6-10",rest:"90 sec",notes:""}
+        ]
+      },
+      "Lower Power":{
+        focus:"Heavy Squat + Deadlift — 3-5 reps",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"3-5",rpe:"9",rest:"4-5 min",notes:""},
+          {id:"m_deadlift",sets:3,reps:"3-5",rpe:"9",rest:"5 min",notes:""},
+          {id:"m_leg_press",sets:2,reps:"10-15",rest:"2 min",notes:"Volume after power work"},
+          {id:"m_leg_curl",sets:2,reps:"6-10",rest:"2 min",notes:""},
+          {id:"m_standing_calf_raise",sets:3,reps:"6-10",rest:"60 sec",notes:""}
+        ]
+      },
+      "Back & Shoulders Hypertrophy":{
+        focus:"Back + Shoulders — 8-15 reps",
+        exs:[
+          {id:"m_barbell_row",sets:4,reps:"8-12",rpe:"9",rest:"2 min",notes:"Carry-over to power day"},
+          {id:"m_rack_pull",sets:3,reps:"8-12",rpe:"9",rest:"2-3 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_seated_cable_row",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:""}
+        ]
+      },
+      "Lower Hypertrophy":{
+        focus:"Quads + Hamstrings + Glutes — 8-20 reps",
+        exs:[
+          {id:"m_barbell_back_squat",sets:4,reps:"8-12",rpe:"9",rest:"3 min",notes:"Carry-over to power day"},
+          {id:"m_hack_squat",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_extension",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_barbell_hip_thrust",sets:3,reps:"12-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_standing_calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""}
+        ]
+      },
+      "Chest & Arms Hypertrophy":{
+        focus:"Chest + Biceps + Triceps — 8-15 reps",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:4,reps:"8-12",rpe:"9",rest:"2 min",notes:"Carry-over to power day"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Stretch focus"},
+          {id:"m_dip",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:"Weighted when 12+ easy"},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_incline_dumbbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:"Stretch focus"},
+          {id:"m_skull_crusher",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_overhead_cable_tricep_extension",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""}
+        ]
+      }
+    },
+    url:"https://liftvault.com/programs/bodybuilding/phat/"
+  },
+  {
+    id:"strong_curves",
+    name:"Strong Curves (Full Program)",
+    cat:"powerbuilding",
+    emoji:"🌟",
+    days:3,
+    weeks:12,
+    level:"Beginner–Intermediate",
+    source:"Bret Contreras (The Glute Guy)",
+    tagline:"The leading evidence-based program for glute development and full body strength.",
+    desc:"Designed by glute specialist Dr. Bret Contreras. Full body with heavy emphasis on glutes and posterior chain. 3-day, 12-week program with progressive overload each week. Suitable for all genders. Has been shown to dramatically improve glute strength, aesthetics, and overall lower body power.",
+    goals:["Glute development","Full body strength","Beginner-friendly","Science-based posterior chain"],
+    progression:"Add weight when you can complete all reps with perfect form. Progression is rep-first, then weight.",
+    equipment:"Barbell, dumbbells, resistance bands, cables, bench",
+    sched:["Workout A","Rest","Workout B","Rest","Workout C","Rest","Rest"],
+    workouts:{
+      "Workout A":{
+        focus:"Glutes · Quads · Upper Body",
+        exs:[
+          {id:"m_barbell_hip_thrust",sets:3,reps:"10-20",rest:"2 min",notes:"The cornerstone exercise — full ROM, squeeze at top"},
+          {id:"m_barbell_back_squat",sets:3,reps:"8-12",rest:"3 min",notes:""},
+          {id:"m_walking_lunge",sets:3,reps:"12/side",rest:"2 min",notes:""},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_barbell_row",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""},
+          {id:"m_plank",sets:3,reps:"30-45 sec",rest:"60 sec",notes:""}
+        ]
+      },
+      "Workout B":{
+        focus:"Hamstrings · Glutes · Pull",
+        exs:[
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rest:"3 min",notes:"Hip hinge pattern — feel hamstrings stretch"},
+          {id:"m_barbell_hip_thrust",sets:3,reps:"12-20",rest:"2 min",notes:"Dumbbell or bodyweight variation"},
+          {id:"m_bulgarian_split_squat",sets:3,reps:"10-12/leg",rest:"2 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"10-15",rest:"2 min",notes:""},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
+          {id:"m_cable_pull_through",sets:3,reps:"15-20",rest:"90 sec",notes:"Hip extension pattern"},
+          {id:"m_side_lying_hip_abduction",sets:3,reps:"15-20/side",rest:"60 sec",notes:"Band or cable"}
+        ]
+      },
+      "Workout C":{
+        focus:"Full Body + Glute Emphasis",
+        exs:[
+          {id:"m_barbell_hip_thrust",sets:4,reps:"10-20",rest:"2 min",notes:"Progress from Workout A"},
+          {id:"m_deadlift",sets:3,reps:"6-10",rest:"3-4 min",notes:""},
+          {id:"m_dumbbell_step_up",sets:3,reps:"12/leg",rest:"2 min",notes:"Weighted step-ups"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"10-12",rest:"2 min",notes:""},
+          {id:"m_seated_cable_row",sets:3,reps:"10-12",rest:"2 min",notes:""},
+          {id:"m_resistance_band_clamshell",sets:3,reps:"20/side",rest:"60 sec",notes:"Band resistance"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"deep_water_beginner",
+    name:"Deep Water (Beginner)",
+    cat:"powerbuilding",
+    emoji:"🌊",
+    days:3,
+    weeks:10,
+    level:"Intermediate",
+    source:"Jon Anderson — Free E-book",
+    tagline:"High-volume, brutal squat-dominant program. Free e-book from pro strongman Jon Anderson.",
+    desc:"Written by IFBB pro bodybuilder and former strongman Jon Anderson. Emphasis on high-rep squats (10×10), heavy deadlifts, and building mental toughness. Available as a free e-book. Beginner phase is 10 weeks at 3 days/week with escalating intensity each week. Not for true beginners — intermediate strength required.",
+    goals:["Mental toughness","Squat mastery","High volume adaptation","Dense muscle mass"],
+    progression:"Each week the volume and intensity increases. Week 1 starts conservative, Week 10 is maximum effort. Percentage-based off starting maxes.",
+    equipment:"Barbell, squat rack, all major equipment",
+    sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
+    workouts:{
+      "Day 1":{
+        focus:"Squat High Volume",
+        exs:[
+          {id:"m_barbell_back_squat",sets:10,reps:"10",rest:"3-4 min",notes:"10×10 is the core. Start at 50-55% of 1RM. This will feel light — it gets hard."},
+          {id:"m_romanian_deadlift",sets:4,reps:"10",rest:"3 min",notes:""},
+          {id:"m_leg_curl",sets:4,reps:"12-15",rest:"2 min",notes:""}
+        ]
+      },
+      "Day 2":{
+        focus:"Upper Pulling + Pressing",
+        exs:[
+          {id:"m_barbell_row",sets:5,reps:"10",rest:"3 min",notes:""},
+          {id:"m_lat_pulldown",sets:4,reps:"10-12",rest:"2 min",notes:""},
+          {id:"m_flat_barbell_bench_press",sets:5,reps:"10",rest:"3 min",notes:""},
+          {id:"m_barbell_overhead_press",sets:4,reps:"10",rest:"2 min",notes:""},
+          {id:"m_dumbbell_curl",sets:4,reps:"12",rest:"90 sec",notes:""},
+          {id:"m_skull_crusher",sets:4,reps:"12",rest:"90 sec",notes:""}
+        ]
+      },
+      "Day 3":{
+        focus:"Deadlift + Volume Squats",
+        exs:[
+          {id:"m_deadlift",sets:5,reps:"5",rest:"4-5 min",notes:"Heavy — work up to top set"},
+          {id:"m_barbell_back_squat",sets:5,reps:"10",rest:"3 min",notes:"Second squat session of the week — lighter than Day 1"},
+          {id:"m_barbell_hip_thrust",sets:4,reps:"10-15",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:3,reps:"20",rest:"60 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"nippard_essentials_2x",
+    name:"Nippard Essentials 2x",
+    cat:"nippard",
+    emoji:"💪",
+    days:2,
+    weeks:12,
+    level:"All Levels",
+    source:"Jeff Nippard – Essentials Program",
+    tagline:"Jeff Nippard's minimum effective dose. Science-based 2-day full body.",
+    desc:"Full body A/B alternating, twice per week. Uses Jeff's science-based exercise selection with mechanical tension + metabolic stress principles. MEV (Minimum Effective Volume) — perfect for busy schedules. Progressive overload via reps or weight each session.",
+    goals:["Minimum effective volume","Busy schedule","Full body stimulus","Science-based"],
+    progression:"Add reps within the target rep range each session. When you hit the top of the range across all sets, add 5 lb next session.",
+    equipment:"Barbell, dumbbells, cables, machine",
+    sched:["Full Body A","Rest","Rest","Full Body B","Rest","Rest","Rest"],
+    workouts:{
+      "Full Body A":{
+        focus:"Quad-dominant · Horizontal push/pull",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"6-10",rpe:"8",rest:"3 min",notes:"Primary lower compound"},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"6-10",rpe:"8",rest:"3 min",notes:"Primary push"},
+          {id:"m_barbell_row",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:"Primary pull"},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"15-20",rpe:"9",rest:"60 sec",notes:"Delt isolation"},
+          {id:"m_dumbbell_curl",sets:2,reps:"10-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      },
+      "Full Body B":{
+        focus:"Hip-dominant · Vertical push/pull",
+        exs:[
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:"Hip hinge pattern"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:"Vertical push"},
+          {id:"m_lat_pulldown",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:"Vertical pull"},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Chest isolation"},
+          {id:"m_tricep_pushdown",sets:2,reps:"12-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"nippard_essentials_3x",
+    name:"Nippard Essentials 3x",
+    cat:"nippard",
+    emoji:"💪",
+    days:3,
+    weeks:12,
+    level:"All Levels",
+    source:"Jeff Nippard – Essentials Program",
+    tagline:"Full body 3x/week. Nippard's balanced approach for most trainees.",
+    desc:"A/B alternating across 3 sessions per week (ABA one week, BAB the next). Each session trains the full body with a different emphasis. Science-based exercise selection targeting mechanical tension at long muscle lengths.",
+    goals:["3-day full body","Balanced development","Science-based selection","Beginner to intermediate"],
+    progression:"Same rep-range progression as 2x. Add reps first, then weight.",
+    equipment:"Barbell, dumbbells, cables, machine",
+    sched:["Full Body A","Rest","Full Body B","Rest","Full Body A","Rest","Rest"],
+    workouts:{
+      "Full Body A":{
+        focus:"Quad · Horizontal push/pull · Arms",
+        exs:[
+          {id:"m_barbell_back_squat",sets:4,reps:"6-10",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"6-10",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_barbell_row",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_dumbbell_curl",sets:2,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
+          {id:"m_tricep_pushdown",sets:2,reps:"12-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      },
+      "Full Body B":{
+        focus:"Hip-dominant · Vertical push/pull · Isolation",
+        exs:[
+          {id:"m_romanian_deadlift",sets:4,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Shoulder health"},
+          {id:"m_hammer_curl",sets:2,reps:"10-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"nippard_upper_lower_4x",
+    name:"Nippard Upper/Lower",
+    cat:"nippard",
+    emoji:"💪",
+    days:4,
+    weeks:12,
+    level:"Intermediate",
+    source:"Jeff Nippard – Upper/Lower Program",
+    tagline:"4-day Upper/Lower split. Twice-weekly frequency with Nippard's exercise science.",
+    desc:"Two upper body and two lower body sessions per week. Upper A is push-dominant, Upper B is pull-dominant, Lower A is quad-dominant, Lower B is hip-dominant. Exercises selected for maximum mechanical tension at long muscle lengths per Nippard's research.",
+    goals:["Twice-weekly frequency","Push/pull balance","Science-based","Intermediate hypertrophy"],
+    progression:"Add reps within range each session, then add weight. RPE 8-9 on all working sets.",
+    equipment:"Barbell, dumbbells, cables, machines",
+    sched:["Upper A","Lower A","Rest","Upper B","Lower B","Rest","Rest"],
+    workouts:{
+      "Upper A":{
+        focus:"Push-dominant Upper",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:4,reps:"8-12",rpe:"8",rest:"2 min",notes:"Stretch-focused incline"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_lat_pulldown",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:"Pull to balance push"},
+          {id:"m_dumbbell_lateral_raise",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_overhead_cable_tricep_extension",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:"Long head stretch"}
+        ]
+      },
+      "Lower A":{
+        focus:"Quad-dominant",
+        exs:[
+          {id:"m_barbell_back_squat",sets:4,reps:"6-10",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_leg_press",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_extension",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""}
+        ]
+      },
+      "Upper B":{
+        focus:"Pull-dominant Upper",
+        exs:[
+          {id:"m_barbell_row",sets:4,reps:"6-10",rpe:"8",rest:"2-3 min",notes:""},
+          {id:"m_seated_cable_row",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:"Push to balance pull"},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_hammer_curl",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      },
+      "Lower B":{
+        focus:"Hip-dominant",
+        exs:[
+          {id:"m_romanian_deadlift",sets:4,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_barbell_hip_thrust",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:"Glute emphasis"},
+          {id:"m_bulgarian_split_squat",sets:3,reps:"10-12",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:4,reps:"10-15",rpe:"9",rest:"90 sec",notes:"Hamstring isolation"},
+          {id:"m_standing_calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"nippard_pbl_phase2",
+    name:"Pure Bodybuilding Ph.2",
+    cat:"nippard",
+    emoji:"💪",
+    days:5,
+    weeks:16,
+    level:"Advanced",
+    source:"Jeff Nippard – Pure Bodybuilding Phase 2",
+    tagline:"Nippard's advanced 5-day PPL+Arms. RP-style mesocycle periodization.",
+    desc:"Push/Pull/Legs/Upper/Lower split with dedicated arm day integration. MEV→MRV progression across the mesocycle: start at minimum effective volume, add one set per exercise per week, deload at MRV. Uses RIR-based intensity regulation. Best for those with 2+ years of consistent training.",
+    goals:["Advanced hypertrophy","Mesocycle periodization","Full physique development","RIR-based intensity"],
+    progression:"MEV→MRV: start at minimum sets, add 1 set/week, deload when hitting MRV (usually week 4-6).",
+    equipment:"Full gym — barbell, dumbbells, cables, machines",
+    sched:["Push","Pull","Legs","Upper","Lower","Rest","Rest"],
+    workouts:{
+      Push:{
+        focus:"Chest · Shoulders · Triceps",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:"3-5",reps:"8-12",rir:"3-1",rest:"2-3 min",notes:"MEV→MRV: add 1 set/week"},
+          {id:"m_barbell_overhead_press",sets:"2-4",reps:"10-15",rir:"3-1",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:"2-4",reps:"12-15",rir:"2-0",rest:"90 sec",notes:"Stretch at full extension"},
+          {id:"m_dumbbell_lateral_raise",sets:"3-5",reps:"15-20",rir:"2-0",rest:"60 sec",notes:"Last set close to failure"},
+          {id:"m_overhead_cable_tricep_extension",sets:"2-3",reps:"12-15",rir:"2-1",rest:"90 sec",notes:""}
+        ]
+      },
+      Pull:{
+        focus:"Back · Biceps · Rear Delts",
+        exs:[
+          {id:"m_barbell_row",sets:"3-5",reps:"6-10",rir:"3-1",rest:"2-3 min",notes:""},
+          {id:"m_lat_pulldown",sets:"2-4",reps:"10-15",rir:"2-1",rest:"2 min",notes:""},
+          {id:"m_seated_cable_row",sets:"2-3",reps:"10-15",rir:"2-1",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:"3-4",reps:"15-20",rir:"2-1",rest:"60 sec",notes:""},
+          {id:"m_incline_dumbbell_curl",sets:"2-4",reps:"10-15",rir:"2-0",rest:"75 sec",notes:"Stretch focus"}
+        ]
+      },
+      Legs:{
+        focus:"Quads · Hamstrings · Glutes · Calves",
+        exs:[
+          {id:"m_barbell_back_squat",sets:"3-5",reps:"6-10",rir:"3-1",rest:"3-5 min",notes:""},
+          {id:"m_romanian_deadlift",sets:"3-4",reps:"8-12",rir:"3-1",rest:"3 min",notes:""},
+          {id:"m_leg_press",sets:"2-3",reps:"10-15",rir:"2-0",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:"3-4",reps:"10-15",rir:"2-0",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:"3-5",reps:"12-15",rir:"2-0",rest:"60 sec",notes:""}
+        ]
+      },
+      Upper:{
+        focus:"Full Upper Hypertrophy",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"10-15",rir:"2-1",rest:"2 min",notes:""},
+          {id:"m_pullup",sets:3,reps:"8-15",rir:"2-1",rest:"2 min",notes:"Weighted when easy"},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"15-20",rir:"1-0",rest:"60 sec",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rir:"2-1",rest:"60 sec",notes:""},
+          {id:"m_hammer_curl",sets:2,reps:"10-15",rir:"1-0",rest:"75 sec",notes:""},
+          {id:"m_skull_crusher",sets:2,reps:"10-15",rir:"1-0",rest:"75 sec",notes:""}
+        ]
+      },
+      Lower:{
+        focus:"Hip-dominant Lower",
+        exs:[
+          {id:"m_barbell_hip_thrust",sets:"3-5",reps:"10-15",rir:"2-0",rest:"2 min",notes:""},
+          {id:"m_bulgarian_split_squat",sets:3,reps:"10-12",rir:"2-1",rest:"2 min",notes:""},
+          {id:"m_leg_press",sets:3,reps:"15-20",rir:"1-0",rest:"2 min",notes:""},
+          {id:"m_nordic_curl",sets:3,reps:"5-8",rir:"2-1",rest:"2 min",notes:"Hamstring injury prevention"},
+          {id:"m_standing_calf_raise",sets:4,reps:"12-15",rir:"1-0",rest:"60 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"athlean_athletic_5x",
+    name:"Athlean Athletic",
+    cat:"athlean",
+    emoji:"⚡",
+    days:5,
+    weeks:12,
+    level:"Intermediate",
+    source:"Jeff Cavaliere / Athlean-X",
+    tagline:"Athletic performance + aesthetics. Built for real-world strength and injury prevention.",
+    desc:"Based on Athlean-X principles: every exercise has athletic carry-over, no wasted movements, joint-safe progression. Focus on scapular health, rotator cuff integrity, and functional muscle. 5-day push/pull/legs with athletic conditioning emphasis.",
+    goals:["Athletic performance","Injury prevention","Functional strength","Aesthetics + athleticism"],
+    progression:"Add weight when all sets are completed at target reps with full control. Never sacrifice form.",
+    equipment:"Full gym — barbell, dumbbells, cables, machines",
+    sched:["Push A","Pull A","Legs","Push B","Pull B","Rest","Rest"],
+    workouts:{
+      "Push A":{
+        focus:"Chest · Shoulders · Triceps — Strength",
+        exs:[
+          {id:"m_flat_barbell_bench_press",sets:4,reps:"6-8",rpe:"8",rest:"3 min",notes:"Control the eccentric — 2 sec down"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"10-12",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_barbell_overhead_press",sets:3,reps:"8-10",rpe:"8",rest:"2 min",notes:"Strict form — no leg drive"},
+          {id:"m_cable_lateral_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:"Cable for constant tension"},
+          {id:"m_skull_crusher",sets:3,reps:"10-12",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Every push day — shoulder health"}
+        ]
+      },
+      "Pull A":{
+        focus:"Back · Biceps — Strength",
+        exs:[
+          {id:"m_weighted_pullup",sets:4,reps:"6-8",rpe:"9",rest:"3 min",notes:"Dead hang each rep"},
+          {id:"m_barbell_row",sets:4,reps:"8-10",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_seated_cable_row",sets:3,reps:"10-12",rpe:"8",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:"Full supination at top"},
+          {id:"m_hammer_curl",sets:3,reps:"10-12",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      },
+      Legs:{
+        focus:"Full Legs — Athletic",
+        exs:[
+          {id:"m_barbell_back_squat",sets:4,reps:"6-8",rpe:"8",rest:"3-4 min",notes:"Controlled descent"},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
+          {id:"m_bulgarian_split_squat",sets:3,reps:"10/leg",rpe:"9",rest:"2 min",notes:"Unilateral stability"},
+          {id:"m_leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"rp_banded-lateral-walk",sets:3,reps:"15/side",rpe:"8",rest:"60 sec",notes:"Hip abductor health"}
+        ]
+      },
+      "Push B":{
+        focus:"Chest · Shoulders — Volume",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
+          {id:"m_arnold_press",sets:3,reps:"10-12",rpe:"9",rest:"2 min",notes:"Full rotation"},
+          {id:"m_dumbbell_lateral_raise",sets:4,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_overhead_cable_tricep_extension",sets:3,reps:"12-15",rpe:"9",rest:"75 sec",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:""}
+        ]
+      },
+      "Pull B":{
+        focus:"Back · Rear Delts — Volume",
+        exs:[
+          {id:"m_lat_pulldown",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
+          {id:"m_chest_supported_dumbbell_row",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:"Chest supported for strict form"},
+          {id:"m_cable_rear_delt_fly",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
+          {id:"m_face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
+          {id:"m_incline_dumbbell_curl",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"rp_hypertrophy_4x",
+    name:"RP Hypertrophy 4x",
+    cat:"rp_strength",
+    emoji:"📈",
+    days:4,
+    weeks:16,
+    level:"Intermediate",
+    source:"Dr. Mike Israetel / Renaissance Periodization",
+    tagline:"MEV→MRV mesocycle science. Add sets weekly, deload, rebuild. Proven hypertrophy.",
+    desc:"Built on Renaissance Periodization's Volume Landmarks model: Minimum Effective Volume (MEV) → Maximum Adaptive Volume (MAV) → Maximum Recoverable Volume (MRV). Add 1 set per exercise per week. Deload when performance degrades at MRV. Repeat. Each new mesocycle starts slightly above previous MEV.",
+    goals:["Science-based hypertrophy","Long-term progression","Mesocycle planning","Systematic volume management"],
+    progression:"MEV: start. Add 1 set/exercise/week. Deload at MRV (usually week 4-6). New meso: start at MEV+1 set.",
+    equipment:"Full gym",
+    sched:["Upper A","Lower A","Rest","Upper B","Lower B","Rest","Rest"],
+    workouts:{
+      "Upper A":{
+        focus:"Chest + Back MEV→MRV",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:"3-5",reps:"10-15",rir:"3→0",rest:"2 min",notes:"MEV=3 sets. Add 1 set/week. MRV≈5 sets."},
+          {id:"m_cable_crossover",sets:"2-4",reps:"12-15",rir:"2→0",rest:"90 sec",notes:"Stretch focus. MEV=2."},
+          {id:"m_barbell_row",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2 min",notes:""},
+          {id:"m_lat_pulldown",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:"3-5",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
+          {id:"m_overhead_cable_tricep_extension",sets:"2-3",reps:"12-15",rir:"2→0",rest:"75 sec",notes:""}
+        ]
+      },
+      "Lower A":{
+        focus:"Quads MEV→MRV",
+        exs:[
+          {id:"m_barbell_back_squat",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3-4 min",notes:"MEV=3. Progressively add 1 set."},
+          {id:"m_hack_squat",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_leg_extension",sets:"2-4",reps:"15-20",rir:"2→0",rest:"90 sec",notes:""},
+          {id:"m_leg_curl",sets:"3-4",reps:"10-15",rir:"2→0",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:"3-5",reps:"12-15",rir:"2→0",rest:"60 sec",notes:""}
+        ]
+      },
+      "Upper B":{
+        focus:"Shoulders + Arms MEV→MRV",
+        exs:[
+          {id:"m_barbell_overhead_press",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2-3 min",notes:""},
+          {id:"m_face_pull",sets:"3-5",reps:"15-20",rir:"2→0",rest:"60 sec",notes:"Rear delt + rotator cuff"},
+          {id:"m_dumbbell_lateral_raise",sets:"3-5",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
+          {id:"m_barbell_curl",sets:"2-4",reps:"8-12",rir:"2→0",rest:"90 sec",notes:""},
+          {id:"m_hammer_curl",sets:"2-3",reps:"10-15",rir:"2→0",rest:"75 sec",notes:""},
+          {id:"m_skull_crusher",sets:"2-4",reps:"10-15",rir:"2→0",rest:"90 sec",notes:""}
+        ]
+      },
+      "Lower B":{
+        focus:"Hamstrings + Glutes MEV→MRV",
+        exs:[
+          {id:"m_romanian_deadlift",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3 min",notes:""},
+          {id:"m_barbell_hip_thrust",sets:"3-5",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_bulgarian_split_squat",sets:"2-4",reps:"10-12",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_leg_curl",sets:"3-5",reps:"10-15",rir:"2→0",rest:"90 sec",notes:""},
+          {id:"m_standing_calf_raise",sets:"3-5",reps:"12-15",rir:"2→0",rest:"60 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"rp_strength_3day",
+    name:"RP Strength 3x",
+    cat:"rp_strength",
+    emoji:"📈",
+    days:3,
+    weeks:16,
+    level:"Beginner–Intermediate",
+    source:"Dr. Mike Israetel / Renaissance Periodization",
+    tagline:"RP principles in a 3-day full body format. MEV→MRV periodization.",
+    desc:"Renaissance Periodization's volume-landmark approach applied to a 3-day full body schedule. Each muscle trained 3x/week. MEV starts low and builds across the mesocycle. Deload at week 4-5, rebuild the next meso.",
+    goals:["3-day schedule","MEV→MRV periodization","Full body frequency","Beginner-intermediate hypertrophy"],
+    progression:"MEV→MRV: add 1 set/exercise/week. Deload when SFR (stimulus-to-fatigue ratio) drops. Start next meso 1 set above last meso's MEV.",
+    equipment:"Barbell, dumbbells, cables, machines",
+    sched:["Full Body A","Rest","Full Body B","Rest","Full Body C","Rest","Rest"],
+    workouts:{
+      "Full Body A":{
+        focus:"Quad + Push emphasis",
+        exs:[
+          {id:"m_barbell_back_squat",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3 min",notes:"MEV=3 sets, MRV≈5"},
+          {id:"m_flat_barbell_bench_press",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2-3 min",notes:""},
+          {id:"m_lat_pulldown",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_dumbbell_lateral_raise",sets:"2-4",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
+          {id:"m_dumbbell_curl",sets:"2-3",reps:"10-15",rir:"2→0",rest:"75 sec",notes:""}
+        ]
+      },
+      "Full Body B":{
+        focus:"Hip + Pull emphasis",
+        exs:[
+          {id:"m_romanian_deadlift",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3 min",notes:""},
+          {id:"m_barbell_overhead_press",sets:"3-4",reps:"8-12",rir:"3→1",rest:"2 min",notes:""},
+          {id:"m_barbell_row",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:"2-4",reps:"12-15",rir:"2→0",rest:"90 sec",notes:""},
+          {id:"m_tricep_pushdown",sets:"2-3",reps:"12-15",rir:"2→0",rest:"75 sec",notes:""}
+        ]
+      },
+      "Full Body C":{
+        focus:"Full body + weak points",
+        exs:[
+          {id:"m_leg_press",sets:"3-5",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_incline_dumbbell_bench_press",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_seated_cable_row",sets:"3-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_barbell_hip_thrust",sets:"3-4",reps:"12-15",rir:"2→0",rest:"2 min",notes:""},
+          {id:"m_face_pull",sets:"3-4",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
+          {id:"m_hammer_curl",sets:"2-3",reps:"10-15",rir:"2→0",rest:"75 sec",notes:""}
+        ]
+      }
+    }
+  },
+  {
+    id:"cali_foundation_3x",
+    name:"Calisthenics Foundation",
+    cat:"calisthenics",
+    emoji:"🤸",
+    days:3,
+    weeks:12,
+    level:"Beginner",
+    source:"r/bodyweightfitness Recommended Routine",
+    tagline:"The r/bodyweightfitness gold standard. Build full bodyweight strength with zero equipment.",
+    desc:"Based on the r/bodyweightfitness Recommended Routine. Progressive calisthenics: each exercise has an easier and harder variation to keep you progressing. Push progressions: push-up → pike push-up → handstand push-up. Pull progressions: row → pull-up → weighted pull-up. Leg progressions: squat → pistol squat.",
+    goals:["No equipment needed","Bodyweight mastery","Progressive skill development","Foundation strength"],
+    progression:"When you can complete all sets at the top rep range with perfect form, move to the next harder variation.",
+    equipment:"Pull-up bar, dip bars (or two chairs), floor",
+    sched:["Full Body A","Rest","Full Body B","Rest","Full Body A","Rest","Rest"],
+    workouts:{
+      "Full Body A":{
+        focus:"Push · Pull · Core · Legs",
+        exs:[
+          {id:"m_pushup",sets:3,reps:"5-8",rest:"90 sec",notes:"Use hardest variation you can complete: push-up → diamond → archer → pike"},
+          {id:"m_inverted_row",sets:3,reps:"5-8",rest:"90 sec",notes:"Ring/bar row → feet elevated row → pull-up"},
+          {id:"m_bodyweight_squat",sets:3,reps:"8-12",rest:"90 sec",notes:"Squat → Bulgarian split → pistol squat"},
+          {id:"m_dip",sets:3,reps:"5-8",rest:"90 sec",notes:"Bench dip → parallel bar dip → weighted dip"},
+          {id:"m_good_morning",sets:3,reps:"8-12",rest:"90 sec",notes:"Good morning → hip hinge → single-leg hip hinge → Nordic curl"},
+          {id:"m_plank",sets:3,reps:"30-60 sec",rest:"60 sec",notes:"Progress to RKC plank → Copenhagen plank"}
+        ]
+      },
+      "Full Body B":{
+        focus:"Push · Pull · Core · Legs — Variation",
+        exs:[
+          {id:"m_pike_pushup",sets:3,reps:"5-8",rest:"90 sec",notes:"Pike push-up → elevated pike → wall handstand push-up"},
+          {id:"m_pullup",sets:3,reps:"3-8",rest:"2 min",notes:"Assisted → negatives → pull-up → weighted"},
+          {id:"m_lunge",sets:3,reps:"8/side",rest:"90 sec",notes:"Lunge → walking lunge → Bulgarian split → pistol"},
+          {id:"db_Decline_Push-Up",sets:3,reps:"8-12",rest:"90 sec",notes:"Incline or decline to vary angle"},
+          {id:"m_inverted_row",sets:3,reps:"8-12",rest:"90 sec",notes:"Supinated row → one-arm row progression"},
+          {id:"m_hollow_body_hold",sets:3,reps:"20-40 sec",rest:"60 sec",notes:"Tuck → arch → full hollow → L-sit progression"}
+        ]
+      }
+    },
+    url:"https://www.reddit.com/r/bodyweightfitness/wiki/kb/recommended_routine/"
+  },
+  {
+    id:"cali_intermediate",
+    name:"Calisthenics Intermediate",
+    cat:"calisthenics",
+    emoji:"🤸",
+    days:4,
+    weeks:12,
+    level:"Intermediate",
+    source:"r/bodyweightfitness + Greasing the Groove",
+    tagline:"Progress to muscle-up, handstand, and planche foundations. 4-day skill + strength.",
+    desc:"For those who can do 10+ clean pull-ups and 20+ push-ups. Adds skill work (handstand, muscle-up, L-sit) alongside continued strength progression. 4 days: Push, Pull, Legs, Skills. Based on r/bodyweightfitness intermediate recommendations and Pavel Tsatsouline's Greasing the Groove principle for skills.",
+    goals:["Advanced skills","Muscle-up progression","Handstand development","Full bodyweight mastery"],
+    progression:"Skill work: daily practice (Greasing the Groove). Strength: add reps or harder variation when completing all sets.",
+    equipment:"Pull-up bar, dip bars, rings (optional), wall space",
+    sched:["Push","Pull","Legs","Skills","Rest","Rest","Rest"],
+    workouts:{
+      Push:{
+        focus:"Pushing Strength + Handstand",
+        exs:[
+          {id:"m_pushup",sets:4,reps:"8-12",rest:"2 min",notes:"Use hardest variation — archer or pike"},
+          {id:"m_dip",sets:4,reps:"8-12",rest:"2 min",notes:"Weighted with belt when 12 is easy"},
+          {id:"m_pike_pushup",sets:3,reps:"5-10",rest:"2 min",notes:"Pike → elevated pike → wall HSPU"},
+          {id:"m_handstand",sets:5,reps:"20-40 sec hold",rest:"90 sec",notes:"Face wall → freestanding progression"},
+          {id:"m_lsit",sets:5,reps:"5-15 sec",rest:"60 sec",notes:"Tuck → straddle → full L-sit"}
+        ]
+      },
+      Pull:{
+        focus:"Pulling Strength + Muscle-Up Progression",
+        exs:[
+          {id:"m_pullup",sets:4,reps:"5-10",rest:"2 min",notes:"Weighted with belt when 10 is easy"},
+          {id:"m_inverted_row",sets:3,reps:"8-12",rest:"90 sec",notes:"Chest-to-bar focus — high pull"},
+          {id:"m_muscleup",sets:4,reps:"3-5",rest:"3 min",notes:"Bar dip → high pull → transition drill → full muscle-up"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"External rotation — shoulder health"},
+          {id:"m_chinup",sets:3,reps:"8-12",rest:"90 sec",notes:"Towel curl or chin-up curl"}
+        ]
+      },
+      Legs:{
+        focus:"Lower Body Strength + Pistol Progression",
+        exs:[
+          {id:"m_bodyweight_squat",sets:4,reps:"8-15",rest:"2 min",notes:"Squat → Bulgarian → shrimp → pistol"},
+          {id:"m_pistol_squat",sets:3,reps:"6-10/side",rest:"2 min",notes:"Lunge → Bulgarian → pistol progression"},
+          {id:"m_single_leg_romanian_deadlift",sets:3,reps:"8-12",rest:"2 min",notes:"Single-leg or Nordic curl"},
+          {id:"m_standing_calf_raise",sets:4,reps:"15-25",rest:"60 sec",notes:"Single-leg calf raise"},
+          {id:"m_plank",sets:3,reps:"30-60 sec",rest:"60 sec",notes:"Plank → RKC → Copenhagen"}
+        ]
+      },
+      Skills:{
+        focus:"Skill Practice + Mobility",
+        exs:[
+          {id:"m_freestanding_handstand",sets:8,reps:"15-30 sec",rest:"90 sec",notes:"Freestanding or wall — quality over time"},
+          {id:"m_lsit",sets:5,reps:"5-15 sec",rest:"60 sec",notes:"Aim for 15 sec full L-sit"},
+          {id:"rp_planche-lean-floor",sets:5,reps:"10-20 sec",rest:"2 min",notes:"Planche progression: lean → tuck → straddle"},
+          {id:"x_mobility_session",sets:1,reps:"15-20 min",rest:"—",notes:"Shoulder, hip, wrist mobility for skill prerequisites"}
+        ]
+      }
+    }
+  },
+  {
+    id:"dumbbell_only_3day",
+    name:"Dumbbell-Only Full Body",
+    cat:"home_gym",
+    emoji:"🏠",
+    days:3,
+    weeks:12,
+    level:"Beginner–Intermediate",
+    source:"r/homegym / Evidence-Based Principles",
+    tagline:"Full gym results with just dumbbells. Effective, no barbell required.",
+    desc:"Complete full-body program using only dumbbells. Each major movement pattern (squat, hinge, push, pull, carry) covered. Progression via reps then weight. Can be run with a set of adjustable dumbbells or a fixed-weight range of 10-50 lb. Good for home gym or travel.",
+    goals:["No barbell needed","Home gym friendly","Full body coverage","Travel-ready"],
+    progression:"Complete all sets at top rep range → add weight. For bodyweight exercises, add reps.",
+    equipment:"Dumbbells (adjustable preferred), floor, optional bench",
+    sched:["Full Body A","Rest","Full Body B","Rest","Full Body C","Rest","Rest"],
+    workouts:{
+      "Full Body A":{
+        focus:"Squat · Horizontal Push/Pull · Arms",
+        exs:[
+          {id:"m_goblet_squat",sets:4,reps:"10-15",rest:"2 min",notes:"Hold at chest. Progress to single-leg."},
+          {id:"m_flat_dumbbell_bench_press",sets:3,reps:"8-15",rest:"2 min",notes:"Floor press if no bench"},
+          {id:"m_single_arm_dumbbell_row",sets:3,reps:"10-15",rest:"2 min",notes:"Brace against knee or bench"},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"12-20",rest:"60 sec",notes:""},
+          {id:"m_dumbbell_curl",sets:3,reps:"10-15",rest:"75 sec",notes:""},
+          {id:"m_skull_crusher",sets:3,reps:"10-15",rest:"75 sec",notes:""}
+        ]
+      },
+      "Full Body B":{
+        focus:"Hinge · Vertical Push/Pull · Core",
+        exs:[
+          {id:"m_romanian_deadlift",sets:4,reps:"10-15",rest:"2 min",notes:"Single-leg for more challenge"},
+          {id:"m_seated_dumbbell_overhead_press",sets:3,reps:"8-12",rest:"2 min",notes:"Seated or standing"},
+          {id:"m_dumbbell_pullover",sets:3,reps:"10-15",rest:"90 sec",notes:"Lat stretch and activation"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Band or cable equivalent"},
+          {id:"m_hammer_curl",sets:3,reps:"10-15",rest:"75 sec",notes:""},
+          {id:"m_plank",sets:3,reps:"30-60 sec",rest:"60 sec",notes:""}
+        ]
+      },
+      "Full Body C":{
+        focus:"Unilateral + Full Body",
+        exs:[
+          {id:"m_bulgarian_split_squat",sets:3,reps:"10-12/leg",rest:"2 min",notes:"Dumbbells in each hand"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"10-15",rest:"2 min",notes:"Incline bench or raised surface"},
+          {id:"m_single_arm_dumbbell_row",sets:3,reps:"10-15/arm",rest:"90 sec",notes:"Brace core hard"},
+          {id:"m_barbell_hip_thrust",sets:3,reps:"12-20",rest:"2 min",notes:"Dumbbell or bodyweight"},
+          {id:"m_dumbbell_lateral_raise",sets:3,reps:"15-20",rest:"60 sec",notes:""},
+          {id:"x_ab_circuit",sets:3,reps:"varies",rest:"60 sec",notes:"Leg raise + plank + crunch"}
+        ]
+      }
+    }
+  },
+  {
+    id:"barbell_home_3day",
+    name:"Barbell Home Gym 3-Day",
+    cat:"home_gym",
+    emoji:"🏠",
+    days:3,
+    weeks:12,
+    level:"Beginner–Intermediate",
+    source:"r/homegym — Evidence-Based",
+    tagline:"Barbell at home? This is all you need. Squats, bench, deadlifts, OHP.",
+    desc:"Optimized for a power rack + barbell + plates setup. Full body 3x/week with the big 4 barbell lifts. Accessory work uses dumbbells or the barbell. Minimal space required. Based on proven full-body frequency principles. Can start as a beginner and run for 12+ months.",
+    goals:["Home gym barbell setup","Full body compound focus","Long-term progression","Minimal equipment"],
+    progression:"Linear progression: add 5 lb upper / 10 lb lower per session while form allows. Switch to weekly progression when daily fails.",
+    equipment:"Barbell, squat rack/power cage, plates, bench (optional)",
+    sched:["Full Body A","Rest","Full Body B","Rest","Full Body A","Rest","Rest"],
+    workouts:{
+      "Full Body A":{
+        focus:"Squat · Bench · Row",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Linear progression. AMRAP last set."},
+          {id:"m_flat_barbell_bench_press",sets:3,reps:"5+",rest:"3 min",notes:"Linear progression"},
+          {id:"m_barbell_row",sets:3,reps:"5+",rest:"3 min",notes:"Barbell row"},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
+          {id:"m_tricep_pushdown",sets:3,reps:"8-12",rest:"90 sec",notes:"Band or barbell overhead ext"}
+        ]
+      },
+      "Full Body B":{
+        focus:"Squat · OHP · Deadlift",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Same as A"},
+          {id:"m_barbell_overhead_press",sets:3,reps:"5+",rest:"3 min",notes:"Linear progression"},
+          {id:"m_deadlift",sets:1,reps:"5+",rest:"5 min",notes:"Heavy single top set"},
+          {id:"m_barbell_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
+          {id:"m_face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Band or cable"}
+        ]
+      }
+    }
+  },
+  {
+    id:"hyrox_trainero_8wk",
+    name:"HYROX 8-Week Race Prep",
+    cat:"hyrox",
+    emoji:"🏁",
+    days:5,
+    weeks:8,
+    level:"Intermediate",
+    source:"Trainero (free, May 2026)",
+    url:"https://blog.trainero.com/hyrox-training-plan/",
+    tagline:"Run intervals, strength, station drills, tempo and a long run every week — then taper.",
+    desc:"For athletes who can already run 5 km and have basic gym experience, targeting a first or second HYROX finish. Five sessions a week: Monday 1 km intervals, Tuesday strength and carries, Thursday station work (drills in weeks 1–4, race simulations in weeks 5–7), Friday easy or tempo running, Saturday long run with wall balls. Week 8 is a taper.",
+    goals:["First or second HYROX finish","Run on tired legs","100 unbroken wall balls","Race-day pacing"],
+    progression:"Strength: add 2.5–5 kg to lower-body lifts and 1.25–2.5 kg to upper-body lifts each week you complete every rep cleanly. Running: weeks 1–4 aerobic base (conversational), weeks 5–7 race-pace intervals. Stations: 50–60% of race load in weeks 1–4, at or above race load by week 7. Wall balls: sets of 20 in week 1, building to 100 unbroken by week 7.",
+    equipment:"Running route or treadmill, SkiErg, rower, sled, dumbbells or kettlebells, sandbag, medicine ball, barbell",
+    weekPlan:[
+      {
+        week:1,
+        label:"Week 1",
+        note:"Aerobic base · learn the stations",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Stations","Fri · Easy Run","Sat · Long Run","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"4 × 1 km easy",
+            exs:[
+              {id:"hx_run_interval",sets:4,reps:"1 km",dist:1000,rest:"90 sec",notes:"Easy pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_back_squat",sets:4,reps:"8",rest:"3 min",notes:""},
+              {id:"m_single_arm_dumbbell_row",sets:4,reps:"10/arm",rest:"90 sec"},
+              {id:"m_barbell_hip_thrust",sets:3,reps:"12",rest:"2 min"},
+              {id:"m_farmer_carry",sets:4,reps:"40 m",dist:40,rest:"90 sec",notes:"Grip and traps — don't skip"}
+            ]
+          },
+          "Thu · Stations":{
+            focus:"Station drills",
+            note:"Weeks 1–4 stations at 50–60% of race load",
+            exs:[
+              {id:"rp_ski-erg",sets:3,reps:"500 m",dist:500,rest:"90 sec"},
+              {id:"m_sled_push",sets:4,reps:"25 m",dist:25,rest:"90 sec",notes:"50% of race load"},
+              {id:"hx_burpee_broad_jump",sets:3,reps:"20 m",dist:20,rest:"90 sec"}
+            ]
+          },
+          "Fri · Easy Run":{
+            focus:"20 min easy",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"20 min",notes:"Easy, continuous"}
+            ]
+          },
+          "Sat · Long Run":{
+            focus:"5 km easy + wall balls",
+            exs:[
+              {id:"hx_run_long",sets:1,reps:"5 km",dist:5000,notes:"Easy pace"},
+              {id:"rp_wall-ball",sets:3,reps:"20",rest:"90 sec",notes:"Build towards 100 unbroken by week 7"}
+            ]
+          }
+        }
+      },
+      {
+        week:2,
+        label:"Week 2",
+        note:"Aerobic base",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Stations","Fri · Easy Run","Sat · Long Run","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"5 × 1 km easy–moderate",
+            exs:[
+              {id:"hx_run_interval",sets:5,reps:"1 km",dist:1000,rest:"90 sec",notes:"Easy–moderate pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_front_squat",sets:4,reps:"6",rest:"3 min",notes:""},
+              {id:"m_barbell_row",sets:4,reps:"8",rest:"2 min",notes:"Bent-over row"},
+              {id:"m_romanian_deadlift",sets:3,reps:"10",rest:"2 min"},
+              {id:"m_farmer_carry",sets:4,reps:"50 m",dist:50,rest:"90 sec",notes:"Grip and traps — don't skip"}
+            ]
+          },
+          "Thu · Stations":{
+            focus:"Station drills",
+            note:"Weeks 1–4 stations at 50–60% of race load",
+            exs:[
+              {id:"rp_ski-erg",sets:3,reps:"600 m",dist:600,rest:"90 sec"},
+              {id:"m_sled_pull",sets:4,reps:"25 m",dist:25,rest:"90 sec"},
+              {id:"rp_rowing-machine",sets:2,reps:"500 m",dist:500,rest:"90 sec"}
+            ]
+          },
+          "Fri · Easy Run":{
+            focus:"25 min easy",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"25 min",notes:"Easy"}
+            ]
+          },
+          "Sat · Long Run":{
+            focus:"6 km easy + wall balls",
+            exs:[
+              {id:"hx_run_long",sets:1,reps:"6 km",dist:6000,notes:"Easy pace"},
+              {id:"rp_wall-ball",sets:3,reps:"25",rest:"90 sec",notes:"Build towards 100 unbroken by week 7"}
+            ]
+          }
+        }
+      },
+      {
+        week:3,
+        label:"Week 3",
+        note:"Aerobic base · more station volume",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Stations","Fri · Easy Run","Sat · Long Run","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"6 × 1 km moderate",
+            exs:[
+              {id:"hx_run_interval",sets:6,reps:"1 km",dist:1000,rest:"75 sec",notes:"Moderate pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_back_squat",sets:4,reps:"5",rest:"3 min",notes:"Back squat"},
+              {id:"m_single_arm_dumbbell_row",sets:4,reps:"10/arm",rest:"90 sec"},
+              {id:"m_barbell_hip_thrust",sets:4,reps:"10",rest:"2 min"},
+              {id:"hx_sandbag_lunge",sets:3,reps:"20 m",dist:20,rest:"2 min"}
+            ]
+          },
+          "Thu · Stations":{
+            focus:"Station drills",
+            note:"Weeks 1–4 stations at 50–60% of race load",
+            exs:[
+              {id:"m_sled_push",sets:5,reps:"30 m",dist:30,rest:"90 sec",notes:"60% of race load"},
+              {id:"hx_burpee_broad_jump",sets:3,reps:"30 m",dist:30,rest:"90 sec"},
+              {id:"rp_rowing-machine",sets:3,reps:"500 m",dist:500,rest:"90 sec"}
+            ]
+          },
+          "Fri · Easy Run":{
+            focus:"30 min easy–moderate",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"30 min",notes:"Easy–moderate"}
+            ]
+          },
+          "Sat · Long Run":{
+            focus:"7 km easy + wall balls",
+            exs:[
+              {id:"hx_run_long",sets:1,reps:"7 km",dist:7000,notes:"Easy pace"},
+              {id:"rp_wall-ball",sets:4,reps:"20",rest:"90 sec",notes:"Build towards 100 unbroken by week 7"}
+            ]
+          }
+        }
+      },
+      {
+        week:4,
+        label:"Week 4",
+        note:"End of base block",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Stations","Fri · Easy Run","Sat · Long Run","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"6 × 1 km moderate",
+            exs:[
+              {id:"hx_run_interval",sets:6,reps:"1 km",dist:1000,rest:"60 sec",notes:"Moderate pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_front_squat",sets:4,reps:"6",rest:"3 min",notes:""},
+              {id:"m_deadlift",sets:3,reps:"5",rest:"3 min"},
+              {id:"m_farmer_carry",sets:5,reps:"50 m",dist:50,rest:"90 sec",notes:"Grip and traps — don't skip"},
+              {id:"m_dumbbell_step_up",sets:3,reps:"10/leg",rest:"90 sec",notes:"Weighted step-up"}
+            ]
+          },
+          "Thu · Stations":{
+            focus:"Station drills",
+            note:"Weeks 1–4 stations at 50–60% of race load",
+            exs:[
+              {id:"m_sled_pull",sets:5,reps:"30 m",dist:30,rest:"90 sec"},
+              {id:"rp_ski-erg",sets:3,reps:"700 m",dist:700,rest:"90 sec"},
+              {id:"hx_sandbag_lunge",sets:3,reps:"30 m",dist:30,rest:"2 min"}
+            ]
+          },
+          "Fri · Easy Run":{
+            focus:"35 min easy–moderate",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"35 min",notes:"Easy–moderate"}
+            ]
+          },
+          "Sat · Long Run":{
+            focus:"8 km easy + station circuit",
+            exs:[
+              {id:"hx_run_long",sets:1,reps:"8 km",dist:8000,notes:"Easy pace"},
+              {id:"rp_rowing-machine",sets:1,reps:"500 m",dist:500,notes:"Station circuit: row then wall balls"},
+              {id:"rp_wall-ball",sets:1,reps:"30",rest:"90 sec",notes:"Straight after the row"}
+            ]
+          }
+        }
+      },
+      {
+        week:5,
+        label:"Week 5",
+        note:"Race-pace block begins",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Mini Sim","Fri · Tempo Run","Sat · Long Run","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"4 × 1 km race pace",
+            exs:[
+              {id:"hx_run_interval",sets:4,reps:"1 km",dist:1000,rest:"2 min",notes:"Race pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_back_squat",sets:5,reps:"5",rest:"3 min",notes:"Heavier than week 3"},
+              {id:"m_single_arm_dumbbell_row",sets:4,reps:"8/arm",rest:"90 sec"},
+              {id:"m_barbell_hip_thrust",sets:4,reps:"12",rest:"2 min"},
+              {id:"m_farmer_carry",sets:5,reps:"60 m",dist:60,rest:"90 sec",notes:"Grip and traps — don't skip"}
+            ]
+          },
+          "Thu · Mini Sim":{
+            focus:"Run → push → run → pull → run → burpees",
+            note:"No rest between segments",
+            exs:[
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000},
+              {id:"m_sled_push",sets:1,reps:"50 m",dist:50,notes:"Race load if you can"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000},
+              {id:"m_sled_pull",sets:1,reps:"50 m",dist:50,notes:"Open W 78 / M 103 kg · Pro W 103 / M 153 kg (incl. sled)"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000},
+              {id:"hx_burpee_broad_jump",sets:1,reps:"40 m",dist:40}
+            ]
+          },
+          "Fri · Tempo Run":{
+            focus:"30 min tempo",
+            exs:[
+              {id:"hx_run_tempo",sets:1,reps:"30 min",notes:"Comfortably hard"}
+            ]
+          },
+          "Sat · Long Run":{
+            focus:"8 km easy + wall balls",
+            exs:[
+              {id:"hx_run_long",sets:1,reps:"8 km",dist:8000,notes:"Easy pace"},
+              {id:"rp_wall-ball",sets:4,reps:"25",rest:"90 sec",notes:"Build towards 100 unbroken by week 7"}
+            ]
+          }
+        }
+      },
+      {
+        week:6,
+        label:"Week 6",
+        note:"Race-pace block · first erg simulation",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Mini Sim","Fri · Tempo Run","Sat · Long Run","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"5 × 1 km race pace",
+            exs:[
+              {id:"hx_run_interval",sets:5,reps:"1 km",dist:1000,rest:"90 sec",notes:"Race pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_front_squat",sets:4,reps:"5",rest:"3 min",notes:"Heavier"},
+              {id:"m_deadlift",sets:4,reps:"4",rest:"3 min"},
+              {id:"m_barbell_row",sets:4,reps:"8",rest:"2 min",notes:"Bent-over row"},
+              {id:"hx_sandbag_lunge",sets:4,reps:"30 m",dist:30,rest:"2 min"}
+            ]
+          },
+          "Thu · Mini Sim":{
+            focus:"Run → SkiErg → run → row → run → farmers",
+            note:"No rest between segments",
+            exs:[
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000},
+              {id:"rp_ski-erg",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 (adjustable)"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000},
+              {id:"rp_rowing-machine",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 · stay seated until the judge confirms"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000},
+              {id:"m_farmer_carry",sets:1,reps:"100 m",dist:100}
+            ]
+          },
+          "Fri · Tempo Run":{
+            focus:"35 min tempo",
+            exs:[
+              {id:"hx_run_tempo",sets:1,reps:"35 min",notes:"Comfortably hard"}
+            ]
+          },
+          "Sat · Long Run":{
+            focus:"10 km easy",
+            exs:[
+              {id:"hx_run_long",sets:1,reps:"10 km",dist:10000,notes:"Easy pace"}
+            ]
+          }
+        }
+      },
+      {
+        week:7,
+        label:"Week 7",
+        note:"Peak week · half simulation at race loads",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Half Sim","Fri · Tempo Run","Sat · Long Run","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"6 × 1 km race pace",
+            exs:[
+              {id:"hx_run_interval",sets:6,reps:"1 km",dist:1000,rest:"60 sec",notes:"Race pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_back_squat",sets:4,reps:"4",rest:"3 min",notes:"Near-max"},
+              {id:"m_single_arm_dumbbell_row",sets:5,reps:"8/arm",rest:"90 sec"},
+              {id:"m_barbell_hip_thrust",sets:4,reps:"12",rest:"2 min"},
+              {id:"m_farmer_carry",sets:5,reps:"60 m",dist:60,rest:"90 sec",notes:"Grip and traps — don't skip"}
+            ]
+          },
+          "Thu · Half Sim":{
+            focus:"4 × (1 km run + station) at race loads",
+            note:"Shown with the first four stations — swap in any four",
+            exs:[
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 1 — straight into the station"},
+              {id:"rp_ski-erg",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 (adjustable)"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 2 — straight into the station"},
+              {id:"m_sled_push",sets:1,reps:"50 m",dist:50,notes:"4 × 12.5 m · Open W 102 / M 152 kg · Pro W 152 / M 202 kg (incl. sled) · face forward"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 3 — straight into the station"},
+              {id:"m_sled_pull",sets:1,reps:"50 m",dist:50,notes:"Open W 78 / M 103 kg · Pro W 103 / M 153 kg (incl. sled)"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 4 — straight into the station"},
+              {id:"hx_burpee_broad_jump",sets:1,reps:"80 m",dist:80,notes:"Up to 5 cm foot stagger allowed"}
+            ]
+          },
+          "Fri · Tempo Run":{
+            focus:"30 min tempo",
+            exs:[
+              {id:"hx_run_tempo",sets:1,reps:"30 min",notes:"Comfortably hard"}
+            ]
+          },
+          "Sat · Long Run":{
+            focus:"8 km easy + 100 wall balls",
+            exs:[
+              {id:"hx_run_long",sets:1,reps:"8 km",dist:8000,notes:"Easy pace"},
+              {id:"rp_wall-ball",sets:1,reps:"100",rest:"90 sec",notes:"Race spec, unbroken if you can"}
+            ]
+          }
+        }
+      },
+      {
+        week:8,
+        label:"Week 8",
+        note:"Taper · Saturday: rest or a 15-minute walk before race day",
+        sched:["Mon · Intervals","Tue · Strength","Rest","Thu · Station Rehearsal","Fri · Easy Jog","Rest","Rest"],
+        workouts:{
+          "Mon · Intervals":{
+            focus:"3 × 1 km race pace",
+            exs:[
+              {id:"hx_run_interval",sets:3,reps:"1 km",dist:1000,rest:"Full recovery",notes:"Race pace"}
+            ]
+          },
+          "Tue · Strength":{
+            focus:"Strength + carries",
+            exs:[
+              {id:"m_barbell_back_squat",sets:3,reps:"5",rest:"3 min",notes:"60% of max — keep it short"},
+              {id:"m_barbell_row",sets:2,reps:"10",rest:"2 min",notes:"Bent-over row"},
+              {id:"m_farmer_carry",sets:3,reps:"30 m",dist:30,rest:"90 sec",notes:"Grip and traps — don't skip"}
+            ]
+          },
+          "Thu · Station Rehearsal":{
+            focus:"Every station once, easy, half distance",
+            note:"Easy effort — rehearse transitions",
+            exs:[
+              {id:"rp_ski-erg",sets:1,reps:"500 m",dist:500},
+              {id:"m_sled_push",sets:1,reps:"25 m",dist:25},
+              {id:"m_sled_pull",sets:1,reps:"25 m",dist:25},
+              {id:"hx_burpee_broad_jump",sets:1,reps:"40 m",dist:40},
+              {id:"rp_rowing-machine",sets:1,reps:"500 m",dist:500},
+              {id:"m_farmer_carry",sets:1,reps:"100 m",dist:100},
+              {id:"hx_sandbag_lunge",sets:1,reps:"50 m",dist:50},
+              {id:"rp_wall-ball",sets:1,reps:"50"}
+            ]
+          },
+          "Fri · Easy Jog":{
+            focus:"20 min easy jog",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"20 min",notes:"Very easy"}
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    id:"hyrox_puregym_12wk",
+    name:"HYROX 12-Week Plan",
+    cat:"hyrox",
+    emoji:"🏁",
+    days:5,
+    weeks:12,
+    level:"All Levels",
+    source:"PureGym — PT Andrea Marshall (free)",
+    url:"https://www.puregym.com/blog/Hyrox-training-plan/",
+    tagline:"Three 4-week cycles of station circuits, EMOMs, half-sims and intervals.",
+    desc:"Twelve weeks built from three 4-week cycles: running endurance, building the engine, a deload week, then peak performance. Four or five sessions a week mix HYROX station circuits, AMRAPs and EMOMs, strength work, interval runs and half simulations. Repeat each cycle with heavier loads or faster times; the final week is a deload.",
+    goals:["Finish a HYROX race","Engine + strength","Station practice","Compromised running"],
+    progression:"Run the same 4-week cycle three times, adding load or beating your times each cycle. Week 3 of each cycle is a deload. In the final week, cut volume by about 40–50% but keep a little speed work.",
+    equipment:"SkiErg, rower, bike, sled, barbell, dumbbells, kettlebell, sandbag, medicine ball",
+    weekPlan:[
+      {week:1,label:"Week 1",note:"Cycle 1 · Running endurance",sched:["Mon · Endurance","Tue · Endurance AMRAP","Wed · Performance","Thu · Easy Run","Rest","Sat · Intervals","Rest"],tpl:0},
+      {week:2,label:"Week 2",note:"Cycle 1 · Building the engine",sched:["Mon · Strength","Tue · Endurance","Wed · Strength","Rest","Fri · Half Sim (Front)","Rest","Sun · Zone 2 Run"],tpl:1},
+      {week:3,label:"Week 3",note:"Cycle 1 · Deload",sched:["Mon · Full Body (Light)","Rest","Wed · Full Body (Light)","Thu · Performance","Rest","Sat · Intervals","Sun · Performance"],tpl:2},
+      {week:4,label:"Week 4",note:"Cycle 1 · Peak performance",sched:["Rest","Tue · DB Circuit","Rest","Thu · DB Circuit","Fri · Half Sim (Back)","Sat · Easy Run","Rest"],tpl:3},
+      {
+        week:5,
+        label:"Week 5",
+        note:"Cycle 2 · Running endurance — repeat with heavier loads or faster times",
+        sched:["Mon · Endurance","Tue · Endurance AMRAP","Wed · Performance","Thu · Easy Run","Rest","Sat · Intervals","Rest"],
+        tpl:0
+      },
+      {
+        week:6,
+        label:"Week 6",
+        note:"Cycle 2 · Building the engine — repeat with heavier loads or faster times",
+        sched:["Mon · Strength","Tue · Endurance","Wed · Strength","Rest","Fri · Half Sim (Front)","Rest","Sun · Zone 2 Run"],
+        tpl:1
+      },
+      {
+        week:7,
+        label:"Week 7",
+        note:"Cycle 2 · Deload — repeat with heavier loads or faster times",
+        sched:["Mon · Full Body (Light)","Rest","Wed · Full Body (Light)","Thu · Performance","Rest","Sat · Intervals","Sun · Performance"],
+        tpl:2
+      },
+      {week:8,label:"Week 8",note:"Cycle 2 · Peak performance — repeat with heavier loads or faster times",sched:["Rest","Tue · DB Circuit","Rest","Thu · DB Circuit","Fri · Half Sim (Back)","Sat · Easy Run","Rest"],tpl:3},
+      {
+        week:9,
+        label:"Week 9",
+        note:"Cycle 3 · Running endurance — repeat with heavier loads or faster times",
+        sched:["Mon · Endurance","Tue · Endurance AMRAP","Wed · Performance","Thu · Easy Run","Rest","Sat · Intervals","Rest"],
+        tpl:0
+      },
+      {
+        week:10,
+        label:"Week 10",
+        note:"Cycle 3 · Building the engine — repeat with heavier loads or faster times",
+        sched:["Mon · Strength","Tue · Endurance","Wed · Strength","Rest","Fri · Half Sim (Front)","Rest","Sun · Zone 2 Run"],
+        tpl:1
+      },
+      {
+        week:11,
+        label:"Week 11",
+        note:"Cycle 3 · Deload — repeat with heavier loads or faster times",
+        sched:["Mon · Full Body (Light)","Rest","Wed · Full Body (Light)","Thu · Performance","Rest","Sat · Intervals","Sun · Performance"],
+        tpl:2
+      },
+      {
+        week:12,
+        label:"Week 12",
+        note:"Cycle 3 · Deload (final week): same format, lighter loads; Friday becomes an extra rest day",
+        sched:["Rest","Tue · DB Circuit","Rest","Thu · DB Circuit","Rest","Sat · Easy Run","Rest"],
+        tpl:3
+      }
+    ],
+    weekTemplates:[
+      {
+        workouts:{
+          "Mon · Endurance":{
+            focus:"4 rounds for time",
+            note:"4 rounds as fast as possible — log your total time in the session notes",
+            exs:[
+              {id:"rp_ski-erg",sets:4,reps:"400 m",dist:400},
+              {id:"rp_thruster",sets:4,reps:"20",notes:"Barbell thrusters"},
+              {id:"hx_over_bar_burpee",sets:4,reps:"20"},
+              {id:"m_romanian_deadlift",sets:4,reps:"20"}
+            ]
+          },
+          "Tue · Endurance AMRAP":{
+            focus:"45-minute AMRAP",
+            note:"Cycle through all four for 45 minutes; add a set on each card per round",
+            exs:[
+              {id:"m_sled_push",sets:1,reps:"50 m",dist:50},
+              {id:"m_sled_pull",sets:1,reps:"50 m",dist:50},
+              {id:"rp_running",sets:1,reps:"50 m",dist:50},
+              {id:"rp_wall-ball",sets:1,reps:"40"}
+            ]
+          },
+          "Wed · Performance":{
+            focus:"2 rounds all out + wall balls",
+            note:"Each round: 500 m run, 30 squats, 500 m run, 30 rows, 500 m run, 30 RDLs, 500 m run. Then max unbroken wall balls.",
+            exs:[
+              {id:"rp_running",sets:8,reps:"500 m",dist:500,notes:"Four runs per round, between the lifts"},
+              {id:"m_barbell_back_squat",sets:2,reps:"30"},
+              {id:"m_barbell_row",sets:2,reps:"30"},
+              {id:"m_romanian_deadlift",sets:2,reps:"30"},
+              {id:"rp_wall-ball",sets:1,reps:"Max unbroken"}
+            ]
+          },
+          "Thu · Easy Run":{
+            focus:"5 km easy",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"5 km",dist:5000,notes:"Active recovery"}
+            ]
+          },
+          "Sat · Intervals":{
+            focus:"8 × 1 km",
+            exs:[
+              {id:"hx_run_interval",sets:8,reps:"1 km",dist:1000,rest:"Walk for the same time",notes:"Steady, repeatable pace"}
+            ]
+          }
+        }
+      },
+      {
+        workouts:{
+          "Mon · Strength":{
+            focus:"Core + lower body",
+            note:"Core first, then 4 rounds of the lower-body block",
+            exs:[
+              {id:"hx_plank_hip_dip",sets:1,reps:"50"},
+              {id:"db_Jackknife_Sit-Up",sets:1,reps:"50"},
+              {id:"m_superman",sets:1,reps:"50"},
+              {id:"hx_sandbag_lunge",sets:4,reps:"100 m",dist:100,notes:"Walking lunges"},
+              {id:"m_sled_push",sets:4,reps:"50 m",dist:50},
+              {id:"hx_sandbag_rdl_clean_squat",sets:4,reps:"10"}
+            ]
+          },
+          "Tue · Endurance":{
+            focus:"Three 10-minute blocks",
+            note:"Block 1: 10 min alternating 300 m SkiErg / 300 m bike. Blocks 2 and 3: 10-minute AMRAPs — add a set per round.",
+            exs:[
+              {id:"rp_ski-erg",sets:1,reps:"300 m",dist:300,notes:"Block 1 — alternate with the bike"},
+              {id:"rp_air-bike",sets:1,reps:"300 m",dist:300,notes:"Block 1"},
+              {id:"hx_devil_press",sets:1,reps:"10",notes:"Block 2"},
+              {id:"m_renegade_row",sets:1,reps:"10",notes:"Block 2"},
+              {id:"hx_db_squat_press",sets:1,reps:"10",notes:"Block 2"},
+              {id:"db_Bent_Over_Two-Dumbbell_Row",sets:1,reps:"10",notes:"Block 2"},
+              {id:"m_farmer_carry",sets:1,reps:"20 m",dist:20,notes:"Block 2"},
+              {id:"db_Dumbbell_Clean",sets:1,reps:"10",notes:"Block 3"},
+              {id:"m_kettlebell_swing",sets:1,reps:"10",notes:"Block 3"},
+              {id:"rp_dumbbell-snatch",sets:1,reps:"10",notes:"Block 3"},
+              {id:"hx_plank_pull_through",sets:1,reps:"20",notes:"Block 3"}
+            ]
+          },
+          "Wed · Strength":{
+            focus:"Core + upper-body AMRAP + runs",
+            note:"Upper body: 25 reps of each lift with 25 over-the-bar burpees after each; 90 s rest between sets. Finish with 3 × 1 km.",
+            exs:[
+              {id:"db_Flat_Bench_Lying_Leg_Raise",sets:1,reps:"50",notes:"Knee or leg raises"},
+              {id:"hx_butterfly_situp",sets:1,reps:"50"},
+              {id:"m_russian_twist",sets:1,reps:"50"},
+              {id:"m_push_press",sets:1,reps:"25"},
+              {id:"m_barbell_row",sets:1,reps:"25",notes:"Bent-over row"},
+              {id:"m_upright_row",sets:1,reps:"25"},
+              {id:"hx_over_bar_burpee",sets:3,reps:"25",notes:"One set after each lift"},
+              {id:"hx_run_interval",sets:3,reps:"1 km",dist:1000,notes:"Finisher"}
+            ]
+          },
+          "Fri · Half Sim (Front)":{
+            focus:"Stations 1–4 at race pace",
+            note:"Alternate 1 km runs with the first four stations",
+            exs:[
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 1 — straight into the station"},
+              {id:"rp_ski-erg",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 (adjustable)"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 2 — straight into the station"},
+              {id:"m_sled_push",sets:1,reps:"50 m",dist:50,notes:"4 × 12.5 m · Open W 102 / M 152 kg · Pro W 152 / M 202 kg (incl. sled) · face forward"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 3 — straight into the station"},
+              {id:"m_sled_pull",sets:1,reps:"50 m",dist:50,notes:"Open W 78 / M 103 kg · Pro W 103 / M 153 kg (incl. sled)"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 4 — straight into the station"},
+              {id:"hx_burpee_broad_jump",sets:1,reps:"80 m",dist:80,notes:"Up to 5 cm foot stagger allowed"}
+            ]
+          },
+          "Sun · Zone 2 Run":{
+            focus:"5 km zone 2",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"5 km",dist:5000,notes:"Zone 2: you can hold a conversation"}
+            ]
+          }
+        }
+      },
+      {
+        workouts:{
+          "Mon · Full Body (Light)":{
+            focus:"Full body, low intensity",
+            note:"Light weights, controlled reps",
+            exs:[
+              {id:"rp_rowing-machine",sets:1,reps:"300 m",dist:300,notes:"Warm-up"},
+              {id:"m_flat_barbell_bench_press",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_barbell_back_squat",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_band_assisted_pullup",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_barbell_overhead_press",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_hollow_body_rock",sets:1,reps:"2–3 min AMRAP",track:"time"}
+            ]
+          },
+          "Wed · Full Body (Light)":{
+            focus:"Full body, low intensity",
+            note:"Light weights, controlled reps",
+            exs:[
+              {id:"rp_rowing-machine",sets:1,reps:"300 m",dist:300,notes:"Warm-up"},
+              {id:"m_flat_barbell_bench_press",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_barbell_back_squat",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_band_assisted_pullup",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_barbell_overhead_press",sets:4,reps:"15-20",rest:"90 sec"},
+              {id:"m_hollow_body_rock",sets:1,reps:"2–3 min AMRAP",track:"time"}
+            ]
+          },
+          "Thu · Performance":{
+            focus:"SkiErg EMOM + circuits + sled",
+            note:"5-min EMOM, then 4 circuits, then the sled finisher",
+            exs:[
+              {id:"rp_ski-erg",sets:5,reps:"100 m",dist:100,notes:"Every minute on the minute"},
+              {id:"m_walking_lunge",sets:4,reps:"10 m",notes:"Circuit"},
+              {id:"m_pushup",sets:4,reps:"10",notes:"Circuit"},
+              {id:"m_squat_jump",sets:4,reps:"10",notes:"Circuit"},
+              {id:"hx_plank_up_down",sets:4,reps:"10",notes:"Circuit"},
+              {id:"m_sled_push",sets:1,reps:"50 m",dist:50,notes:"Finisher: speed push"}
+            ]
+          },
+          "Sun · Performance":{
+            focus:"SkiErg EMOM + circuits + sled",
+            note:"5-min EMOM, then 4 circuits, then the sled finisher",
+            exs:[
+              {id:"rp_ski-erg",sets:5,reps:"100 m",dist:100,notes:"Every minute on the minute"},
+              {id:"m_walking_lunge",sets:4,reps:"10 m",notes:"Circuit"},
+              {id:"m_pushup",sets:4,reps:"10",notes:"Circuit"},
+              {id:"m_squat_jump",sets:4,reps:"10",notes:"Circuit"},
+              {id:"hx_plank_up_down",sets:4,reps:"10",notes:"Circuit"},
+              {id:"m_sled_push",sets:1,reps:"50 m",dist:50,notes:"Finisher: speed push"}
+            ]
+          },
+          "Sat · Intervals":{
+            focus:"8 × 1 km",
+            exs:[
+              {id:"hx_run_interval",sets:8,reps:"1 km",dist:1000,rest:"Walk for the same time",notes:"Steady, repeatable pace"}
+            ]
+          }
+        }
+      },
+      {
+        workouts:{
+          "Tue · DB Circuit":{
+            focus:"Dumbbell circuit, 40-s intervals",
+            note:"Easy 300 m row to warm up, then 40 seconds of max reps per station. The plan doesn't fix the number of rounds.",
+            exs:[
+              {id:"rp_rowing-machine",sets:1,reps:"300 m",dist:300,notes:"Easy warm-up"},
+              {id:"m_dumbbell_walking_lunge",sets:1,reps:"40 s max reps",notes:""},
+              {id:"m_renegade_row",sets:1,reps:"40 s max reps",notes:""},
+              {id:"rp_dumbbell-front-squat",sets:1,reps:"40 s max reps",notes:"Front-rack squat"},
+              {id:"db_Bent_Over_Two-Dumbbell_Row",sets:1,reps:"40 s max reps",notes:""},
+              {id:"m_farmer_carry",sets:1,reps:"40 s max reps",notes:"20 m"},
+              {id:"hx_devil_press",sets:1,reps:"40 s max reps",notes:""},
+              {id:"rp_dumbbell-push-press",sets:1,reps:"40 s max reps",notes:""},
+              {id:"m_dumbbell_romanian_deadlift",sets:1,reps:"40 s max reps",notes:""}
+            ]
+          },
+          "Thu · DB Circuit":{
+            focus:"Dumbbell circuit, 40-s intervals",
+            note:"Easy 300 m row to warm up, then 40 seconds of max reps per station. The plan doesn't fix the number of rounds.",
+            exs:[
+              {id:"rp_rowing-machine",sets:1,reps:"300 m",dist:300,notes:"Easy warm-up"},
+              {id:"m_dumbbell_walking_lunge",sets:1,reps:"40 s max reps",notes:""},
+              {id:"m_renegade_row",sets:1,reps:"40 s max reps",notes:""},
+              {id:"rp_dumbbell-front-squat",sets:1,reps:"40 s max reps",notes:"Front-rack squat"},
+              {id:"db_Bent_Over_Two-Dumbbell_Row",sets:1,reps:"40 s max reps",notes:""},
+              {id:"m_farmer_carry",sets:1,reps:"40 s max reps",notes:"20 m"},
+              {id:"hx_devil_press",sets:1,reps:"40 s max reps",notes:""},
+              {id:"rp_dumbbell-push-press",sets:1,reps:"40 s max reps",notes:""},
+              {id:"m_dumbbell_romanian_deadlift",sets:1,reps:"40 s max reps",notes:""}
+            ]
+          },
+          "Fri · Half Sim (Back)":{
+            focus:"Stations 5–8 with 4 × 1 km",
+            note:"Alternate 1 km runs with the last four stations",
+            exs:[
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 1 — straight into the station"},
+              {id:"rp_rowing-machine",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 · stay seated until the judge confirms"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 2 — straight into the station"},
+              {id:"m_farmer_carry",sets:1,reps:"200 m",dist:200,notes:"Open W 2×16 / M 2×24 kg · Pro W 2×24 / M 2×32 kg"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 3 — straight into the station"},
+              {id:"hx_sandbag_lunge",sets:1,reps:"100 m",dist:100,notes:"Open W 10 / M 20 kg · Pro W 20 / M 30 kg · 15-second penalty per drop"},
+              {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 4 — straight into the station"},
+              {id:"rp_wall-ball",sets:1,reps:"100 reps",notes:"Open W 4 kg / M 6 kg · Pro W 6 / M 9 kg · target W 2.70 m / M 3.00 m"}
+            ]
+          },
+          "Sat · Easy Run":{
+            focus:"5 km easy",
+            exs:[
+              {id:"hx_run_easy",sets:1,reps:"5 km",dist:5000,notes:"Active recovery"}
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    id:"hyrox_strengthlog_beginner",
+    name:"Beginner Hybrid Athlete",
+    cat:"hyrox",
+    emoji:"🌱",
+    days:4,
+    weeks:12,
+    level:"Beginner",
+    source:"StrengthLog — Andreas Abelsson (free)",
+    url:"https://www.strengthlog.com/12-week-beginner-hybrid-athlete-program/",
+    tagline:"Your first hybrid block: two strength days, an easy run and intervals.",
+    desc:"For beginners who can walk briskly or jog for 20–30 minutes; no strength experience needed. Phase 1 (weeks 1–4) builds the habit and movement quality, phase 2 (weeks 5–8) builds strength and endurance and introduces running under fatigue, phase 3 (weeks 9–12) is hybrid-race preparation. Only week 1 is published on the web — shown here; weeks 2–12 are in StrengthLog's free app.",
+    goals:["First hybrid race","Build a strength base","Run without stopping","Learn the stations"],
+    progression:"Add the smallest weight increment once every rep is controlled and you could do 1–2 more (upper body +2.5–5%, lower body +5–10%), or add one rep per set first. Judge sled work by effort — sled friction varies between gyms. Walking breaks are always fine.",
+    equipment:"Dumbbells, sled, lat pulldown, medicine ball, step or box",
+    sched:["Strength A","Easy Run","Rest","Strength B","Rest","Intervals","Rest"],
+    workouts:{
+      "Strength A":{
+        focus:"Squat · push · step · row · sled",
+        note:"Warm up 8–10 min: easy cardio, air squats, lunges, glute bridges, arm circles, band pull-aparts",
+        exs:[
+          {id:"m_goblet_squat",sets:3,reps:"8-10",rest:"90 sec"},
+          {id:"m_flat_dumbbell_bench_press",sets:3,reps:"8-10",rest:"90 sec",notes:"Or incline push-ups"},
+          {id:"m_step_up",sets:3,reps:"8-10/leg",rest:"90 sec"},
+          {id:"m_single_arm_dumbbell_row",sets:3,reps:"8-10/arm",rest:"90 sec"},
+          {id:"m_sled_push",sets:4,reps:"10 m",dist:10,rest:"90 sec"},
+          {id:"m_dead_bug",sets:3,reps:"12",rest:"60 sec"}
+        ]
+      },
+      "Easy Run":{
+        focus:"25 min easy",
+        exs:[
+          {id:"hx_run_easy",sets:1,reps:"25 min",notes:"Or alternate 3 min jog / 2 min walk"}
+        ]
+      },
+      "Strength B":{
+        focus:"Hinge · lunge · pull · press · carry · wall balls",
+        exs:[
+          {id:"m_dumbbell_romanian_deadlift",sets:3,reps:"8-10",rest:"90 sec"},
+          {id:"m_reverse_lunge",sets:3,reps:"8-10/leg",rest:"90 sec",notes:"Holding dumbbells"},
+          {id:"m_lat_pulldown",sets:3,reps:"8-10",rest:"90 sec"},
+          {id:"x_half_kneeling_db_press",sets:3,reps:"8-10/arm",rest:"90 sec"},
+          {id:"m_farmer_carry",sets:4,reps:"20 m",dist:20,rest:"90 sec"},
+          {id:"rp_wall-ball",sets:3,reps:"8",rest:"60 sec"}
+        ]
+      },
+      Intervals:{
+        focus:"6 × 2 min hard",
+        exs:[
+          {id:"hx_run_interval",sets:6,reps:"2 min hard",rest:"2 min walk or easy jog",notes:"Hard but controlled"}
+        ]
+      }
+    }
+  },
+  {
+    id:"hyrox_race_sims",
+    name:"HYROX Race Simulations",
+    cat:"hyrox",
+    emoji:"⏱",
+    days:1,
+    weeks:null,
+    level:"All Levels",
+    source:"Official HYROX 2026/27 Singles Rulebook",
+    url:"https://hyroxbenelux.com/wp-content/uploads/2026/06/26_27_HYROX_RulebookSingles_EN_FINAL.pdf",
+    tagline:"Full race and half-race simulations, logged split by split.",
+    desc:"The race format: eight 1 km runs, each followed by a station, in a fixed order — SkiErg, sled push, sled pull, burpee broad jumps, rowing, farmers carry, sandbag lunges, wall balls. Log every run and station as its own split. Pick your division in the race standards card to see your loads while you log.",
+    goals:["Race-pace rehearsal","Learn your splits","Practice transitions","Test your fitness"],
+    progression:"Use a half sim every 2–4 weeks and a full sim 4–6 weeks before race day. Train at 50–60% of race load early on and at race load in the final weeks.",
+    equipment:"Running space, SkiErg, sled, rower, kettlebells, sandbag, wall ball",
+    sched:null,
+    workouts:{
+      "Full Simulation":{
+        focus:"8 × (1 km + station)",
+        note:"Go straight from each run into its station",
+        exs:[
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 1 — straight into the station"},
+          {id:"rp_ski-erg",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 (adjustable)"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 2 — straight into the station"},
+          {id:"m_sled_push",sets:1,reps:"50 m",dist:50,notes:"4 × 12.5 m · Open W 102 / M 152 kg · Pro W 152 / M 202 kg (incl. sled) · face forward"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 3 — straight into the station"},
+          {id:"m_sled_pull",sets:1,reps:"50 m",dist:50,notes:"Open W 78 / M 103 kg · Pro W 103 / M 153 kg (incl. sled)"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 4 — straight into the station"},
+          {id:"hx_burpee_broad_jump",sets:1,reps:"80 m",dist:80,notes:"Up to 5 cm foot stagger allowed"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 5 — straight into the station"},
+          {id:"rp_rowing-machine",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 · stay seated until the judge confirms"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 6 — straight into the station"},
+          {id:"m_farmer_carry",sets:1,reps:"200 m",dist:200,notes:"Open W 2×16 / M 2×24 kg · Pro W 2×24 / M 2×32 kg"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 7 — straight into the station"},
+          {id:"hx_sandbag_lunge",sets:1,reps:"100 m",dist:100,notes:"Open W 10 / M 20 kg · Pro W 20 / M 30 kg · 15-second penalty per drop"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 8 — straight into the station"},
+          {id:"rp_wall-ball",sets:1,reps:"100 reps",notes:"Open W 4 kg / M 6 kg · Pro W 6 / M 9 kg · target W 2.70 m / M 3.00 m"}
+        ]
+      },
+      "Half Sim — Front Half":{
+        focus:"Stations 1–4",
+        exs:[
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 1 — straight into the station"},
+          {id:"rp_ski-erg",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 (adjustable)"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 2 — straight into the station"},
+          {id:"m_sled_push",sets:1,reps:"50 m",dist:50,notes:"4 × 12.5 m · Open W 102 / M 152 kg · Pro W 152 / M 202 kg (incl. sled) · face forward"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 3 — straight into the station"},
+          {id:"m_sled_pull",sets:1,reps:"50 m",dist:50,notes:"Open W 78 / M 103 kg · Pro W 103 / M 153 kg (incl. sled)"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 4 — straight into the station"},
+          {id:"hx_burpee_broad_jump",sets:1,reps:"80 m",dist:80,notes:"Up to 5 cm foot stagger allowed"}
+        ]
+      },
+      "Half Sim — Back Half":{
+        focus:"Stations 5–8",
+        exs:[
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 1 — straight into the station"},
+          {id:"rp_rowing-machine",sets:1,reps:"1,000 m",dist:1000,notes:"Damper starts at 6 · stay seated until the judge confirms"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 2 — straight into the station"},
+          {id:"m_farmer_carry",sets:1,reps:"200 m",dist:200,notes:"Open W 2×16 / M 2×24 kg · Pro W 2×24 / M 2×32 kg"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 3 — straight into the station"},
+          {id:"hx_sandbag_lunge",sets:1,reps:"100 m",dist:100,notes:"Open W 10 / M 20 kg · Pro W 20 / M 30 kg · 15-second penalty per drop"},
+          {id:"hx_run_1k",sets:1,reps:"1 km",dist:1000,notes:"Run 4 — straight into the station"},
+          {id:"rp_wall-ball",sets:1,reps:"100 reps",notes:"Open W 4 kg / M 6 kg · Pro W 6 / M 9 kg · target W 2.70 m / M 3.00 m"}
+        ]
+      }
+    }
+  },
+  {
+    id:"tennis_2x",
+    name:"Tennis Foundation",
+    cat:"tennis",
+    emoji:"🎾",
+    days:2,
+    weeks:8,
+    level:"Beginner",
+    source:"Compiled by IronLog from general tennis strength & conditioning principles",
+    tagline:"Build the athletic base every tennis player needs",
+    desc:"Bilateral strength, rotational power, shoulder health, injury prevention. Perfect for players starting strength training.",
+    goals:["Court movement","Injury prevention","Serve power","Foundation strength"],
+    progression:"Add reps within range each session, then weight. Focus on quality of movement over load.",
+    equipment:"Dumbbells, resistance bands, medicine ball, bodyweight",
+    sched:["Full Body A","Rest","Rest","Full Body B","Rest","Rest","Rest"],
+    workouts:{
+      "Full Body A":{
+        focus:"Power & Bilateral Strength",
+        exs:[
+          {id:"m_goblet_squat",sets:3,reps:"8-10",rpe:"7-8",rir:"3-2",rest:"2 min",notes:"Knee tracking, proud chest"},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-10",rpe:"7-8",rir:"3-2",rest:"2 min",notes:"Hip hinge, neutral spine"},
+          {id:"m_flat_dumbbell_bench_press",sets:3,reps:"8-12",rpe:"7-8",rir:"3-2",rest:"90 sec",notes:"Full ROM"},
+          {id:"m_single_arm_dumbbell_row",sets:3,reps:"10-12",rpe:"7-8",rir:"3-2",rest:"90 sec",notes:"Each arm, 45° elbow"},
+          {id:"tn_ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Critical shoulder health"},
+          {id:"m_pallof_press",sets:3,reps:"10-12",rpe:"8",rir:"2",rest:"60 sec",notes:"Anti-rotation, slow"},
+          {id:"m_standing_calf_raise",sets:3,reps:"15-20",rpe:"8",rir:"2",rest:"60 sec",notes:"Full stretch at bottom"}
+        ]
+      },
+      "Full Body B":{
+        focus:"Explosivity & Athletic Movement",
+        exs:[
+          {id:"m_box_jump",sets:4,reps:"4-5",rpe:"8",rir:"2",rest:"2 min",notes:"Land softly, reset each rep"},
+          {id:"m_lateral_bound",sets:3,reps:"6/side",rpe:"8",rir:"2",rest:"90 sec",notes:"🎾 Stick landing 2 sec"},
+          {id:"rp_medicine-ball-side-throw",sets:3,reps:"8/side",rpe:"8",rir:"2",rest:"90 sec",notes:"🎾 Hip-to-shoulder = serve pattern"},
+          {id:"m_bulgarian_split_squat",sets:3,reps:"8-10/leg",rpe:"8",rir:"2",rest:"2 min",notes:"Unilateral stability"},
+          {id:"db_External_Rotation_with_Band",sets:3,reps:"15/arm",rpe:"7",rir:"3",rest:"60 sec",notes:"🎾 Rotator cuff health"},
+          {id:"m_lat_pulldown",sets:3,reps:"10-12",rpe:"8",rir:"2",rest:"90 sec",notes:"Elbows down and in"},
+          {id:"m_plank",sets:3,reps:"30-45 sec",rpe:"8",rir:"2",rest:"60 sec",notes:"Long lever, brace hard"}
+        ]
+      }
+    }
+  },
+  {
+    id:"tennis_4x",
+    name:"Tennis Performance",
+    cat:"tennis",
+    emoji:"🎾",
+    days:4,
+    weeks:8,
+    level:"Intermediate",
+    source:"Compiled by IronLog from general tennis strength & conditioning principles",
+    tagline:"Upper/Lower targeting all 9 tennis physical threads",
+    desc:"Bilateral strength, rotational control, force absorption, explosive power, unilateral stability, repeated power, multi-directional speed.",
+    goals:["Serve mph","Court coverage","Rotational power","Shoulder health"],
+    progression:"Progress compounds by weight when all reps hit. Accessories by reps then weight.",
+    equipment:"Full gym + medicine ball",
+    sched:["Upper A","Lower A","Rest","Upper B","Lower B","Rest","Rest"],
+    workouts:{
+      "Upper A":{
+        focus:"Push + Rotational Power",
+        exs:[
+          {id:"m_seated_dumbbell_overhead_press",sets:3,reps:"8-10",rpe:"8",rir:"2",rest:"2 min",notes:"Overhead strength for serve"},
+          {id:"m_incline_dumbbell_bench_press",sets:3,reps:"8-10",rpe:"8",rir:"2",rest:"2 min",notes:"Pec stretch, bottom half ROM"},
+          {id:"rp_medicine-ball-side-throw",sets:4,reps:"8/side",rpe:"9",rir:"1",rest:"90 sec",notes:"🎾 Explosive hip-shoulder"},
+          {id:"tn_ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Every upper session"},
+          {id:"m_cable_lateral_raise",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"Squeeze lateral delt"},
+          {id:"m_external_rotation",sets:3,reps:"15/arm",rpe:"7",rir:"3",rest:"60 sec",notes:"🎾 Injury prevention"}
+        ]
+      },
+      "Lower A":{
+        focus:"Power + Explosivity",
+        exs:[
+          {id:"m_barbell_back_squat",sets:3,reps:"5-6",rpe:"8",rir:"2",rest:"3 min",notes:"Court movement power base"},
+          {id:"m_box_jump",sets:4,reps:"4",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"Max height, soft landing"},
+          {id:"m_lateral_bound",sets:4,reps:"5/side",rpe:"9",rir:"1",rest:"2 min",notes:"🎾 Court lateral power"},
+          {id:"m_romanian_deadlift",sets:3,reps:"8-10",rpe:"8",rir:"2",rest:"2 min",notes:"Hamstring deceleration"},
+          {id:"m_standing_calf_raise",sets:4,reps:"15-20",rpe:"9",rir:"1",rest:"60 sec",notes:"🎾 Split-step demands"},
+          {id:"rp_banded-lateral-walk",sets:3,reps:"15/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Hip abductor health"}
+        ]
+      },
+      "Upper B":{
+        focus:"Pull + Shoulder Health",
+        exs:[
+          {id:"m_pullup",sets:3,reps:"6-10",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"Full ROM dead hang"},
+          {id:"m_single_arm_dumbbell_row",sets:3,reps:"10-12/arm",rpe:"8",rir:"2",rest:"90 sec",notes:"Drive elbow 45° back"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rpe:"8",rir:"2",rest:"60 sec",notes:"Rear delt + rotator cuff"},
+          {id:"m_cable_rear_delt_fly",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"Rear delt isolation"},
+          {id:"tn_ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Shoulder armor"},
+          {id:"m_wrist_curl",sets:2,reps:"15-20/arm",rpe:"8",rir:"2",rest:"45 sec",notes:"🎾 Tennis elbow prevention"},
+          {id:"m_reverse_curl",sets:2,reps:"12-15",rpe:"8",rir:"2",rest:"45 sec",notes:"Forearm balance"}
+        ]
+      },
+      "Lower B":{
+        focus:"Stability + Unilateral",
+        exs:[
+          {id:"m_bulgarian_split_squat",sets:3,reps:"8-10/leg",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"🎾 Split-step mechanics"},
+          {id:"m_depth_jump",sets:3,reps:"5",rpe:"9",rir:"1",rest:"2 min",notes:"Reactive strength"},
+          {id:"m_dumbbell_romanian_deadlift",sets:3,reps:"10-12",rpe:"8",rir:"2",rest:"90 sec",notes:""},
+          {id:"rp_copenhagen-plank",sets:3,reps:"10-12/side",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Groin injury prevention"},
+          {id:"x_single_leg_balance",sets:3,reps:"30 sec/leg",rpe:"7",rir:"3",rest:"45 sec",notes:"Eyes closed progression"},
+          {id:"db_Standing_Cable_Wood_Chop",sets:3,reps:"10/side",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Rotational core"}
+        ]
+      }
+    }
+  },
+  {
+    id:"tennis_6x",
+    name:"Tennis Elite",
+    cat:"tennis",
+    emoji:"🎾",
+    days:6,
+    weeks:12,
+    level:"Advanced",
+    source:"Compiled by IronLog (tennis S&C principles + RP-style volume progression)",
+    tagline:"Six-day PPL with dedicated athletic conditioning day",
+    desc:"PPL with tennis athletic conditioning. RP Strength mesocycle progression (MEV→MRV). Three 4-week mesocycles over 12 weeks.",
+    goals:["Peak athletic performance","All-around tennis fitness","High-volume adaptation"],
+    progression:"MEV→MRV: add sets each week, deload at week 4. Each meso starts at MEV.",
+    equipment:"Full gym + medicine ball, agility ladder",
+    sched:["Push","Pull","Legs","Tennis Athletic","Upper","Lower","Rest"],
+    workouts:{
+      Push:{
+        focus:"Chest, Shoulders, Triceps",
+        exs:[
+          {id:"m_incline_dumbbell_bench_press",sets:"3-4",reps:"8-10",rpe:"8-9",rir:"2-1",rest:"2-3 min",notes:"MEV→MRV: add 1 set/week"},
+          {id:"m_seated_dumbbell_overhead_press",sets:"3-4",reps:"10-12",rpe:"8-9",rir:"2-1",rest:"2 min",notes:""},
+          {id:"m_cable_crossover",sets:"2-3",reps:"12-15",rpe:"9",rir:"1",rest:"90 sec",notes:"Stretch-focused"},
+          {id:"m_cable_lateral_raise",sets:"3-4",reps:"12-15",rpe:"9-10",rir:"1-0",rest:"60 sec",notes:"Last set to failure"},
+          {id:"m_overhead_cable_tricep_extension",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"90 sec",notes:"Long head stretch"},
+          {id:"tn_ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Every push session"}
+        ]
+      },
+      Pull:{
+        focus:"Back, Biceps, Rear Delts",
+        exs:[
+          {id:"m_pullup",sets:"3-4",reps:"6-10",rpe:"9",rir:"1",rest:"2-3 min",notes:"Weighted when 10 easy"},
+          {id:"m_pendlay_row",sets:"3-4",reps:"6-8",rpe:"8-9",rir:"2-1",rest:"2-3 min",notes:"Explosive concentric"},
+          {id:"x_cross_body_lat",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"90 sec",notes:"Integrated partials all sets"},
+          {id:"m_face_pull",sets:3,reps:"15-20",rpe:"8",rir:"2",rest:"60 sec",notes:"Rear delt health"},
+          {id:"m_dumbbell_curl",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"75 sec",notes:"2-3 sec eccentric"},
+          {id:"m_external_rotation",sets:2,reps:"15/arm",rpe:"7",rir:"3",rest:"45 sec",notes:"🎾 Rotator cuff"}
+        ]
+      },
+      Legs:{
+        focus:"Quads, Hamstrings, Glutes, Calves",
+        exs:[
+          {id:"m_barbell_back_squat",sets:"3-4",reps:"6-8",rpe:"8",rir:"2",rest:"3-5 min",notes:"Low RPE - high muscle damage"},
+          {id:"m_romanian_deadlift",sets:"3-4",reps:"8-10",rpe:"8",rir:"2",rest:"2-3 min",notes:"Bottom 3/4 ROM for tension"},
+          {id:"m_leg_press",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"2 min",notes:"Feet low, quad focus"},
+          {id:"m_nordic_curl",sets:"2-3",reps:"5-8",rpe:"8",rir:"2",rest:"2 min",notes:"🎾 Hamstring injury prevention"},
+          {id:"m_standing_calf_raise",sets:"3-4",reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"1-2 sec pause at bottom"},
+          {id:"rp_banded-lateral-walk",sets:2,reps:"15/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Hip health"}
+        ]
+      },
+      "Tennis Athletic":{
+        focus:"Court Conditioning + Explosive Power",
+        exs:[
+          {id:"m_box_jump",sets:4,reps:"4-5",rpe:"9",rir:"1",rest:"2 min",notes:"Max effort each rep"},
+          {id:"m_lateral_bound",sets:4,reps:"5/side",rpe:"9",rir:"1",rest:"2 min",notes:"🎾 Stick each landing"},
+          {id:"m_depth_jump",sets:3,reps:"5",rpe:"9",rir:"1",rest:"2 min",notes:"Reactive strength"},
+          {id:"rp_medicine-ball-side-throw",sets:4,reps:"8/side",rpe:"9",rir:"1",rest:"90 sec",notes:"🎾 Serve/groundstroke pattern"},
+          {id:"m_agility_ladder",sets:4,reps:"30 sec",rpe:"9",rir:"1",rest:"60 sec",notes:"🎾 Footwork patterns"},
+          {id:"x_lateral_shuffle_sprint",sets:6,reps:"10m",rpe:"10",rir:"0",rest:"90 sec",notes:"🎾 Court-width speed"},
+          {id:"m_pallof_press",sets:3,reps:"10/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Anti-rotation core"}
+        ]
+      },
+      Upper:{
+        focus:"Full Upper Body",
+        exs:[
+          {id:"m_flat_dumbbell_bench_press",sets:3,reps:"8-10",rpe:"8-9",rir:"2-1",rest:"2 min",notes:""},
+          {id:"m_chest_supported_dumbbell_row",sets:3,reps:"10-12",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"Touch chest on each rep"},
+          {id:"m_seated_dumbbell_overhead_press",sets:"2-3",reps:"10-12",rpe:"8-9",rir:"2-1",rest:"90 sec",notes:""},
+          {id:"m_cable_rear_delt_fly",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"Pre-stretch rear delt"},
+          {id:"tn_ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Shoulder armor"},
+          {id:"m_skull_crusher",sets:2,reps:"10-12",rpe:"9",rir:"1",rest:"75 sec",notes:""},
+          {id:"m_hammer_curl",sets:2,reps:"10-12",rpe:"9",rir:"1",rest:"75 sec",notes:""}
+        ]
+      },
+      Lower:{
+        focus:"Athletic Lower Body",
+        exs:[
+          {id:"m_bulgarian_split_squat",sets:"3-4",reps:"8-10/leg",rpe:"9",rir:"1",rest:"2 min",notes:"🎾 Split-step strength"},
+          {id:"m_hack_squat",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"2 min",notes:"Bottom half ROM"},
+          {id:"m_leg_curl",sets:3,reps:"10-12",rpe:"9",rir:"1",rest:"90 sec",notes:"Lean forward for stretch"},
+          {id:"m_dumbbell_hip_thrust",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"90 sec",notes:"Squeeze hard at top"},
+          {id:"m_cable_hip_abduction",sets:3,reps:"12-15/side",rpe:"9",rir:"1",rest:"60 sec",notes:"🎾 Groin health"},
+          {id:"rp_copenhagen-plank",sets:3,reps:"10/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Injury prevention"}
+        ]
+      }
+    }
+  },
+  {
+    id:"tennis_jssm_serve",
+    name:"6-Week Serve Power (Ellenbecker et al.)",
+    cat:"tennis",
+    emoji:"🎾",
+    days:3,
+    weeks:6,
+    level:"All Levels",
+    source:"Fernandez-Fernandez, Ellenbecker et al., J Sports Sci Med 2013 (free to read)",
+    url:"https://www.jssm.org/jssm-12-232.xml-Fulltext",
+    tagline:"Bands, med-ball throws and core — serve speed rose about 5% in the study.",
+    desc:"The program from a peer-reviewed study by Jaime Fernandez-Fernandez, Todd Ellenbecker (USTA Sport Science) and colleagues. Junior players trained three times a week for six weeks: a warm-up, core work, nine elastic-band shoulder and arm exercises, seven medicine-ball throws and a stretching routine. Serve velocity rose 4.9% while the control group didn't change. The players were 14-year-old boys; the exercises are general shoulder and trunk work that suits adults.",
+    goals:["Faster serve","Shoulder resilience","Rotational power","Core stability"],
+    progression:"Sets and reps stay fixed. Pick a band you can do 20–25 reps with but no more, and move to a stiffer band (or stretch it further) as you get stronger.",
+    equipment:"Resistance bands, 2 kg medicine ball, mat",
+    sched:["Conditioning","Rest","Conditioning","Rest","Conditioning","Rest","Rest"],
+    workouts:{
+      Conditioning:{
+        focus:"Warm-up · core · bands · med ball · stretch",
+        note:"About 60–70 minutes. Anchor bands between hand and elbow height.",
+        exs:[
+          {id:"tn_dynamic_warmup",sets:1,reps:"10 min"},
+          {id:"m_crunch",sets:2,reps:"20"},
+          {id:"m_reverse_crunch",sets:2,reps:"20"},
+          {id:"db_Oblique_Crunches_-_On_The_Floor",sets:2,reps:"20"},
+          {id:"m_plank",sets:2,reps:"20 s"},
+          {id:"m_side_plank",sets:2,reps:"20 s"},
+          {id:"m_resistance_band_tricep_pushdown",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down · Triceps extension"},
+          {id:"m_resistance_band_row",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down · Rowing"},
+          {id:"tn_band_er_90flex",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down"},
+          {id:"tn_band_er_90abd",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down"},
+          {id:"m_resistance_band_lateral_raise",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down · Shoulder abduction to 90°"},
+          {id:"tn_band_d2_flex",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down · Diagonal pattern"},
+          {id:"tn_band_reverse_throw",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down"},
+          {id:"tn_band_forward_throw",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down"},
+          {id:"tn_band_wrist_flex_ext",sets:2,reps:"20",rest:"45 sec",notes:"1 s up, 2 s down"},
+          {id:"db_Medicine_Ball_Chest_Pass",sets:2,reps:"8",rest:"1 min",notes:"2 kg ball · Chest pass"},
+          {id:"tn_mb_overhead_throw",sets:2,reps:"8",rest:"1 min",notes:"2 kg ball"},
+          {id:"tn_mb_ear_throw",sets:2,reps:"8/side",rest:"1 min",notes:"2 kg ball"},
+          {id:"tn_mb_squat_thrust",sets:2,reps:"8",rest:"1 min",notes:"2 kg ball"},
+          {id:"m_medicine_ball_slam",sets:2,reps:"8",rest:"1 min",notes:"2 kg ball · Overhead slam"},
+          {id:"m_woodchop",sets:2,reps:"8/side",rest:"1 min",notes:"2 kg ball · Diagonal wood-chop with the ball"},
+          {id:"rp_medicine-ball-side-throw",sets:2,reps:"8/side",rest:"1 min",notes:"2 kg ball · Close-stance throw"},
+          {id:"tn_stretch_routine",sets:1,reps:"15 min",notes:"Two 15-s holds per stretch, incl. sleeper and cross-body"}
+        ]
+      }
+    }
+  },
+  {
+    id:"tennis_usta_wrist",
+    name:"USTA Wrist Injury Prevention",
+    cat:"tennis",
+    emoji:"✋",
+    days:3,
+    weeks:null,
+    level:"All Levels",
+    source:"Todd Ellenbecker, USTA Player Development (free)",
+    url:"https://www.playerdevelopment.usta.com/Improve-Your-Game/Sport-Science/117397_Sports_Medicine_Wrist_Management_Prevention_of_Wrist_Injuries_in_Tennis_Players",
+    tagline:"A 10-minute wrist and forearm routine to add to your week.",
+    desc:"From the USTA sport-science article by Todd Ellenbecker: wrist curls in four directions with a light weight, rapid ball dribbles, and forearm stretches after play. USTA advises against doing the strengthening right before you play. The article doesn't give a weekly frequency — 2–3 times a week is a common choice.",
+    goals:["Wrist resilience","Forearm strength","Tennis elbow prevention"],
+    progression:"Start with 3–5 lb or light-to-medium tubing. Add load only when all 15 reps stay smooth.",
+    equipment:"Light dumbbell or hammer, band, basketball or exercise ball",
+    sched:null,
+    workouts:{
+      "Wrist Routine":{
+        focus:"Curls in four directions · dribbles · stretch",
+        note:"Not right before you play — stretches go after play",
+        exs:[
+          {id:"m_wrist_curl",sets:3,reps:"15",notes:"Wrist flexion, forearm supported"},
+          {id:"m_reverse_wrist_curl",sets:3,reps:"15",notes:"Wrist extension, forearm supported"},
+          {id:"tn_radial_dev",sets:3,reps:"15"},
+          {id:"tn_ulnar_dev",sets:3,reps:"15"},
+          {id:"tn_ball_dribble",sets:1,reps:"30 s+",notes:"Floor, then wall at eye level"},
+          {id:"rp_kneeling-wrist-stretch",sets:2,reps:"15–30 s",track:"time",notes:"Flexor and extensor stretches after play"}
+        ]
+      }
+    }
+  },
+  {
+    id:"tennis_throwers_ten",
+    name:"Thrower's Ten Shoulder Program",
+    cat:"tennis",
+    emoji:"🛡️",
+    days:3,
+    weeks:null,
+    level:"All Levels",
+    source:"Sports-medicine clinic protocol (Hartford HealthCare version)",
+    url:"https://hartfordhealthcare.org/file%20library/services/pdfs/sports-health-throwers-ten.pdf",
+    tagline:"The classic overhead-athlete shoulder protocol: bands, raises, rows and stretches.",
+    desc:"A widely used shoulder program for overhead athletes, including tennis players: diagonal band patterns, rotator-cuff rotations, raises, prone rows, push-ups, elbow and wrist work and posterior-shoulder stretches. The free clinic versions leave sets and reps blank for a therapist to fill in, so IronLog uses a typical 2 × 10. If a physical therapist has given you a prescription, use theirs.",
+    goals:["Rotator cuff strength","Scapular control","Shoulder health","Elbow and wrist resilience"],
+    progression:"Move slowly with a 2-second hold where noted. Increase band tension or dumbbell weight gradually; 2C and 2D are optional.",
+    equipment:"Resistance tubing, light dumbbells, bench, towel",
+    sched:null,
+    workouts:{
+      "Thrower's Ten":{
+        focus:"Bands · rotations · raises · rows · stretches",
+        note:"2 × 10 is IronLog's default — the clinic sheet leaves it to your therapist",
+        exs:[
+          {id:"tn_band_d2_ext",sets:2,reps:"10",rest:"45 sec",notes:"1A · thumb leads down and across"},
+          {id:"tn_band_d2_flex",sets:2,reps:"10",rest:"45 sec",notes:"1B"},
+          {id:"db_External_Rotation_with_Band",sets:2,reps:"10",rest:"45 sec",notes:"2A · ER at 0°, towel under elbow"},
+          {id:"db_Internal_Rotation_with_Band",sets:2,reps:"10",rest:"45 sec",notes:"2B · IR at 0°"},
+          {id:"tn_band_er_90abd",sets:2,reps:"10",rest:"45 sec",notes:"2C · optional"},
+          {id:"tn_band_ir_90abd",sets:2,reps:"10",rest:"45 sec",notes:"2D · optional"},
+          {id:"m_dumbbell_lateral_raise",sets:2,reps:"10",rest:"45 sec",notes:"3 · abduction to 90°"},
+          {id:"db_Dumbbell_Scaption",sets:2,reps:"10",rest:"45 sec",notes:"4 · scaption, thumbs up; hold 2 s"},
+          {id:"tn_sidelying_er",sets:2,reps:"10",rest:"45 sec",notes:"5"},
+          {id:"m_t_raise",sets:2,reps:"10",rest:"45 sec",notes:"6A · prone horizontal abduction, neutral; hold 2 s"},
+          {id:"tn_prone_ha_er",sets:2,reps:"10",rest:"45 sec",notes:"6B"},
+          {id:"tn_prone_row",sets:2,reps:"10",rest:"45 sec",notes:"6C · hold 2 s"},
+          {id:"tn_prone_row_er",sets:2,reps:"10",rest:"45 sec",notes:"6D"},
+          {id:"tn_seated_pressup",sets:2,reps:"10",rest:"45 sec",notes:"7A · hold 2 s"},
+          {id:"m_pushup",sets:2,reps:"10",rest:"45 sec",notes:"7B · wall → table → floor"},
+          {id:"m_dumbbell_curl",sets:2,reps:"10",rest:"45 sec",notes:"8A · elbow flexion"},
+          {id:"m_dumbbell_overhead_tricep_extension",sets:2,reps:"10",rest:"45 sec",notes:"8B · elbow extension"},
+          {id:"m_reverse_wrist_curl",sets:2,reps:"10",rest:"45 sec",notes:"9A · wrist extension"},
+          {id:"m_wrist_curl",sets:2,reps:"10",rest:"45 sec",notes:"9B · wrist flexion"},
+          {id:"tn_forearm_supination",sets:2,reps:"10",rest:"45 sec",notes:"9C"},
+          {id:"tn_forearm_pronation",sets:2,reps:"10",rest:"45 sec",notes:"9D"},
+          {id:"tn_sleeper_stretch",sets:2,reps:"30 s",notes:"10A"},
+          {id:"tn_towel_ir_stretch",sets:2,reps:"30 s",notes:"10B"},
+          {id:"rp_cross-body-shoulder-stretch",sets:2,reps:"30 s",track:"time",notes:"10C · cross-chest posterior capsule stretch"}
+        ]
+      }
+    }
+  },
+  {
+    id:"tennis_lta_baseline",
+    name:"LTA Baseline Warrior",
+    cat:"tennis",
+    emoji:"📺",
+    days:2,
+    weeks:null,
+    level:"All Levels",
+    source:"LTA coach Isla Smith — free follow-along video",
+    url:"https://www.lta.org.uk/play/tennis-at-home/tennis-fitness-baseline-warrior/",
+    video:"https://www.youtube.com/watch?v=KaJOc3uN96Y",
+    tagline:"A 17-minute, no-equipment tennis workout for movement along the baseline.",
+    desc:"The first video in the LTA's free Tennis Fitness series: a warm-up, shadow swings in three 'gears', and a circuit of 30 seconds work with 20 seconds of split-step bouncing to recover. It trains lateral movement, rotation and glute strength. The exercise list was reconstructed from the video's auto-captions, so follow along with the video for the exact moves. LTA doesn't set a weekly frequency.",
+    goals:["Court movement","Rotational power","Conditioning at home","Glute activation"],
+    progression:"Go lower and more explosive each time, or repeat the circuit before the cool-down to lengthen the session.",
+    equipment:"None — optional mini racket and a light weight (book or water bottle)",
+    sched:null,
+    workouts:{
+      "Baseline Warrior":{
+        focus:"Warm-up · shadow swings · 30/20 circuit",
+        note:"Follow along with the video. Circuit: 30 s work, 20 s split-step bounce to recover.",
+        exs:[
+          {id:"tn_lta_warmup",sets:1,reps:"~4 min"},
+          {id:"tn_shadow_gear1",sets:1,reps:"~1.5 min"},
+          {id:"tn_shadow_gear2",sets:1,reps:"~1 min"},
+          {id:"tn_shadow_gear3",sets:1,reps:"~1 min"},
+          {id:"tn_split_squat_rot_jump",sets:1,reps:"30 s",rest:"20 s bounce"},
+          {id:"tn_fast_feet_shuffle",sets:1,reps:"30 s",rest:"20 s bounce"},
+          {id:"tn_plank_shoulder_tap",sets:1,reps:"30 s",rest:"20 s bounce"},
+          {id:"tn_squat_jack",sets:1,reps:"30 s",rest:"20 s bounce"},
+          {id:"m_plank",sets:1,reps:"20–30 s",rest:"20 s bounce",track:"time",notes:"Forearm plank: hips and shoulders in line; knees down if needed"},
+          {id:"tn_low_high_drive",sets:1,reps:"30 s",rest:"20 s bounce",notes:"Forehand and backhand sides"},
+          {id:"m_skater_jump",sets:1,reps:"30 s",track:"time",notes:"Speed skaters: low and wide, swing your arms"},
+          {id:"tn_lta_cooldown",sets:1,reps:"~1 min"}
+        ]
+      }
+    }
   }
-},
-{
-  id:"gzclp_3day", name:"GZCLP", cat:"beginner_strength", emoji:"⚙️",
-  days:3, weeks:12, level:"Beginner", source:"Cody LeFever (u/gzcl)",
-  tagline:"Higher volume than StrongLifts. Teaches the T1/T2/T3 tier system.",
-  desc:"Three tiers: T1 = heavy compound (5×3 AMRAP), T2 = secondary compound (3×10 AMRAP), T3 = isolation (2-3×15+). Rotate 4 workouts (A1→A2→B1→B2) across 3 training days. Add weight after completing target reps; if you fail 3 stages, reset to 85% of last successful T1 weight.",
-  goals:["Strength + muscle","Learn tier-based training","Compound lift mastery","Higher volume than SS/SL"],
-  progression:"T1: +5 lb after completing all reps (Stage 1: 5×3, Stage 2: 6×2, Stage 3: 10×1). T2: +5-10 lb after completing AMRAP at top rep range.",
-  equipment:"Barbell, squat rack, bench",
-  sched:["A1","Rest","A2","Rest","B1","Rest","Rest"],
-  workouts:{
-    "Workout A1":{focus:"Squat T1 · OHP T2 · Lat Pulldown T3",exs:[
-      {id:"squat",sets:"5",reps:"3 (last set AMRAP)",rest:"3-5 min",notes:"T1 — 85% of 5RM. Last set max reps."},
-      {id:"overhead_press",sets:"3",reps:"10 (last set AMRAP)",rest:"2-3 min",notes:"T2 — moderate weight, high reps"},
-      {id:"lat_pulldown",sets:"3",reps:"15+",rest:"90 sec",notes:"T3 — pump work, 3 sets"},
-    ]},
-    "Workout A2":{focus:"Squat T1 · OHP T2 · Lat Pulldown T3",exs:[
-      {id:"squat",sets:"6",reps:"2 (if failed A1 stage)",rest:"3-5 min",notes:"T1 — progress to Stage 2 if needed"},
-      {id:"overhead_press",sets:"3",reps:"10 (last AMRAP)",rest:"2-3 min",notes:"T2 — add weight if hit top reps"},
-      {id:"lat_pulldown",sets:"3",reps:"15+",rest:"90 sec",notes:"T3"},
-    ]},
-    "Workout B1":{focus:"Bench T1 · Deadlift T2 · Leg Press T3",exs:[
-      {id:"bench_press",sets:"5",reps:"3 (last set AMRAP)",rest:"3-5 min",notes:"T1 — same progression as squat"},
-      {id:"deadlift",sets:"3",reps:"10 (last AMRAP)",rest:"3 min",notes:"T2 — 60% of 1RM start"},
-      {id:"leg_press",sets:"3",reps:"15+",rest:"90 sec",notes:"T3 — quad pump"},
-    ]},
-    "Workout B2":{focus:"Bench T1 · Deadlift T2 · Leg Press T3",exs:[
-      {id:"bench_press",sets:"6",reps:"2 (if failed B1 stage)",rest:"3-5 min",notes:"T1 — progress if needed"},
-      {id:"deadlift",sets:"3",reps:"10 (last AMRAP)",rest:"3 min",notes:"T2"},
-      {id:"leg_press",sets:"3",reps:"15+",rest:"90 sec",notes:"T3"},
-    ]},
-  }
-},
-{
-  id:"reddit_bbr", name:"Reddit Basic Beginner", cat:"beginner_strength", emoji:"🔰",
-  days:3, weeks:12, level:"Beginner", source:"r/Fitness Wiki",
-  tagline:"r/Fitness recommended first program. Simpler than SS, more balanced than SL.",
-  desc:"3-day full-body A/B rotation. Squats every session, bench/OHP and row/pull alternating. AMRAP last sets for progress monitoring. Accessory work included for shoulder health and arm balance. Add 5 lb per session to compounds.",
-  goals:["Beginner-friendly","Balanced full body","AMRAP-guided progress","Faster than SS to intermediate"],
-  progression:"+5 lb per session upper, +10 lb lower. If AMRAP last set < 5 reps for 3 sessions, deload 10%.",
-  equipment:"Barbell, squat rack, bench, pull-up bar",
-  sched:["Workout A","Rest","Workout B","Rest","Workout A","Rest","Rest"],
-  workouts:{
-    "Workout A":{focus:"Squat · Bench · Row",exs:[
-      {id:"squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Last set AMRAP — track your reps"},
-      {id:"bench_press",sets:3,reps:"5+",rest:"3 min",notes:"Last set AMRAP"},
-      {id:"barbell_row",sets:3,reps:"5+",rest:"3 min",notes:"Pendlay Row preferred"},
-      {id:"pull_up_chinup",sets:3,reps:"max",rest:"2 min",notes:"Or lat pulldown if can't do pull-ups yet"},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health — every session"},
-    ]},
-    "Workout B":{focus:"Squat · OHP · Deadlift",exs:[
-      {id:"squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Last set AMRAP"},
-      {id:"overhead_press",sets:3,reps:"5+",rest:"3 min",notes:"Last set AMRAP"},
-      {id:"deadlift",sets:1,reps:"5+",rest:"5 min",notes:"1 heavy set — AMRAP your last"},
-      {id:"pull_up_chinup",sets:3,reps:"max",rest:"2 min",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Every session"},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// PUSH / PULL / LEGS (3 programs)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"reddit_ppl_6day", name:"Reddit PPL (6-Day)", cat:"ppl", emoji:"🔄",
-  days:6, weeks:12, level:"Beginner–Intermediate", source:"u/Metallicadpa (r/Fitness)",
-  tagline:"The most popular free PPL program ever. Compounds + isolation, 6 days.",
-  desc:"Combines heavy linear progression on compounds (like SS) with bodybuilding-style isolation work. Run Push/Pull/Legs twice per week. Add 2.5–5 lb to upper compounds and 5–10 lb to squats/deadlifts each session. When you stall, deload 10% and continue.",
-  goals:["Strength + size","High frequency","Fun variety","Proven for beginners"],
-  progression:"Linear: +2.5-5 lb upper compounds per session, +5-10 lb lower per session. Accessories: add weight when you can complete all sets at 12 reps.",
-  equipment:"Barbell, dumbbells, cables, pull-up bar",
-  sched:["Push","Pull","Legs","Push","Pull","Legs","Rest"],
-  workouts:{
-    "Push":{focus:"Chest · Shoulders · Triceps",exs:[
-      {id:"bench_press",sets:4,reps:"5 / 5 / 5 / 5+",rest:"3-5 min",notes:"Last set AMRAP — linear progression"},
-      {id:"overhead_press",sets:3,reps:"8-12",rest:"3 min",notes:"Alternate as main lift on 2nd push day"},
-      {id:"incline_dumbbell_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"8-12",rest:"90 sec",notes:"Stretch at bottom"},
-      {id:"lateral_raise",sets:3,reps:"15-20",rest:"60 sec",notes:"Rear and side delt"},
-      {id:"overhead_tricep_ext",sets:3,reps:"8-12",rest:"90 sec",notes:""},
-      {id:"tricep_pushdown",sets:3,reps:"8-12",rest:"60 sec",notes:""},
-    ]},
-    "Pull":{focus:"Back · Biceps · Rear Delts",exs:[
-      {id:"deadlift",sets:1,reps:"5+",rest:"5 min",notes:"Linear progression — AMRAP last set"},
-      {id:"barbell_row",sets:3,reps:"5 / 5 / 5+",rest:"3 min",notes:"Linear progression"},
-      {id:"lat_pulldown",sets:3,reps:"8-12",rest:"2 min",notes:"Or pull-ups"},
-      {id:"seated_cable_row",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"face_pull",sets:5,reps:"15-20",rest:"60 sec",notes:"Critical for shoulder health"},
-      {id:"hammer_curl",sets:4,reps:"8-12",rest:"75 sec",notes:""},
-      {id:"dumbbell_curl",sets:4,reps:"8-12",rest:"75 sec",notes:""},
-    ]},
-    "Legs":{focus:"Quads · Hamstrings · Glutes · Calves",exs:[
-      {id:"squat",sets:4,reps:"5 / 5 / 5 / 5+",rest:"3-5 min",notes:"Last set AMRAP — linear progression"},
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"leg_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:5,reps:"8-12",rest:"60 sec",notes:"Full stretch at bottom"},
-    ]},
-  }
-},
-{
-  id:"coolcicada_ppl_3day", name:"Coolcicada PPL (3-Day)", cat:"ppl", emoji:"🔄",
-  days:3, weeks:12, level:"Beginner–Intermediate", source:"u/Coolcicada (Bodybuilding Forums)",
-  tagline:"Classic 3-day PPL for those who can't train 6 days a week.",
-  desc:"The original 3-day PPL from Bodybuilding.com forums. Each muscle group trained once per week with full session focus. Good for beginners transitioning out of full-body routines who want more volume per muscle group.",
-  goals:["Muscle building","Classic bodybuilding split","Lower frequency than 6-day","Manageable volume"],
-  progression:"Progressive overload via reps then weight: complete all sets at top rep range, then add weight.",
-  equipment:"Barbell, dumbbells, cables, machine",
-  sched:["Push","Rest","Pull","Rest","Legs","Rest","Rest"],
-  workouts:{
-    "Push":{focus:"Chest · Shoulders · Triceps",exs:[
-      {id:"bench_press",sets:4,reps:"6-10",rest:"3 min",notes:"Primary chest compound"},
-      {id:"incline_dumbbell_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"12-15",rest:"90 sec",notes:"Isolation chest"},
-      {id:"overhead_press",sets:3,reps:"8-12",rest:"2 min",notes:"Primary shoulder"},
-      {id:"lateral_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""},
-      {id:"tricep_pushdown",sets:3,reps:"10-15",rest:"90 sec",notes:""},
-      {id:"skull_crusher",sets:3,reps:"8-12",rest:"90 sec",notes:""},
-    ]},
-    "Pull":{focus:"Back · Biceps · Rear Delts",exs:[
-      {id:"barbell_row",sets:4,reps:"6-10",rest:"3 min",notes:"Primary back compound"},
-      {id:"lat_pulldown",sets:3,reps:"8-12",rest:"2 min",notes:"Vertical pull"},
-      {id:"seated_cable_row",sets:3,reps:"8-12",rest:"2 min",notes:"Horizontal pull"},
-      {id:"face_pull",sets:4,reps:"15-20",rest:"60 sec",notes:"Rear delts + rotator cuff"},
-      {id:"barbell_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
-      {id:"hammer_curl",sets:3,reps:"10-12",rest:"75 sec",notes:"Brachialis"},
-    ]},
-    "Legs":{focus:"Quads · Hamstrings · Glutes · Calves",exs:[
-      {id:"squat",sets:4,reps:"6-10",rest:"3-5 min",notes:"Primary lower compound"},
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rest:"2 min",notes:"Hamstrings focus"},
-      {id:"leg_press",sets:3,reps:"10-15",rest:"2 min",notes:"Quad volume"},
-      {id:"leg_curl",sets:3,reps:"10-15",rest:"90 sec",notes:""},
-      {id:"leg_extension",sets:3,reps:"10-15",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:4,reps:"12-15",rest:"60 sec",notes:"Full stretch"},
-    ]},
-  }
-},
-{
-  id:"dr_swole_pplul", name:"Dr. Swole PPLUL (5-Day)", cat:"ppl", emoji:"🔄",
-  days:5, weeks:12, level:"Intermediate–Advanced", source:"Dr. Swole",
-  tagline:"Push Pull Legs + Upper Lower hybrid. Hits upper body twice, lower body twice.",
-  desc:"Solves the weakness of standard PPL (upper body bias) and UL (lower body bias) by combining both. Upper body gets push + pull + upper sessions; lower body gets legs + lower sessions. Requires 2+ years of consistent training. Science-based hypertrophy focus with progressive overload.",
-  goals:["Maximum hypertrophy","Balanced upper/lower emphasis","High frequency","Advanced programming"],
-  progression:"Add weight or reps each session. RPE 8-9 on all working sets.",
-  equipment:"Full gym — barbell, dumbbells, cables, machines",
-  sched:["Push","Pull","Legs","Upper","Lower","Rest","Rest"],
-  workouts:{
-    "Push":{focus:"Chest · Shoulders · Triceps — Heavy",exs:[
-      {id:"bench_press",sets:4,reps:"4-6",rpe:"8-9",rest:"3-5 min",notes:"Heavy compound focus"},
-      {id:"incline_dumbbell_press",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Stretch focused"},
-      {id:"overhead_press",sets:3,reps:"6-10",rpe:"8",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:4,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"tricep_pushdown",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-    "Pull":{focus:"Back · Biceps — Heavy",exs:[
-      {id:"deadlift",sets:3,reps:"4-6",rpe:"8",rest:"4-5 min",notes:""},
-      {id:"barbell_row",sets:3,reps:"6-8",rpe:"8-9",rest:"3 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Shoulder health"},
-      {id:"barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
-    ]},
-    "Legs":{focus:"Quads · Hamstrings · Glutes",exs:[
-      {id:"squat",sets:4,reps:"4-6",rpe:"8",rest:"4-5 min",notes:"Heavy compound"},
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
-      {id:"leg_press",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""},
-    ]},
-    "Upper":{focus:"Chest + Back — Hypertrophy",exs:[
-      {id:"incline_dumbbell_press",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"chest_flye",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"seated_cable_row",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"overhead_press",sets:3,reps:"10-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:3,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"hammer_curl",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-      {id:"skull_crusher",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-    "Lower":{focus:"Quads + Hamstrings — Hypertrophy",exs:[
-      {id:"bulgarian_split_squat",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_press",sets:3,reps:"15-20",rpe:"9",rest:"2 min",notes:"High rep pump"},
-      {id:"romanian_deadlift",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"hip_thrust",sets:3,reps:"12-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"calf_raise",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// UPPER / LOWER SPLITS (3 programs)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"phul_4day", name:"PHUL (Power Hypertrophy Upper Lower)", cat:"upper_lower", emoji:"⚡",
-  days:4, weeks:12, level:"Intermediate", source:"Brandon Campbell / PHUL",
-  tagline:"The definitive powerbuilding program. 2 power days + 2 hypertrophy days.",
-  desc:"Monday/Tuesday/Thursday/Friday split: Upper Power, Lower Power, Upper Hypertrophy, Lower Hypertrophy. Power days focus on heavy compounds (3-5 reps, build strength). Hypertrophy days use moderate weight (8-12 reps, build size). Research-backed twice-weekly frequency per muscle group.",
-  goals:["Strength AND size","Twice-weekly frequency","Powerbuilding","Intermediate progression"],
-  progression:"Power days: add weight when all sets are completed. Hypertrophy days: add weight when top rep range is reached across all sets.",
-  equipment:"Barbell, dumbbells, cables, machines",
-  sched:["Upper Power","Lower Power","Rest","Upper Hypertrophy","Lower Hypertrophy","Rest","Rest"],
-  workouts:{
-    "Upper Power":{focus:"Heavy Chest · Back · Shoulders — 3-5 reps",exs:[
-      {id:"bench_press",sets:3,reps:"3-5",rpe:"8-9",rest:"3-5 min",notes:"Primary chest compound — heavy"},
-      {id:"overhead_press",sets:3,reps:"3-5",rpe:"8-9",rest:"3-5 min",notes:""},
-      {id:"barbell_row",sets:3,reps:"3-5",rpe:"8-9",rest:"3-5 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"6-10",rpe:"8",rest:"2 min",notes:""},
-      {id:"dumbbell_curl",sets:3,reps:"6-10",rest:"90 sec",notes:""},
-      {id:"skull_crusher",sets:3,reps:"6-10",rest:"90 sec",notes:""},
-    ]},
-    "Lower Power":{focus:"Heavy Squat · Deadlift — 3-5 reps",exs:[
-      {id:"squat",sets:3,reps:"3-5",rpe:"8-9",rest:"4-5 min",notes:"Heavy squat focus"},
-      {id:"deadlift",sets:3,reps:"3-5",rpe:"8-9",rest:"4-5 min",notes:"Conventional"},
-      {id:"leg_press",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:"Volume after heavy lifts"},
-      {id:"leg_curl",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:""},
-      {id:"calf_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""},
-    ]},
-    "Upper Hypertrophy":{focus:"Moderate Chest · Back · Shoulders — 8-12 reps",exs:[
-      {id:"incline_dumbbell_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"flat_dumbbell_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Stretch focus"},
-      {id:"seated_cable_row",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:3,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Shoulder health"},
-      {id:"barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
-      {id:"overhead_tricep_ext",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
-    ]},
-    "Lower Hypertrophy":{focus:"Moderate Lower Body — 8-15 reps",exs:[
-      {id:"front_squat",sets:3,reps:"8-12",rpe:"9",rest:"3 min",notes:"Quad dominant"},
-      {id:"hack_squat",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_extension",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"hip_thrust",sets:3,reps:"12-15",rpe:"9",rest:"2 min",notes:"Glute focus"},
-      {id:"calf_raise",sets:5,reps:"12-15",rpe:"9",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"nuckols_beginner", name:"Greg Nuckols Beginner", cat:"upper_lower", emoji:"📊",
-  days:3, weeks:12, level:"Beginner", source:"Greg Nuckols – Stronger By Science (Free)",
-  tagline:"Science-based full body. Rep-range progression. Choose strength or hypertrophy goal.",
-  desc:"12-week free program from Stronger By Science. Full body 3x/week: squat and bench every session, deadlift on day 1. Rep-range progression: use the same weight until you exceed the top of the range, then add weight. Accessories included for balance.",
-  goals:["Beginner strength","Science-based","Flexible goal (strength or hypertrophy)","3 days/week"],
-  progression:"Rep-range: keep weight the same until you exceed the top rep of the range across all sets, then add 5 lb.",
-  equipment:"Barbell, dumbbells, machines",
-  sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
-  workouts:{
-    "Day 1":{focus:"Squat · Bench · Deadlift",exs:[
-      {id:"squat",sets:3,reps:"5-8",rest:"3 min",notes:"If you complete all sets at 8 reps, add weight next session"},
-      {id:"bench_press",sets:3,reps:"5-8",rest:"3 min",notes:"Same rep-range progression"},
-      {id:"deadlift",sets:3,reps:"5-8",rest:"4 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"8-15",rest:"90 sec",notes:"Accessory — choose based on goal"},
-      {id:"dumbbell_curl",sets:2,reps:"8-15",rest:"75 sec",notes:""},
-    ]},
-    "Day 2":{focus:"Squat · Bench · Accessories",exs:[
-      {id:"squat",sets:3,reps:"5-8",rest:"3 min",notes:"Same weight as Day 1"},
-      {id:"bench_press",sets:3,reps:"5-8",rest:"3 min",notes:""},
-      {id:"barbell_row",sets:3,reps:"8-15",rest:"2 min",notes:"Horizontal pull"},
-      {id:"overhead_press",sets:3,reps:"8-15",rest:"2 min",notes:"Shoulder accessory"},
-      {id:"tricep_pushdown",sets:2,reps:"8-15",rest:"75 sec",notes:""},
-    ]},
-    "Day 3":{focus:"Squat · Bench · Full Accessories",exs:[
-      {id:"squat",sets:3,reps:"5-8",rest:"3 min",notes:"Progress if hit all 8s since Day 1"},
-      {id:"bench_press",sets:3,reps:"5-8",rest:"3 min",notes:"Progress if hit all 8s"},
-      {id:"deadlift",sets:3,reps:"5-8",rest:"4 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"8-15",rest:"90 sec",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health"},
-    ]},
-  }
-},
-{
-  id:"nsuns_531_lp", name:"nSuns 5/3/1 LP", cat:"upper_lower", emoji:"📈",
-  days:5, weeks:12, level:"Intermediate", source:"u/nSuns (r/Fitness)",
-  tagline:"Inspired by 5/3/1. Weekly linear progression. Very high volume. 5 or 6 day variants.",
-  desc:"Created by anonymous Reddit user u/nSuns, this program takes heavy inspiration from 5/3/1 but uses weekly linear progression (add weight each week, not monthly). Very high volume with daily main lift + secondary lift. Popular with intermediate lifters who stalled on linear programs. 4-, 5-, and 6-day variants available.",
-  goals:["Intermediate strength","Weekly progression","High volume","Multiple lifts per day"],
-  progression:"Add 5 lb to upper body TM and 10 lb to lower body TM each week. Based on rep performance, not fixed schedule.",
-  equipment:"Barbell, dumbbells, pull-up bar",
-  sched:["Bench + Row","Squat + OHP","Deadlift + Bench","OHP + Deadlift","Back Squat","Rest","Rest"],
-  workouts:{
-    "Bench + Barbell Row":{focus:"Bench Press Main · Row Secondary",exs:[
-      {id:"bench_press",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP (varied %)",rest:"3-5 min",notes:"Week 1: 65/75/85%. nSuns ladders with AMRAP last sets."},
-      {id:"barbell_row",sets:"8",reps:"6/5/3/5/5/5/5/AMRAP",rest:"2-3 min",notes:"Secondary — same nSuns ladder"},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health"},
-    ]},
-    "Squat + OHP":{focus:"Squat Main · OHP Secondary",exs:[
-      {id:"squat",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP",rest:"4-5 min",notes:"nSuns squat ladder"},
-      {id:"overhead_press",sets:"8",reps:"6/5/3/5/5/5/5/AMRAP",rest:"3 min",notes:"Secondary OHP"},
-      {id:"lat_pulldown",sets:3,reps:"8-12",rest:"2 min",notes:""},
-    ]},
-    "Deadlift + Bench":{focus:"Deadlift Main · Bench Secondary",exs:[
-      {id:"deadlift",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP",rest:"5 min",notes:"Full nSuns deadlift protocol"},
-      {id:"bench_press",sets:"8",reps:"6/5/3/5/5/5/5/AMRAP",rest:"3 min",notes:"Secondary bench"},
-      {id:"dumbbell_curl",sets:3,reps:"8-12",rest:"75 sec",notes:""},
-    ]},
-    "OHP + Deadlift":{focus:"OHP Main · Deadlift Secondary",exs:[
-      {id:"overhead_press",sets:"9",reps:"6/5/3/5/5/5/5/5/AMRAP",rest:"3-4 min",notes:""},
-      {id:"deadlift",sets:"6",reps:"5/5/3/3/3/AMRAP",rest:"4 min",notes:"Lighter secondary deadlift"},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:""},
-    ]},
-    "Back Squat":{focus:"Squat Accessory Day",exs:[
-      {id:"squat",sets:5,reps:"5",rest:"3-4 min",notes:"Lighter volume squat day"},
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:3,reps:"10-15",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// 5/3/1 VARIANTS (3 programs)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"531_beginners", name:"5/3/1 for Beginners", cat:"five_three_one", emoji:"5️⃣",
-  days:3, weeks:12, level:"Beginner–Intermediate", source:"Jim Wendler",
-  tagline:"Wendler's entry point. Full body 3x/week. Monthly linear progression.",
-  desc:"3-day full body program built on 5/3/1 principles. Each session hits all 4 major lifts (squat, bench, deadlift, OHP) with one as the 'main' and others as assistance. Monthly progression: add 5 lb to upper body TM and 10 lb to lower body TM after 4 weeks. AMRAP last set each session.",
-  goals:["Slow steady strength gains","Injury-resistant approach","Long-term sustainability","Simple structure"],
-  progression:"Training Max (TM) = 90% of 1RM. Week 1: 65/75/85%×5/5/5+. Week 2: 70/80/90%×3/3/3+. Week 3: 75/85/95%×5/3/1+. Week 4: Deload 40/50/60%×5/5/5. Add 5 lb upper / 10 lb lower to TM after each 4-week cycle.",
-  equipment:"Barbell, squat rack, bench",
-  sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
-  workouts:{
-    "Day 1 (Monday)":{focus:"Squat · Bench · Deadlift main / assistance",exs:[
-      {id:"squat",sets:3,reps:"5/5/5+ (or 3/3/3+ or 5/3/1+ depending on week)",rest:"4-5 min",notes:"Main lift at weekly %: Wk1 65/75/85, Wk2 70/80/90, Wk3 75/85/95"},
-      {id:"bench_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3-4 min",notes:"Main lift"},
-      {id:"deadlift",sets:3,reps:"5/5/5+ (weekly %)",rest:"5 min",notes:"Main lift — AMRAP last set"},
-      {id:"dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"Assistance — 50-100 reps total"},
-      {id:"pull_up_chinup",sets:5,reps:"max",rest:"60 sec",notes:"Assistance pulling"},
-      {id:"push_up",sets:5,reps:"10-20",rest:"60 sec",notes:"Assistance pushing"},
-      {id:"face_pull",sets:5,reps:"15-20",rest:"60 sec",notes:"Shoulder health"},
-    ]},
-    "Day 2 (Wednesday)":{focus:"OHP main — same assistance template",exs:[
-      {id:"overhead_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3-4 min",notes:"Main lift — AMRAP last set"},
-      {id:"squat",sets:3,reps:"5/5/5+ (weekly %)",rest:"4 min",notes:"Main lift"},
-      {id:"bench_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3 min",notes:"Assistance lift"},
-      {id:"dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"50-100 rep assistance"},
-      {id:"pull_up_chinup",sets:5,reps:"max",rest:"60 sec",notes:""},
-      {id:"push_up",sets:5,reps:"10-20",rest:"60 sec",notes:""},
-    ]},
-    "Day 3 (Friday)":{focus:"Deadlift main — same template",exs:[
-      {id:"deadlift",sets:3,reps:"5/5/5+ (weekly %)",rest:"5 min",notes:"Primary main lift for the day"},
-      {id:"overhead_press",sets:3,reps:"5/5/5+ (weekly %)",rest:"3-4 min",notes:""},
-      {id:"squat",sets:3,reps:"5/5/5+ (weekly %)",rest:"4 min",notes:""},
-      {id:"dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"Assistance"},
-      {id:"pull_up_chinup",sets:5,reps:"max",rest:"60 sec",notes:""},
-      {id:"push_up",sets:5,reps:"10-20",rest:"60 sec",notes:""},
-      {id:"face_pull",sets:5,reps:"15-20",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"531_bbb", name:"5/3/1 Boring But Big", cat:"five_three_one", emoji:"5️⃣",
-  days:4, weeks:16, level:"Intermediate", source:"Jim Wendler",
-  tagline:"\"The most popular 5/3/1 template.\" Heavy main work + 5×10 hypertrophy accessory.",
-  desc:"After your heavy 5/3/1 main sets, do 5×10 of the same (or complementary) lift at 50% of TM. This doubles the volume and forces both strength and size adaptations. Wendler calls it brutal, boring, and effective. Run 3-4 cycles (12-16 weeks). Deload every 4th week.",
-  goals:["Strength + significant size","High volume hypertrophy","Simple accessory work","4-day structure"],
-  progression:"TM: same as standard 5/3/1 (5/10 lb monthly). BBB 5×10 stays at 50% of TM throughout. Optionally increase to 55-60% as you adapt.",
-  equipment:"Barbell, pull-up bar, minimal accessories",
-  sched:["OHP + 5×10 Bench","Deadlift + 5×10 Squat","Rest","Bench + 5×10 OHP","Squat + 5×10 Deadlift","Rest","Rest"],
-  workouts:{
-    "OHP Day + 5×10 Bench":{focus:"OHP Main · Bench Volume · Pulling",exs:[
-      {id:"overhead_press",sets:3,reps:"5/3/1+ (week-dependent %)",rest:"3-4 min",notes:"AMRAP last set. TM: 90% of 1RM."},
-      {id:"bench_press",sets:5,reps:"10",rest:"90 sec",notes:"BBB work: 50% of Bench TM. The key volume block."},
-      {id:"pull_up_chinup",sets:5,reps:"max or 10",rest:"2 min",notes:"Lat work — superset with BBB pressing"},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Shoulder health — do not skip"},
-      {id:"dumbbell_curl",sets:2,reps:"10-15",rest:"60 sec",notes:""},
-    ]},
-    "Deadlift Day + 5×10 Squat":{focus:"Deadlift Main · Squat Volume",exs:[
-      {id:"deadlift",sets:3,reps:"5/3/1+ (weekly %)",rest:"5 min",notes:"AMRAP last set"},
-      {id:"squat",sets:5,reps:"10",rest:"2-3 min",notes:"BBB work: 50% of Squat TM"},
-      {id:"leg_curl",sets:3,reps:"10-15",rest:"90 sec",notes:"Hamstring accessory"},
-      {id:"ab_wheel",sets:3,reps:"10-15",rest:"90 sec",notes:"Core work"},
-    ]},
-    "Bench Day + 5×10 OHP":{focus:"Bench Main · OHP Volume · Pulling",exs:[
-      {id:"bench_press",sets:3,reps:"5/3/1+ (weekly %)",rest:"3-4 min",notes:"AMRAP last set"},
-      {id:"overhead_press",sets:5,reps:"10",rest:"90 sec",notes:"BBB work: 50% of OHP TM"},
-      {id:"pull_up_chinup",sets:5,reps:"max or 10",rest:"2 min",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:""},
-      {id:"skull_crusher",sets:2,reps:"10-15",rest:"75 sec",notes:""},
-    ]},
-    "Squat Day + 5×10 Deadlift":{focus:"Squat Main · Deadlift Volume",exs:[
-      {id:"squat",sets:3,reps:"5/3/1+ (weekly %)",rest:"4-5 min",notes:"AMRAP last set"},
-      {id:"deadlift",sets:5,reps:"10",rest:"2-3 min",notes:"BBB work: 50% of Deadlift TM. Remove belt. Control eccentric."},
-      {id:"leg_press",sets:3,reps:"10-15",rest:"2 min",notes:"Optional quad volume"},
-      {id:"ab_wheel",sets:3,reps:"10-15",rest:"90 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"531_btm", name:"5/3/1 Building the Monolith", cat:"five_three_one", emoji:"5️⃣",
-  days:3, weeks:12, level:"Intermediate–Advanced", source:"Jim Wendler",
-  tagline:"Wendler's \"most brutal\" 3-day template. Built for gaining mass and strength fast.",
-  desc:"3-day program with enormous volume: 5×10 squats, 5×10 bench/OHP, 5×10 deadlift, plus 50+ chins/dips per session. Wendler designed this to put on mass quickly. Requires a caloric surplus. Not for the faint-hearted — mentally and physically demanding.",
-  goals:["Maximum mass gain","Raw strength","Mental toughness","Dense workouts"],
-  progression:"Same 5/3/1 monthly TM progression. BBB sets at 50% TM. Volume is the adaptation driver.",
-  equipment:"Barbell, pull-up bar, dip station",
-  sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
-  workouts:{
-    "Day 1":{focus:"Squat · Press · Deadlift",exs:[
-      {id:"squat",sets:3,reps:"5/3/1+",rest:"5 min",notes:"Main work — AMRAP last set"},
-      {id:"squat",sets:5,reps:"10",rest:"2-3 min",notes:"5×10 BBB at 50% TM"},
-      {id:"overhead_press",sets:3,reps:"5/3/1+",rest:"3 min",notes:""},
-      {id:"pull_up_chinup",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total chin-ups across the session — break into sets"},
-      {id:"dips",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total dips — weighted when easy"},
-    ]},
-    "Day 2":{focus:"Deadlift · Bench",exs:[
-      {id:"deadlift",sets:3,reps:"5/3/1+",rest:"5 min",notes:"AMRAP last set"},
-      {id:"deadlift",sets:5,reps:"10",rest:"3 min",notes:"5×10 BBB at 50% TM"},
-      {id:"bench_press",sets:3,reps:"5/3/1+",rest:"3 min",notes:""},
-      {id:"dumbbell_row",sets:5,reps:"10-20",rest:"60 sec",notes:"DB row — 50-100 reps"},
-      {id:"face_pull",sets:3,reps:"20-25",rest:"60 sec",notes:"Shoulder health"},
-    ]},
-    "Day 3":{focus:"Squat · Press — Volume Day",exs:[
-      {id:"squat",sets:3,reps:"5/3/1+",rest:"5 min",notes:"Same weekly progression as Day 1"},
-      {id:"squat",sets:5,reps:"10",rest:"2-3 min",notes:"5×10 BBB"},
-      {id:"overhead_press",sets:3,reps:"5/3/1+",rest:"3 min",notes:""},
-      {id:"pull_up_chinup",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total chin-ups"},
-      {id:"dips",sets:"50 total",reps:"various",rest:"90 sec",notes:"50 total dips"},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// POWERBUILDING (3 programs)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"phat_5day", name:"PHAT (Power Hypertrophy Adaptive Training)", cat:"powerbuilding", emoji:"💥",
-  days:5, weeks:12, level:"Intermediate–Advanced", source:"Dr. Layne Norton",
-  tagline:"Layne Norton's 5-day powerbuilding classic. High frequency, high volume.",
-  desc:"Created by natural pro bodybuilder and powerlifter Dr. Layne Norton. 2 power days (Monday/Tuesday) + 3 hypertrophy days (Thursday/Friday/Saturday). Every muscle trained twice per week. More reps than PHUL — 90% more rep volume. Best after completing PHUL or a similar 4-day program.",
-  goals:["Maximize strength AND size","High frequency","Science-backed powerbuilding","Advanced physique"],
-  progression:"Power days: attempt to exceed previous session PRs. Hypertrophy days: add weight when all sets hit the top rep range.",
-  equipment:"Full gym — barbell, dumbbells, cables, machines",
-  sched:["Upper Power","Lower Power","Rest","Back/Shoulders Hyp","Lower Hyp","Chest/Arms Hyp","Rest"],
-  workouts:{
-    "Upper Power":{focus:"Heavy Chest + Back — 3-5 reps",exs:[
-      {id:"bench_press",sets:3,reps:"3-5",rpe:"9",rest:"3-5 min",notes:"Power focus — near max weight"},
-      {id:"barbell_row",sets:3,reps:"3-5",rpe:"9",rest:"3-5 min",notes:""},
-      {id:"incline_dumbbell_press",sets:2,reps:"6-10",rest:"2 min",notes:"Supplemental volume"},
-      {id:"weighted_pullup",sets:2,reps:"6-10",rest:"2 min",notes:""},
-      {id:"dumbbell_curl",sets:2,reps:"6-10",rest:"90 sec",notes:""},
-      {id:"skull_crusher",sets:2,reps:"6-10",rest:"90 sec",notes:""},
-    ]},
-    "Lower Power":{focus:"Heavy Squat + Deadlift — 3-5 reps",exs:[
-      {id:"squat",sets:3,reps:"3-5",rpe:"9",rest:"4-5 min",notes:""},
-      {id:"deadlift",sets:3,reps:"3-5",rpe:"9",rest:"5 min",notes:""},
-      {id:"leg_press",sets:2,reps:"10-15",rest:"2 min",notes:"Volume after power work"},
-      {id:"leg_curl",sets:2,reps:"6-10",rest:"2 min",notes:""},
-      {id:"calf_raise",sets:3,reps:"6-10",rest:"60 sec",notes:""},
-    ]},
-    "Back & Shoulders Hypertrophy":{focus:"Back + Shoulders — 8-15 reps",exs:[
-      {id:"barbell_row",sets:4,reps:"8-12",rpe:"9",rest:"2 min",notes:"Carry-over to power day"},
-      {id:"rack_pull",sets:3,reps:"8-12",rpe:"9",rest:"2-3 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"seated_cable_row",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"overhead_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:3,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
-    ]},
-    "Lower Hypertrophy":{focus:"Quads + Hamstrings + Glutes — 8-20 reps",exs:[
-      {id:"squat",sets:4,reps:"8-12",rpe:"9",rest:"3 min",notes:"Carry-over to power day"},
-      {id:"hack_squat",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_extension",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"hip_thrust",sets:3,reps:"12-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""},
-    ]},
-    "Chest & Arms Hypertrophy":{focus:"Chest + Biceps + Triceps — 8-15 reps",exs:[
-      {id:"bench_press",sets:4,reps:"8-12",rpe:"9",rest:"2 min",notes:"Carry-over to power day"},
-      {id:"incline_dumbbell_press",sets:3,reps:"8-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Stretch focus"},
-      {id:"dip",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:"Weighted when 12+ easy"},
-      {id:"barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
-      {id:"incline_dumbbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:"Stretch focus"},
-      {id:"skull_crusher",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
-      {id:"overhead_tricep_ext",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"strong_curves", name:"Strong Curves (Full Program)", cat:"powerbuilding", emoji:"🌟",
-  days:3, weeks:12, level:"Beginner–Intermediate", source:"Bret Contreras (The Glute Guy)",
-  tagline:"The leading evidence-based program for glute development and full body strength.",
-  desc:"Designed by glute specialist Dr. Bret Contreras. Full body with heavy emphasis on glutes and posterior chain. 3-day, 12-week program with progressive overload each week. Suitable for all genders. Has been shown to dramatically improve glute strength, aesthetics, and overall lower body power.",
-  goals:["Glute development","Full body strength","Beginner-friendly","Science-based posterior chain"],
-  progression:"Add weight when you can complete all reps with perfect form. Progression is rep-first, then weight.",
-  equipment:"Barbell, dumbbells, resistance bands, cables, bench",
-  sched:["Workout A","Rest","Workout B","Rest","Workout C","Rest","Rest"],
-  workouts:{
-    "Workout A":{focus:"Glutes · Quads · Upper Body",exs:[
-      {id:"barbell_hip_thrust",sets:3,reps:"10-20",rest:"2 min",notes:"The cornerstone exercise — full ROM, squeeze at top"},
-      {id:"squat",sets:3,reps:"8-12",rest:"3 min",notes:""},
-      {id:"walking_lunge",sets:3,reps:"12/side",rest:"2 min",notes:""},
-      {id:"bench_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"barbell_row",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:3,reps:"12-15",rest:"60 sec",notes:""},
-      {id:"plank",sets:3,reps:"30-45 sec",rest:"60 sec",notes:""},
-    ]},
-    "Workout B":{focus:"Hamstrings · Glutes · Pull",exs:[
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rest:"3 min",notes:"Hip hinge pattern — feel hamstrings stretch"},
-      {id:"hip_thrust",sets:3,reps:"12-20",rest:"2 min",notes:"Dumbbell or bodyweight variation"},
-      {id:"bulgarian_split_squat",sets:3,reps:"10-12/leg",rest:"2 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"10-15",rest:"2 min",notes:""},
-      {id:"overhead_press",sets:3,reps:"8-12",rest:"2 min",notes:""},
-      {id:"cable_pull_through",sets:3,reps:"15-20",rest:"90 sec",notes:"Hip extension pattern"},
-      {id:"side_lying_hip_abduction",sets:3,reps:"15-20/side",rest:"60 sec",notes:"Band or cable"},
-    ]},
-    "Workout C":{focus:"Full Body + Glute Emphasis",exs:[
-      {id:"barbell_hip_thrust",sets:4,reps:"10-20",rest:"2 min",notes:"Progress from Workout A"},
-      {id:"deadlift",sets:3,reps:"6-10",rest:"3-4 min",notes:""},
-      {id:"step_up",sets:3,reps:"12/leg",rest:"2 min",notes:"Weighted step-ups"},
-      {id:"incline_dumbbell_press",sets:3,reps:"10-12",rest:"2 min",notes:""},
-      {id:"seated_cable_row",sets:3,reps:"10-12",rest:"2 min",notes:""},
-      {id:"clamshell",sets:3,reps:"20/side",rest:"60 sec",notes:"Band resistance"},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"deep_water_beginner", name:"Deep Water (Beginner)", cat:"powerbuilding", emoji:"🌊",
-  days:3, weeks:10, level:"Intermediate", source:"Jon Anderson — Free E-book",
-  tagline:"High-volume, brutal squat-dominant program. Free e-book from pro strongman Jon Anderson.",
-  desc:"Written by IFBB pro bodybuilder and former strongman Jon Anderson. Emphasis on high-rep squats (10×10), heavy deadlifts, and building mental toughness. Available as a free e-book. Beginner phase is 10 weeks at 3 days/week with escalating intensity each week. Not for true beginners — intermediate strength required.",
-  goals:["Mental toughness","Squat mastery","High volume adaptation","Dense muscle mass"],
-  progression:"Each week the volume and intensity increases. Week 1 starts conservative, Week 10 is maximum effort. Percentage-based off starting maxes.",
-  equipment:"Barbell, squat rack, all major equipment",
-  sched:["Day 1","Rest","Day 2","Rest","Day 3","Rest","Rest"],
-  workouts:{
-    "Day 1":{focus:"Squat High Volume",exs:[
-      {id:"squat",sets:10,reps:"10",rest:"3-4 min",notes:"10×10 is the core. Start at 50-55% of 1RM. This will feel light — it gets hard."},
-      {id:"romanian_deadlift",sets:4,reps:"10",rest:"3 min",notes:""},
-      {id:"leg_curl",sets:4,reps:"12-15",rest:"2 min",notes:""},
-    ]},
-    "Day 2":{focus:"Upper Pulling + Pressing",exs:[
-      {id:"barbell_row",sets:5,reps:"10",rest:"3 min",notes:""},
-      {id:"lat_pulldown",sets:4,reps:"10-12",rest:"2 min",notes:""},
-      {id:"bench_press",sets:5,reps:"10",rest:"3 min",notes:""},
-      {id:"overhead_press",sets:4,reps:"10",rest:"2 min",notes:""},
-      {id:"dumbbell_curl",sets:4,reps:"12",rest:"90 sec",notes:""},
-      {id:"skull_crusher",sets:4,reps:"12",rest:"90 sec",notes:""},
-    ]},
-    "Day 3":{focus:"Deadlift + Volume Squats",exs:[
-      {id:"deadlift",sets:5,reps:"5",rest:"4-5 min",notes:"Heavy — work up to top set"},
-      {id:"squat",sets:5,reps:"10",rest:"3 min",notes:"Second squat session of the week — lighter than Day 1"},
-      {id:"hip_thrust",sets:4,reps:"10-15",rest:"2 min",notes:""},
-      {id:"face_pull",sets:3,reps:"20",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// JEFF NIPPARD (kept + extended)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"nippard_essentials_2x", name:"Nippard Essentials 2x", cat:"nippard", emoji:"💪",
-  days:2, weeks:12, level:"All Levels", source:"Jeff Nippard – Essentials Program",
-  tagline:"Jeff Nippard's minimum effective dose. Science-based 2-day full body.",
-  desc:"Full body A/B alternating, twice per week. Uses Jeff's science-based exercise selection with mechanical tension + metabolic stress principles. MEV (Minimum Effective Volume) — perfect for busy schedules. Progressive overload via reps or weight each session.",
-  goals:["Minimum effective volume","Busy schedule","Full body stimulus","Science-based"],
-  progression:"Add reps within the target rep range each session. When you hit the top of the range across all sets, add 5 lb next session.",
-  equipment:"Barbell, dumbbells, cables, machine",
-  sched:["Full Body A","Rest","Rest","Full Body B","Rest","Rest","Rest"],
-  workouts:{
-    "Full Body A":{focus:"Quad-dominant · Horizontal push/pull",exs:[
-      {id:"squat",sets:3,reps:"6-10",rpe:"8",rest:"3 min",notes:"Primary lower compound"},
-      {id:"bench_press",sets:3,reps:"6-10",rpe:"8",rest:"3 min",notes:"Primary push"},
-      {id:"barbell_row",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:"Primary pull"},
-      {id:"lateral_raise",sets:3,reps:"15-20",rpe:"9",rest:"60 sec",notes:"Delt isolation"},
-      {id:"dumbbell_curl",sets:2,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-    "Full Body B":{focus:"Hip-dominant · Vertical push/pull",exs:[
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:"Hip hinge pattern"},
-      {id:"overhead_press",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:"Vertical push"},
-      {id:"lat_pulldown",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:"Vertical pull"},
-      {id:"cable_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:"Chest isolation"},
-      {id:"tricep_pushdown",sets:2,reps:"12-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"nippard_essentials_3x", name:"Nippard Essentials 3x", cat:"nippard", emoji:"💪",
-  days:3, weeks:12, level:"All Levels", source:"Jeff Nippard – Essentials Program",
-  tagline:"Full body 3x/week. Nippard's balanced approach for most trainees.",
-  desc:"A/B alternating across 3 sessions per week (ABA one week, BAB the next). Each session trains the full body with a different emphasis. Science-based exercise selection targeting mechanical tension at long muscle lengths.",
-  goals:["3-day full body","Balanced development","Science-based selection","Beginner to intermediate"],
-  progression:"Same rep-range progression as 2x. Add reps first, then weight.",
-  equipment:"Barbell, dumbbells, cables, machine",
-  sched:["Full Body A","Rest","Full Body B","Rest","Full Body A","Rest","Rest"],
-  workouts:{
-    "Full Body A":{focus:"Quad · Horizontal push/pull · Arms",exs:[
-      {id:"squat",sets:4,reps:"6-10",rpe:"8",rest:"3 min",notes:""},
-      {id:"bench_press",sets:3,reps:"6-10",rpe:"8",rest:"3 min",notes:""},
-      {id:"barbell_row",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:3,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"dumbbell_curl",sets:2,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-      {id:"tricep_pushdown",sets:2,reps:"12-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-    "Full Body B":{focus:"Hip-dominant · Vertical push/pull · Isolation",exs:[
-      {id:"romanian_deadlift",sets:4,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
-      {id:"overhead_press",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Shoulder health"},
-      {id:"hammer_curl",sets:2,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"nippard_upper_lower_4x", name:"Nippard Upper/Lower", cat:"nippard", emoji:"💪",
-  days:4, weeks:12, level:"Intermediate", source:"Jeff Nippard – Upper/Lower Program",
-  tagline:"4-day Upper/Lower split. Twice-weekly frequency with Nippard's exercise science.",
-  desc:"Two upper body and two lower body sessions per week. Upper A is push-dominant, Upper B is pull-dominant, Lower A is quad-dominant, Lower B is hip-dominant. Exercises selected for maximum mechanical tension at long muscle lengths per Nippard's research.",
-  goals:["Twice-weekly frequency","Push/pull balance","Science-based","Intermediate hypertrophy"],
-  progression:"Add reps within range each session, then add weight. RPE 8-9 on all working sets.",
-  equipment:"Barbell, dumbbells, cables, machines",
-  sched:["Upper A","Lower A","Rest","Upper B","Lower B","Rest","Rest"],
-  workouts:{
-    "Upper A":{focus:"Push-dominant Upper",exs:[
-      {id:"incline_dumbbell_press",sets:4,reps:"8-12",rpe:"8",rest:"2 min",notes:"Stretch-focused incline"},
-      {id:"overhead_press",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"lat_pulldown",sets:3,reps:"10-15",rpe:"8",rest:"2 min",notes:"Pull to balance push"},
-      {id:"lateral_raise",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"overhead_tricep_ext",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:"Long head stretch"},
-    ]},
-    "Lower A":{focus:"Quad-dominant",exs:[
-      {id:"squat",sets:4,reps:"6-10",rpe:"8",rest:"3 min",notes:""},
-      {id:"leg_press",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_extension",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""},
-    ]},
-    "Upper B":{focus:"Pull-dominant Upper",exs:[
-      {id:"barbell_row",sets:4,reps:"6-10",rpe:"8",rest:"2-3 min",notes:""},
-      {id:"seated_cable_row",sets:3,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
-      {id:"bench_press",sets:3,reps:"8-12",rpe:"8",rest:"2 min",notes:"Push to balance pull"},
-      {id:"barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:""},
-      {id:"hammer_curl",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-    "Lower B":{focus:"Hip-dominant",exs:[
-      {id:"romanian_deadlift",sets:4,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
-      {id:"hip_thrust",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:"Glute emphasis"},
-      {id:"bulgarian_split_squat",sets:3,reps:"10-12",rpe:"9",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:4,reps:"10-15",rpe:"9",rest:"90 sec",notes:"Hamstring isolation"},
-      {id:"calf_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"nippard_pbl_phase2", name:"Pure Bodybuilding Ph.2", cat:"nippard", emoji:"💪",
-  days:5, weeks:16, level:"Advanced", source:"Jeff Nippard – Pure Bodybuilding Phase 2",
-  tagline:"Nippard's advanced 5-day PPL+Arms. RP-style mesocycle periodization.",
-  desc:"Push/Pull/Legs/Upper/Lower split with dedicated arm day integration. MEV→MRV progression across the mesocycle: start at minimum effective volume, add one set per exercise per week, deload at MRV. Uses RIR-based intensity regulation. Best for those with 2+ years of consistent training.",
-  goals:["Advanced hypertrophy","Mesocycle periodization","Full physique development","RIR-based intensity"],
-  progression:"MEV→MRV: start at minimum sets, add 1 set/week, deload when hitting MRV (usually week 4-6).",
-  equipment:"Full gym — barbell, dumbbells, cables, machines",
-  sched:["Push","Pull","Legs","Upper","Lower","Rest","Rest"],
-  workouts:{
-    "Push":{focus:"Chest · Shoulders · Triceps",exs:[
-      {id:"low_incline_press",sets:"3-5",reps:"8-12",rir:"3-1",rest:"2-3 min",notes:"MEV→MRV: add 1 set/week"},
-      {id:"overhead_press",sets:"2-4",reps:"10-15",rir:"3-1",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:"2-4",reps:"12-15",rir:"2-0",rest:"90 sec",notes:"Stretch at full extension"},
-      {id:"lateral_raise",sets:"3-5",reps:"15-20",rir:"2-0",rest:"60 sec",notes:"Last set close to failure"},
-      {id:"overhead_tricep_ext",sets:"2-3",reps:"12-15",rir:"2-1",rest:"90 sec",notes:""},
-    ]},
-    "Pull":{focus:"Back · Biceps · Rear Delts",exs:[
-      {id:"barbell_row",sets:"3-5",reps:"6-10",rir:"3-1",rest:"2-3 min",notes:""},
-      {id:"lat_pulldown",sets:"2-4",reps:"10-15",rir:"2-1",rest:"2 min",notes:""},
-      {id:"seated_cable_row",sets:"2-3",reps:"10-15",rir:"2-1",rest:"2 min",notes:""},
-      {id:"face_pull",sets:"3-4",reps:"15-20",rir:"2-1",rest:"60 sec",notes:""},
-      {id:"incline_dumbbell_curl",sets:"2-4",reps:"10-15",rir:"2-0",rest:"75 sec",notes:"Stretch focus"},
-    ]},
-    "Legs":{focus:"Quads · Hamstrings · Glutes · Calves",exs:[
-      {id:"squat",sets:"3-5",reps:"6-10",rir:"3-1",rest:"3-5 min",notes:""},
-      {id:"romanian_deadlift",sets:"3-4",reps:"8-12",rir:"3-1",rest:"3 min",notes:""},
-      {id:"leg_press",sets:"2-3",reps:"10-15",rir:"2-0",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:"3-4",reps:"10-15",rir:"2-0",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:"3-5",reps:"12-15",rir:"2-0",rest:"60 sec",notes:""},
-    ]},
-    "Upper":{focus:"Full Upper Hypertrophy",exs:[
-      {id:"incline_dumbbell_press",sets:3,reps:"10-15",rir:"2-1",rest:"2 min",notes:""},
-      {id:"pull_up_chinup",sets:3,reps:"8-15",rir:"2-1",rest:"2 min",notes:"Weighted when easy"},
-      {id:"lateral_raise",sets:3,reps:"15-20",rir:"1-0",rest:"60 sec",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rir:"2-1",rest:"60 sec",notes:""},
-      {id:"hammer_curl",sets:2,reps:"10-15",rir:"1-0",rest:"75 sec",notes:""},
-      {id:"skull_crusher",sets:2,reps:"10-15",rir:"1-0",rest:"75 sec",notes:""},
-    ]},
-    "Lower":{focus:"Hip-dominant Lower",exs:[
-      {id:"hip_thrust",sets:"3-5",reps:"10-15",rir:"2-0",rest:"2 min",notes:""},
-      {id:"bulgarian_split_squat",sets:3,reps:"10-12",rir:"2-1",rest:"2 min",notes:""},
-      {id:"leg_press",sets:3,reps:"15-20",rir:"1-0",rest:"2 min",notes:""},
-      {id:"nordic_curl",sets:3,reps:"5-8",rir:"2-1",rest:"2 min",notes:"Hamstring injury prevention"},
-      {id:"calf_raise",sets:4,reps:"12-15",rir:"1-0",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// ATHLEAN-X (kept)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"athlean_athletic_5x", name:"Athlean Athletic", cat:"athlean", emoji:"⚡",
-  days:5, weeks:12, level:"Intermediate", source:"Jeff Cavaliere / Athlean-X",
-  tagline:"Athletic performance + aesthetics. Built for real-world strength and injury prevention.",
-  desc:"Based on Athlean-X principles: every exercise has athletic carry-over, no wasted movements, joint-safe progression. Focus on scapular health, rotator cuff integrity, and functional muscle. 5-day push/pull/legs with athletic conditioning emphasis.",
-  goals:["Athletic performance","Injury prevention","Functional strength","Aesthetics + athleticism"],
-  progression:"Add weight when all sets are completed at target reps with full control. Never sacrifice form.",
-  equipment:"Full gym — barbell, dumbbells, cables, machines",
-  sched:["Push A","Pull A","Legs","Push B","Pull B","Rest","Rest"],
-  workouts:{
-    "Push A":{focus:"Chest · Shoulders · Triceps — Strength",exs:[
-      {id:"bench_press",sets:4,reps:"6-8",rpe:"8",rest:"3 min",notes:"Control the eccentric — 2 sec down"},
-      {id:"incline_dumbbell_press",sets:3,reps:"10-12",rpe:"8",rest:"2 min",notes:""},
-      {id:"overhead_press",sets:3,reps:"8-10",rpe:"8",rest:"2 min",notes:"Strict form — no leg drive"},
-      {id:"cable_lateral_raise",sets:4,reps:"12-15",rpe:"9",rest:"60 sec",notes:"Cable for constant tension"},
-      {id:"skull_crusher",sets:3,reps:"10-12",rpe:"9",rest:"90 sec",notes:""},
-      {id:"face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:"Every push day — shoulder health"},
-    ]},
-    "Pull A":{focus:"Back · Biceps — Strength",exs:[
-      {id:"weighted_pullup",sets:4,reps:"6-8",rpe:"9",rest:"3 min",notes:"Dead hang each rep"},
-      {id:"barbell_row",sets:4,reps:"8-10",rpe:"8",rest:"2 min",notes:""},
-      {id:"seated_cable_row",sets:3,reps:"10-12",rpe:"8",rest:"2 min",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
-      {id:"barbell_curl",sets:3,reps:"8-12",rpe:"9",rest:"90 sec",notes:"Full supination at top"},
-      {id:"hammer_curl",sets:3,reps:"10-12",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-    "Legs":{focus:"Full Legs — Athletic",exs:[
-      {id:"squat",sets:4,reps:"6-8",rpe:"8",rest:"3-4 min",notes:"Controlled descent"},
-      {id:"romanian_deadlift",sets:3,reps:"8-12",rpe:"8",rest:"3 min",notes:""},
-      {id:"bulgarian_split_squat",sets:3,reps:"10/leg",rpe:"9",rest:"2 min",notes:"Unilateral stability"},
-      {id:"leg_curl",sets:3,reps:"10-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"lateral_band_walk",sets:3,reps:"15/side",rpe:"8",rest:"60 sec",notes:"Hip abductor health"},
-    ]},
-    "Push B":{focus:"Chest · Shoulders — Volume",exs:[
-      {id:"incline_dumbbell_press",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:3,reps:"12-15",rpe:"9",rest:"90 sec",notes:""},
-      {id:"arnold_press",sets:3,reps:"10-12",rpe:"9",rest:"2 min",notes:"Full rotation"},
-      {id:"lateral_raise",sets:4,reps:"12-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"overhead_tricep_ext",sets:3,reps:"12-15",rpe:"9",rest:"75 sec",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
-    ]},
-    "Pull B":{focus:"Back · Rear Delts — Volume",exs:[
-      {id:"lat_pulldown",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:""},
-      {id:"chest_supported_row",sets:4,reps:"10-15",rpe:"9",rest:"2 min",notes:"Chest supported for strict form"},
-      {id:"cable_rear_delt_fly",sets:4,reps:"15-20",rpe:"9",rest:"60 sec",notes:""},
-      {id:"face_pull",sets:4,reps:"15-20",rpe:"8",rest:"60 sec",notes:""},
-      {id:"incline_dumbbell_curl",sets:3,reps:"10-15",rpe:"9",rest:"75 sec",notes:""},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// RP STRENGTH (kept + extended)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"rp_hypertrophy_4x", name:"RP Hypertrophy 4x", cat:"rp_strength", emoji:"📈",
-  days:4, weeks:16, level:"Intermediate", source:"Dr. Mike Israetel / Renaissance Periodization",
-  tagline:"MEV→MRV mesocycle science. Add sets weekly, deload, rebuild. Proven hypertrophy.",
-  desc:"Built on Renaissance Periodization's Volume Landmarks model: Minimum Effective Volume (MEV) → Maximum Adaptive Volume (MAV) → Maximum Recoverable Volume (MRV). Add 1 set per exercise per week. Deload when performance degrades at MRV. Repeat. Each new mesocycle starts slightly above previous MEV.",
-  goals:["Science-based hypertrophy","Long-term progression","Mesocycle planning","Systematic volume management"],
-  progression:"MEV: start. Add 1 set/exercise/week. Deload at MRV (usually week 4-6). New meso: start at MEV+1 set.",
-  equipment:"Full gym",
-  sched:["Upper A","Lower A","Rest","Upper B","Lower B","Rest","Rest"],
-  workouts:{
-    "Upper A":{focus:"Chest + Back MEV→MRV",exs:[
-      {id:"incline_dumbbell_press",sets:"3-5",reps:"10-15",rir:"3→0",rest:"2 min",notes:"MEV=3 sets. Add 1 set/week. MRV≈5 sets."},
-      {id:"cable_fly",sets:"2-4",reps:"12-15",rir:"2→0",rest:"90 sec",notes:"Stretch focus. MEV=2."},
-      {id:"barbell_row",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2 min",notes:""},
-      {id:"lat_pulldown",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:"3-5",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
-      {id:"overhead_tricep_ext",sets:"2-3",reps:"12-15",rir:"2→0",rest:"75 sec",notes:""},
-    ]},
-    "Lower A":{focus:"Quads MEV→MRV",exs:[
-      {id:"squat",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3-4 min",notes:"MEV=3. Progressively add 1 set."},
-      {id:"hack_squat",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"leg_extension",sets:"2-4",reps:"15-20",rir:"2→0",rest:"90 sec",notes:""},
-      {id:"leg_curl",sets:"3-4",reps:"10-15",rir:"2→0",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:"3-5",reps:"12-15",rir:"2→0",rest:"60 sec",notes:""},
-    ]},
-    "Upper B":{focus:"Shoulders + Arms MEV→MRV",exs:[
-      {id:"overhead_press",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2-3 min",notes:""},
-      {id:"face_pull",sets:"3-5",reps:"15-20",rir:"2→0",rest:"60 sec",notes:"Rear delt + rotator cuff"},
-      {id:"lateral_raise",sets:"3-5",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
-      {id:"barbell_curl",sets:"2-4",reps:"8-12",rir:"2→0",rest:"90 sec",notes:""},
-      {id:"hammer_curl",sets:"2-3",reps:"10-15",rir:"2→0",rest:"75 sec",notes:""},
-      {id:"skull_crusher",sets:"2-4",reps:"10-15",rir:"2→0",rest:"90 sec",notes:""},
-    ]},
-    "Lower B":{focus:"Hamstrings + Glutes MEV→MRV",exs:[
-      {id:"romanian_deadlift",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3 min",notes:""},
-      {id:"hip_thrust",sets:"3-5",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"bulgarian_split_squat",sets:"2-4",reps:"10-12",rir:"2→0",rest:"2 min",notes:""},
-      {id:"leg_curl",sets:"3-5",reps:"10-15",rir:"2→0",rest:"90 sec",notes:""},
-      {id:"calf_raise",sets:"3-5",reps:"12-15",rir:"2→0",rest:"60 sec",notes:""},
-    ]},
-  }
-},
-{
-  id:"rp_strength_3day", name:"RP Strength 3x", cat:"rp_strength", emoji:"📈",
-  days:3, weeks:16, level:"Beginner–Intermediate", source:"Dr. Mike Israetel / Renaissance Periodization",
-  tagline:"RP principles in a 3-day full body format. MEV→MRV periodization.",
-  desc:"Renaissance Periodization's volume-landmark approach applied to a 3-day full body schedule. Each muscle trained 3x/week. MEV starts low and builds across the mesocycle. Deload at week 4-5, rebuild the next meso.",
-  goals:["3-day schedule","MEV→MRV periodization","Full body frequency","Beginner-intermediate hypertrophy"],
-  progression:"MEV→MRV: add 1 set/exercise/week. Deload when SFR (stimulus-to-fatigue ratio) drops. Start next meso 1 set above last meso's MEV.",
-  equipment:"Barbell, dumbbells, cables, machines",
-  sched:["Full Body A","Rest","Full Body B","Rest","Full Body C","Rest","Rest"],
-  workouts:{
-    "Full Body A":{focus:"Quad + Push emphasis",exs:[
-      {id:"squat",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3 min",notes:"MEV=3 sets, MRV≈5"},
-      {id:"bench_press",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2-3 min",notes:""},
-      {id:"lat_pulldown",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"lateral_raise",sets:"2-4",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
-      {id:"dumbbell_curl",sets:"2-3",reps:"10-15",rir:"2→0",rest:"75 sec",notes:""},
-    ]},
-    "Full Body B":{focus:"Hip + Pull emphasis",exs:[
-      {id:"romanian_deadlift",sets:"3-5",reps:"8-12",rir:"3→1",rest:"3 min",notes:""},
-      {id:"overhead_press",sets:"3-4",reps:"8-12",rir:"3→1",rest:"2 min",notes:""},
-      {id:"barbell_row",sets:"3-5",reps:"8-12",rir:"3→1",rest:"2 min",notes:""},
-      {id:"cable_fly",sets:"2-4",reps:"12-15",rir:"2→0",rest:"90 sec",notes:""},
-      {id:"tricep_pushdown",sets:"2-3",reps:"12-15",rir:"2→0",rest:"75 sec",notes:""},
-    ]},
-    "Full Body C":{focus:"Full body + weak points",exs:[
-      {id:"leg_press",sets:"3-5",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"incline_dumbbell_press",sets:"2-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"seated_cable_row",sets:"3-4",reps:"10-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"hip_thrust",sets:"3-4",reps:"12-15",rir:"2→0",rest:"2 min",notes:""},
-      {id:"face_pull",sets:"3-4",reps:"15-20",rir:"2→0",rest:"60 sec",notes:""},
-      {id:"hammer_curl",sets:"2-3",reps:"10-15",rir:"2→0",rest:"75 sec",notes:""},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// CALISTHENICS (kept + extended)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"cali_foundation_3x", name:"Calisthenics Foundation", cat:"calisthenics", emoji:"🤸",
-  days:3, weeks:12, level:"Beginner", source:"r/bodyweightfitness Recommended Routine",
-  tagline:"The r/bodyweightfitness gold standard. Build full bodyweight strength with zero equipment.",
-  desc:"Based on the r/bodyweightfitness Recommended Routine. Progressive calisthenics: each exercise has an easier and harder variation to keep you progressing. Push progressions: push-up → pike push-up → handstand push-up. Pull progressions: row → pull-up → weighted pull-up. Leg progressions: squat → pistol squat.",
-  goals:["No equipment needed","Bodyweight mastery","Progressive skill development","Foundation strength"],
-  progression:"When you can complete all sets at the top rep range with perfect form, move to the next harder variation.",
-  equipment:"Pull-up bar, dip bars (or two chairs), floor",
-  sched:["Full Body A","Rest","Full Body B","Rest","Full Body A","Rest","Rest"],
-  workouts:{
-    "Full Body A":{focus:"Push · Pull · Core · Legs",exs:[
-      {id:"push_up_progression",sets:3,reps:"5-8",rest:"90 sec",notes:"Use hardest variation you can complete: push-up → diamond → archer → pike"},
-      {id:"row_progression",sets:3,reps:"5-8",rest:"90 sec",notes:"Ring/bar row → feet elevated row → pull-up"},
-      {id:"squat_progression",sets:3,reps:"8-12",rest:"90 sec",notes:"Squat → Bulgarian split → pistol squat"},
-      {id:"dip_progression",sets:3,reps:"5-8",rest:"90 sec",notes:"Bench dip → parallel bar dip → weighted dip"},
-      {id:"hinge_progression",sets:3,reps:"8-12",rest:"90 sec",notes:"Good morning → hip hinge → single-leg hip hinge → Nordic curl"},
-      {id:"plank",sets:3,reps:"30-60 sec",rest:"60 sec",notes:"Progress to RKC plank → Copenhagen plank"},
-    ]},
-    "Full Body B":{focus:"Push · Pull · Core · Legs — Variation",exs:[
-      {id:"pike_pushup_progression",sets:3,reps:"5-8",rest:"90 sec",notes:"Pike push-up → elevated pike → wall handstand push-up"},
-      {id:"pullup_progression",sets:3,reps:"3-8",rest:"2 min",notes:"Assisted → negatives → pull-up → weighted"},
-      {id:"lunge_progression",sets:3,reps:"8/side",rest:"90 sec",notes:"Lunge → walking lunge → Bulgarian split → pistol"},
-      {id:"pushup_variation",sets:3,reps:"8-12",rest:"90 sec",notes:"Incline or decline to vary angle"},
-      {id:"row_variation",sets:3,reps:"8-12",rest:"90 sec",notes:"Supinated row → one-arm row progression"},
-      {id:"hollow_body_hold",sets:3,reps:"20-40 sec",rest:"60 sec",notes:"Tuck → arch → full hollow → L-sit progression"},
-    ]},
-  }
-},
-{
-  id:"cali_intermediate", name:"Calisthenics Intermediate", cat:"calisthenics", emoji:"🤸",
-  days:4, weeks:12, level:"Intermediate", source:"r/bodyweightfitness + Greasing the Groove",
-  tagline:"Progress to muscle-up, handstand, and planche foundations. 4-day skill + strength.",
-  desc:"For those who can do 10+ clean pull-ups and 20+ push-ups. Adds skill work (handstand, muscle-up, L-sit) alongside continued strength progression. 4 days: Push, Pull, Legs, Skills. Based on r/bodyweightfitness intermediate recommendations and Pavel Tsatsouline's Greasing the Groove principle for skills.",
-  goals:["Advanced skills","Muscle-up progression","Handstand development","Full bodyweight mastery"],
-  progression:"Skill work: daily practice (Greasing the Groove). Strength: add reps or harder variation when completing all sets.",
-  equipment:"Pull-up bar, dip bars, rings (optional), wall space",
-  sched:["Push","Pull","Legs","Skills","Rest","Rest","Rest"],
-  workouts:{
-    "Push":{focus:"Pushing Strength + Handstand",exs:[
-      {id:"push_up_progression",sets:4,reps:"8-12",rest:"2 min",notes:"Use hardest variation — archer or pike"},
-      {id:"dip",sets:4,reps:"8-12",rest:"2 min",notes:"Weighted with belt when 12 is easy"},
-      {id:"pike_pushup_progression",sets:3,reps:"5-10",rest:"2 min",notes:"Pike → elevated pike → wall HSPU"},
-      {id:"wall_handstand",sets:5,reps:"20-40 sec hold",rest:"90 sec",notes:"Face wall → freestanding progression"},
-      {id:"l_sit",sets:5,reps:"5-15 sec",rest:"60 sec",notes:"Tuck → straddle → full L-sit"},
-    ]},
-    "Pull":{focus:"Pulling Strength + Muscle-Up Progression",exs:[
-      {id:"pull_up_chinup",sets:4,reps:"5-10",rest:"2 min",notes:"Weighted with belt when 10 is easy"},
-      {id:"row_progression",sets:3,reps:"8-12",rest:"90 sec",notes:"Chest-to-bar focus — high pull"},
-      {id:"muscle_up_progression",sets:4,reps:"3-5",rest:"3 min",notes:"Bar dip → high pull → transition drill → full muscle-up"},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"External rotation — shoulder health"},
-      {id:"bicep_curl_progression",sets:3,reps:"8-12",rest:"90 sec",notes:"Towel curl or chin-up curl"},
-    ]},
-    "Legs":{focus:"Lower Body Strength + Pistol Progression",exs:[
-      {id:"squat_progression",sets:4,reps:"8-15",rest:"2 min",notes:"Squat → Bulgarian → shrimp → pistol"},
-      {id:"single_leg_progression",sets:3,reps:"6-10/side",rest:"2 min",notes:"Lunge → Bulgarian → pistol progression"},
-      {id:"hip_hinge",sets:3,reps:"8-12",rest:"2 min",notes:"Single-leg or Nordic curl"},
-      {id:"calf_raise",sets:4,reps:"15-25",rest:"60 sec",notes:"Single-leg calf raise"},
-      {id:"plank_progression",sets:3,reps:"30-60 sec",rest:"60 sec",notes:"Plank → RKC → Copenhagen"},
-    ]},
-    "Skills":{focus:"Skill Practice + Mobility",exs:[
-      {id:"handstand_practice",sets:8,reps:"15-30 sec",rest:"90 sec",notes:"Freestanding or wall — quality over time"},
-      {id:"l_sit",sets:5,reps:"5-15 sec",rest:"60 sec",notes:"Aim for 15 sec full L-sit"},
-      {id:"planche_lean",sets:5,reps:"10-20 sec",rest:"2 min",notes:"Planche progression: lean → tuck → straddle"},
-      {id:"mobility_work",sets:1,reps:"15-20 min",rest:"—",notes:"Shoulder, hip, wrist mobility for skill prerequisites"},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// HOME / MINIMAL EQUIPMENT (2 programs)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"dumbbell_only_3day", name:"Dumbbell-Only Full Body", cat:"home_gym", emoji:"🏠",
-  days:3, weeks:12, level:"Beginner–Intermediate", source:"r/homegym / Evidence-Based Principles",
-  tagline:"Full gym results with just dumbbells. Effective, no barbell required.",
-  desc:"Complete full-body program using only dumbbells. Each major movement pattern (squat, hinge, push, pull, carry) covered. Progression via reps then weight. Can be run with a set of adjustable dumbbells or a fixed-weight range of 10-50 lb. Good for home gym or travel.",
-  goals:["No barbell needed","Home gym friendly","Full body coverage","Travel-ready"],
-  progression:"Complete all sets at top rep range → add weight. For bodyweight exercises, add reps.",
-  equipment:"Dumbbells (adjustable preferred), floor, optional bench",
-  sched:["Full Body A","Rest","Full Body B","Rest","Full Body C","Rest","Rest"],
-  workouts:{
-    "Full Body A":{focus:"Squat · Horizontal Push/Pull · Arms",exs:[
-      {id:"goblet_squat",sets:4,reps:"10-15",rest:"2 min",notes:"Hold at chest. Progress to single-leg."},
-      {id:"dumbbell_bench_press",sets:3,reps:"8-15",rest:"2 min",notes:"Floor press if no bench"},
-      {id:"dumbbell_row",sets:3,reps:"10-15",rest:"2 min",notes:"Brace against knee or bench"},
-      {id:"lateral_raise",sets:3,reps:"12-20",rest:"60 sec",notes:""},
-      {id:"dumbbell_curl",sets:3,reps:"10-15",rest:"75 sec",notes:""},
-      {id:"skull_crusher",sets:3,reps:"10-15",rest:"75 sec",notes:""},
-    ]},
-    "Full Body B":{focus:"Hinge · Vertical Push/Pull · Core",exs:[
-      {id:"romanian_deadlift",sets:4,reps:"10-15",rest:"2 min",notes:"Single-leg for more challenge"},
-      {id:"dumbbell_shoulder_press",sets:3,reps:"8-12",rest:"2 min",notes:"Seated or standing"},
-      {id:"dumbbell_pullover",sets:3,reps:"10-15",rest:"90 sec",notes:"Lat stretch and activation"},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Band or cable equivalent"},
-      {id:"hammer_curl",sets:3,reps:"10-15",rest:"75 sec",notes:""},
-      {id:"plank",sets:3,reps:"30-60 sec",rest:"60 sec",notes:""},
-    ]},
-    "Full Body C":{focus:"Unilateral + Full Body",exs:[
-      {id:"bulgarian_split_squat",sets:3,reps:"10-12/leg",rest:"2 min",notes:"Dumbbells in each hand"},
-      {id:"incline_dumbbell_press",sets:3,reps:"10-15",rest:"2 min",notes:"Incline bench or raised surface"},
-      {id:"single_arm_row",sets:3,reps:"10-15/arm",rest:"90 sec",notes:"Brace core hard"},
-      {id:"hip_thrust",sets:3,reps:"12-20",rest:"2 min",notes:"Dumbbell or bodyweight"},
-      {id:"lateral_raise",sets:3,reps:"15-20",rest:"60 sec",notes:""},
-      {id:"ab_circuit",sets:3,reps:"varies",rest:"60 sec",notes:"Leg raise + plank + crunch"},
-    ]},
-  }
-},
-{
-  id:"barbell_home_3day", name:"Barbell Home Gym 3-Day", cat:"home_gym", emoji:"🏠",
-  days:3, weeks:12, level:"Beginner–Intermediate", source:"r/homegym — Evidence-Based",
-  tagline:"Barbell at home? This is all you need. Squats, bench, deadlifts, OHP.",
-  desc:"Optimized for a power rack + barbell + plates setup. Full body 3x/week with the big 4 barbell lifts. Accessory work uses dumbbells or the barbell. Minimal space required. Based on proven full-body frequency principles. Can start as a beginner and run for 12+ months.",
-  goals:["Home gym barbell setup","Full body compound focus","Long-term progression","Minimal equipment"],
-  progression:"Linear progression: add 5 lb upper / 10 lb lower per session while form allows. Switch to weekly progression when daily fails.",
-  equipment:"Barbell, squat rack/power cage, plates, bench (optional)",
-  sched:["Full Body A","Rest","Full Body B","Rest","Full Body A","Rest","Rest"],
-  workouts:{
-    "Full Body A":{focus:"Squat · Bench · Row",exs:[
-      {id:"squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Linear progression. AMRAP last set."},
-      {id:"bench_press",sets:3,reps:"5+",rest:"3 min",notes:"Linear progression"},
-      {id:"barbell_row",sets:3,reps:"5+",rest:"3 min",notes:"Barbell row"},
-      {id:"barbell_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
-      {id:"tricep_pushdown",sets:3,reps:"8-12",rest:"90 sec",notes:"Band or barbell overhead ext"},
-    ]},
-    "Full Body B":{focus:"Squat · OHP · Deadlift",exs:[
-      {id:"squat",sets:3,reps:"5+",rest:"3-5 min",notes:"Same as A"},
-      {id:"overhead_press",sets:3,reps:"5+",rest:"3 min",notes:"Linear progression"},
-      {id:"deadlift",sets:1,reps:"5+",rest:"5 min",notes:"Heavy single top set"},
-      {id:"barbell_curl",sets:3,reps:"8-12",rest:"90 sec",notes:""},
-      {id:"face_pull",sets:3,reps:"15-20",rest:"60 sec",notes:"Band or cable"},
-    ]},
-  }
-},
-
-// ══════════════════════════════════════════════════════════════
-// TENNIS (kept)
-// ══════════════════════════════════════════════════════════════
-{
-  id:"tennis_2x", name:"Tennis Foundation", cat:"tennis", emoji:"🎾",
-  days:2, weeks:8, level:"Beginner", source:"Tennis Fitness Science",
-  tagline:"Build the athletic base every tennis player needs",
-  desc:"Bilateral strength, rotational power, shoulder health, injury prevention. Perfect for players starting strength training.",
-  goals:["Court movement","Injury prevention","Serve power","Foundation strength"],
-  progression:"Add reps within range each session, then weight. Focus on quality of movement over load.",
-  equipment:"Dumbbells, resistance bands, medicine ball, bodyweight",
-  sched:["Full Body A","Rest","Rest","Full Body B","Rest","Rest","Rest"],
-  workouts:{
-    "Full Body A":{focus:"Power & Bilateral Strength",exs:[
-      {id:"goblet_squat",sets:3,reps:"8-10",rpe:"7-8",rir:"3-2",rest:"2 min",notes:"Knee tracking, proud chest"},
-      {id:"rdl",sets:3,reps:"8-10",rpe:"7-8",rir:"3-2",rest:"2 min",notes:"Hip hinge, neutral spine"},
-      {id:"db_bench",sets:3,reps:"8-12",rpe:"7-8",rir:"3-2",rest:"90 sec",notes:"Full ROM"},
-      {id:"db_row",sets:3,reps:"10-12",rpe:"7-8",rir:"3-2",rest:"90 sec",notes:"Each arm, 45° elbow"},
-      {id:"ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Critical shoulder health"},
-      {id:"pallof_press",sets:3,reps:"10-12",rpe:"8",rir:"2",rest:"60 sec",notes:"Anti-rotation, slow"},
-      {id:"calf_raise",sets:3,reps:"15-20",rpe:"8",rir:"2",rest:"60 sec",notes:"Full stretch at bottom"},
-    ]},
-    "Full Body B":{focus:"Explosivity & Athletic Movement",exs:[
-      {id:"box_jump",sets:4,reps:"4-5",rpe:"8",rir:"2",rest:"2 min",notes:"Land softly, reset each rep"},
-      {id:"lateral_bound",sets:3,reps:"6/side",rpe:"8",rir:"2",rest:"90 sec",notes:"🎾 Stick landing 2 sec"},
-      {id:"med_ball_rotational",sets:3,reps:"8/side",rpe:"8",rir:"2",rest:"90 sec",notes:"🎾 Hip-to-shoulder = serve pattern"},
-      {id:"bulgarian_split",sets:3,reps:"8-10/leg",rpe:"8",rir:"2",rest:"2 min",notes:"Unilateral stability"},
-      {id:"rotator_cuff_er",sets:3,reps:"15/arm",rpe:"7",rir:"3",rest:"60 sec",notes:"🎾 Rotator cuff health"},
-      {id:"lat_pulldown",sets:3,reps:"10-12",rpe:"8",rir:"2",rest:"90 sec",notes:"Elbows down and in"},
-      {id:"plank",sets:3,reps:"30-45 sec",rpe:"8",rir:"2",rest:"60 sec",notes:"Long lever, brace hard"},
-    ]},
-  }
-},
-{
-  id:"tennis_4x", name:"Tennis Performance", cat:"tennis", emoji:"🎾",
-  days:4, weeks:8, level:"Intermediate", source:"Tennis Fitness Science",
-  tagline:"Upper/Lower targeting all 9 tennis physical threads",
-  desc:"Bilateral strength, rotational control, force absorption, explosive power, unilateral stability, repeated power, multi-directional speed.",
-  goals:["Serve mph","Court coverage","Rotational power","Shoulder health"],
-  progression:"Progress compounds by weight when all reps hit. Accessories by reps then weight.",
-  equipment:"Full gym + medicine ball",
-  sched:["Upper A","Lower A","Rest","Upper B","Lower B","Rest","Rest"],
-  workouts:{
-    "Upper A":{focus:"Push + Rotational Power",exs:[
-      {id:"db_shoulder_press",sets:3,reps:"8-10",rpe:"8",rir:"2",rest:"2 min",notes:"Overhead strength for serve"},
-      {id:"low_incline_press",sets:3,reps:"8-10",rpe:"8",rir:"2",rest:"2 min",notes:"Pec stretch, bottom half ROM"},
-      {id:"med_ball_rotational",sets:4,reps:"8/side",rpe:"9",rir:"1",rest:"90 sec",notes:"🎾 Explosive hip-shoulder"},
-      {id:"ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Every upper session"},
-      {id:"cable_lateral_raise",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"Squeeze lateral delt"},
-      {id:"external_rotation",sets:3,reps:"15/arm",rpe:"7",rir:"3",rest:"60 sec",notes:"🎾 Injury prevention"},
-    ]},
-    "Lower A":{focus:"Power + Explosivity",exs:[
-      {id:"squat",sets:3,reps:"5-6",rpe:"8",rir:"2",rest:"3 min",notes:"Court movement power base"},
-      {id:"box_jump",sets:4,reps:"4",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"Max height, soft landing"},
-      {id:"lateral_bound",sets:4,reps:"5/side",rpe:"9",rir:"1",rest:"2 min",notes:"🎾 Court lateral power"},
-      {id:"rdl",sets:3,reps:"8-10",rpe:"8",rir:"2",rest:"2 min",notes:"Hamstring deceleration"},
-      {id:"calf_raise",sets:4,reps:"15-20",rpe:"9",rir:"1",rest:"60 sec",notes:"🎾 Split-step demands"},
-      {id:"lateral_band_walk",sets:3,reps:"15/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Hip abductor health"},
-    ]},
-    "Upper B":{focus:"Pull + Shoulder Health",exs:[
-      {id:"pullup",sets:3,reps:"6-10",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"Full ROM dead hang"},
-      {id:"db_row",sets:3,reps:"10-12/arm",rpe:"8",rir:"2",rest:"90 sec",notes:"Drive elbow 45° back"},
-      {id:"face_pull",sets:3,reps:"15-20",rpe:"8",rir:"2",rest:"60 sec",notes:"Rear delt + rotator cuff"},
-      {id:"cable_reverse_flye",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"Rear delt isolation"},
-      {id:"ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Shoulder armor"},
-      {id:"wrist_curl",sets:2,reps:"15-20/arm",rpe:"8",rir:"2",rest:"45 sec",notes:"🎾 Tennis elbow prevention"},
-      {id:"reverse_ez_curl",sets:2,reps:"12-15",rpe:"8",rir:"2",rest:"45 sec",notes:"Forearm balance"},
-    ]},
-    "Lower B":{focus:"Stability + Unilateral",exs:[
-      {id:"bulgarian_split",sets:3,reps:"8-10/leg",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"🎾 Split-step mechanics"},
-      {id:"depth_jump",sets:3,reps:"5",rpe:"9",rir:"1",rest:"2 min",notes:"Reactive strength"},
-      {id:"db_rdl",sets:3,reps:"10-12",rpe:"8",rir:"2",rest:"90 sec",notes:""},
-      {id:"copenhagen_adduction",sets:3,reps:"10-12/side",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Groin injury prevention"},
-      {id:"single_leg_balance",sets:3,reps:"30 sec/leg",rpe:"7",rir:"3",rest:"45 sec",notes:"Eyes closed progression"},
-      {id:"cable_woodchop",sets:3,reps:"10/side",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Rotational core"},
-    ]},
-  }
-},
-{
-  id:"tennis_6x", name:"Tennis Elite", cat:"tennis", emoji:"🎾",
-  days:6, weeks:12, level:"Advanced", source:"Tennis Fitness Science + RP Strength",
-  tagline:"Six-day PPL with dedicated athletic conditioning day",
-  desc:"PPL with tennis athletic conditioning. RP Strength mesocycle progression (MEV→MRV). Three 4-week mesocycles over 12 weeks.",
-  goals:["Peak athletic performance","All-around tennis fitness","High-volume adaptation"],
-  progression:"MEV→MRV: add sets each week, deload at week 4. Each meso starts at MEV.",
-  equipment:"Full gym + medicine ball, agility ladder",
-  sched:["Push","Pull","Legs","Tennis Athletic","Upper","Lower","Rest"],
-  workouts:{
-    "Push":{focus:"Chest, Shoulders, Triceps",exs:[
-      {id:"low_incline_press",sets:"3-4",reps:"8-10",rpe:"8-9",rir:"2-1",rest:"2-3 min",notes:"MEV→MRV: add 1 set/week"},
-      {id:"db_shoulder_press",sets:"3-4",reps:"10-12",rpe:"8-9",rir:"2-1",rest:"2 min",notes:""},
-      {id:"cable_flye",sets:"2-3",reps:"12-15",rpe:"9",rir:"1",rest:"90 sec",notes:"Stretch-focused"},
-      {id:"cable_lateral_raise",sets:"3-4",reps:"12-15",rpe:"9-10",rir:"1-0",rest:"60 sec",notes:"Last set to failure"},
-      {id:"overhead_tricep_ext",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"90 sec",notes:"Long head stretch"},
-      {id:"ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Every push session"},
-    ]},
-    "Pull":{focus:"Back, Biceps, Rear Delts",exs:[
-      {id:"pullup",sets:"3-4",reps:"6-10",rpe:"9",rir:"1",rest:"2-3 min",notes:"Weighted when 10 easy"},
-      {id:"pendlay_row",sets:"3-4",reps:"6-8",rpe:"8-9",rir:"2-1",rest:"2-3 min",notes:"Explosive concentric"},
-      {id:"cross_body_lat",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"90 sec",notes:"Integrated partials all sets"},
-      {id:"face_pull",sets:3,reps:"15-20",rpe:"8",rir:"2",rest:"60 sec",notes:"Rear delt health"},
-      {id:"db_curl",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"75 sec",notes:"2-3 sec eccentric"},
-      {id:"external_rotation",sets:2,reps:"15/arm",rpe:"7",rir:"3",rest:"45 sec",notes:"🎾 Rotator cuff"},
-    ]},
-    "Legs":{focus:"Quads, Hamstrings, Glutes, Calves",exs:[
-      {id:"squat",sets:"3-4",reps:"6-8",rpe:"8",rir:"2",rest:"3-5 min",notes:"Low RPE - high muscle damage"},
-      {id:"rdl",sets:"3-4",reps:"8-10",rpe:"8",rir:"2",rest:"2-3 min",notes:"Bottom 3/4 ROM for tension"},
-      {id:"leg_press",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"2 min",notes:"Feet low, quad focus"},
-      {id:"nordic_curl",sets:"2-3",reps:"5-8",rpe:"8",rir:"2",rest:"2 min",notes:"🎾 Hamstring injury prevention"},
-      {id:"calf_raise",sets:"3-4",reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"1-2 sec pause at bottom"},
-      {id:"lateral_band_walk",sets:2,reps:"15/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Hip health"},
-    ]},
-    "Tennis Athletic":{focus:"Court Conditioning + Explosive Power",exs:[
-      {id:"box_jump",sets:4,reps:"4-5",rpe:"9",rir:"1",rest:"2 min",notes:"Max effort each rep"},
-      {id:"lateral_bound",sets:4,reps:"5/side",rpe:"9",rir:"1",rest:"2 min",notes:"🎾 Stick each landing"},
-      {id:"depth_jump",sets:3,reps:"5",rpe:"9",rir:"1",rest:"2 min",notes:"Reactive strength"},
-      {id:"med_ball_rotational",sets:4,reps:"8/side",rpe:"9",rir:"1",rest:"90 sec",notes:"🎾 Serve/groundstroke pattern"},
-      {id:"agility_ladder",sets:4,reps:"30 sec",rpe:"9",rir:"1",rest:"60 sec",notes:"🎾 Footwork patterns"},
-      {id:"sprint_lateral",sets:6,reps:"10m",rpe:"10",rir:"0",rest:"90 sec",notes:"🎾 Court-width speed"},
-      {id:"pallof_press",sets:3,reps:"10/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Anti-rotation core"},
-    ]},
-    "Upper":{focus:"Full Upper Body",exs:[
-      {id:"db_bench",sets:3,reps:"8-10",rpe:"8-9",rir:"2-1",rest:"2 min",notes:""},
-      {id:"helms_row",sets:3,reps:"10-12",rpe:"8-9",rir:"2-1",rest:"2 min",notes:"Touch chest on each rep"},
-      {id:"db_shoulder_press",sets:"2-3",reps:"10-12",rpe:"8-9",rir:"2-1",rest:"90 sec",notes:""},
-      {id:"cable_reverse_flye",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"60 sec",notes:"Pre-stretch rear delt"},
-      {id:"ytw_raise",sets:3,reps:"12-15",rpe:"8",rir:"2",rest:"60 sec",notes:"🎾 Shoulder armor"},
-      {id:"skull_crusher",sets:2,reps:"10-12",rpe:"9",rir:"1",rest:"75 sec",notes:""},
-      {id:"hammer_curl",sets:2,reps:"10-12",rpe:"9",rir:"1",rest:"75 sec",notes:""},
-    ]},
-    "Lower":{focus:"Athletic Lower Body",exs:[
-      {id:"bulgarian_split",sets:"3-4",reps:"8-10/leg",rpe:"9",rir:"1",rest:"2 min",notes:"🎾 Split-step strength"},
-      {id:"hack_squat",sets:"2-3",reps:"10-12",rpe:"9",rir:"1",rest:"2 min",notes:"Bottom half ROM"},
-      {id:"leg_curl",sets:3,reps:"10-12",rpe:"9",rir:"1",rest:"90 sec",notes:"Lean forward for stretch"},
-      {id:"db_hip_thrust",sets:3,reps:"12-15",rpe:"9",rir:"1",rest:"90 sec",notes:"Squeeze hard at top"},
-      {id:"cable_hip_abduction",sets:3,reps:"12-15/side",rpe:"9",rir:"1",rest:"60 sec",notes:"🎾 Groin health"},
-      {id:"copenhagen_adduction",sets:3,reps:"10/side",rpe:"8",rir:"2",rest:"60 sec",notes:"Injury prevention"},
-    ]},
-  }
-},
 ];
 
 const CAT_META = {
@@ -2916,6 +15893,7 @@ const CAT_META = {
   rp_strength:       { label:"RP Strength",        color:"#8b5cf6", bg:"rgba(139,92,246,0.12)" },
   calisthenics:      { label:"Calisthenics",       color:"#a78bfa", bg:"rgba(167,139,250,0.12)" },
   home_gym:          { label:"Home Gym",           color:"#34d399", bg:"rgba(52,211,153,0.12)" },
+  hyrox:             { label:"HYROX",              color:"#facc15", bg:"rgba(250,204,21,0.12)" },
   tennis:            { label:"Tennis",             color:"#4ade80", bg:"rgba(74,222,128,0.12)" },
 };
 
@@ -2932,6 +15910,7 @@ function epley1RM(w,r){ const wn=parseFloat(w),rn=parseInt(r); if(!wn||!rn) retu
 function detectNewPRs(session, existingPRs){
   const updated={...existingPRs}; const newPRs=[];
   session.exercises?.forEach(ex=>{
+    if(ex.mode&&ex.mode!=="strength") return;
     ex.sets?.filter(s=>s.w&&s.r).forEach(s=>{
       const e1=epley1RM(s.w,s.r);
       const key=ex.name;
@@ -3070,6 +16049,120 @@ function Toast({toasts,removeToast}){
 }
 
 
+// ── How-to body: RepDB images, level, muscles, steps, tips (v4.9.0) ──
+function GuideBody({g,compact=false}){
+  const [failed,setFailed]=useState({});
+  if(!g) return null;
+  const imgs=(g.images||[]).filter(src=>!failed[src]).slice(0,2);
+  return(
+    <div>
+      {imgs.length>0&&(
+        <div style={{display:"flex",gap:8,marginBottom:compact?8:12}}>
+          {imgs.map(src=>(
+            <img key={src} src={src} alt="" loading="lazy" onError={()=>setFailed(f=>({...f,[src]:true}))}
+              style={{flex:1,minWidth:0,maxWidth:imgs.length===1?(compact?160:220):"50%",aspectRatio:"1 / 1",objectFit:"contain",borderRadius:10,background:"#f8fafc"}}/>
+          ))}
+        </div>
+      )}
+      {compact&&g.level&&<div style={{color:"#64748b",fontSize:10,marginBottom:6,textTransform:"capitalize",fontWeight:600}}>{g.level}</div>}
+      {g.muscles?.length>0&&(
+        <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:compact?8:12}}>
+          {g.muscles.map(mu=><span key={mu} style={{background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",color:"#94a3b8",fontSize:10,padding:"2px 7px",borderRadius:10,textTransform:"capitalize"}}>{mu.replace(/_/g," ")}</span>)}
+        </div>
+      )}
+      {!compact&&<div style={{color:"#f59e0b",fontSize:11,fontWeight:700,marginBottom:10,letterSpacing:1}}>HOW TO PERFORM</div>}
+      {g.instructions.map((step,i)=>compact?(
+        <div key={i} style={{display:"flex",gap:8,marginBottom:6,alignItems:"flex-start"}}>
+          <div style={{color:"#f59e0b",fontSize:10,fontWeight:700,flexShrink:0,marginTop:2}}>{i+1}.</div>
+          <div style={{color:"#94a3b8",fontSize:11,lineHeight:1.5}}>{step}</div>
+        </div>
+      ):(
+        <div key={i} style={{display:"flex",gap:12,marginBottom:12,alignItems:"flex-start"}}>
+          <div style={{background:"rgba(245,158,11,0.15)",border:"1px solid rgba(245,158,11,0.3)",color:"#f59e0b",borderRadius:"50%",width:22,height:22,fontSize:11,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1}}>{i+1}</div>
+          <div style={{color:"#cbd5e1",fontSize:13,lineHeight:1.5}}>{step}</div>
+        </div>
+      ))}
+      {g.tips?.length>0&&(
+        <div style={{marginTop:compact?4:6}}>
+          <div style={{color:"#4ade80",fontSize:compact?10:11,fontWeight:700,marginBottom:6,letterSpacing:1}}>TIPS</div>
+          {g.tips.map((tip,i)=>(
+            <div key={i} style={{display:"flex",gap:8,marginBottom:5,alignItems:"flex-start"}}>
+              <div style={{color:"#4ade80",fontSize:compact?10:12,flexShrink:0}}>•</div>
+              <div style={{color:compact?"#94a3b8":"#cbd5e1",fontSize:compact?11:12,lineHeight:1.5}}>{tip}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {g.repdb&&<div style={{color:"#475569",fontSize:10,marginTop:8}}>Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>RepDB (repdb.co)</a></div>}
+    </div>
+  );
+}
+
+// ── HYROX race load for a station, shown under the exercise target in the logger ──
+function HxHint({st,div,setDiv,unit}){
+  const [open,setOpen]=useState(false);
+  if(!st) return null;
+  const dv=HX_DIVS.find(d=>d.id===div);
+  const chip=(d)=>(
+    <button key={d.id} onClick={()=>{setDiv(d.id);setOpen(false);}}
+      style={{...S.chip,fontSize:10,padding:"3px 8px",...(div===d.id?{...S.chipA,borderColor:"#facc15",color:"#facc15",background:"rgba(250,204,21,0.12)"}:{})}}>{d.label}</button>
+  );
+  return(
+    <div style={{marginTop:4,fontSize:11,color:"#a3a3a3"}}>
+      <span style={{color:"#facc15",fontWeight:700}}>🏁 Race{dv?` (${dv.label})`:""}: </span>
+      <span style={{color:"#cbd5e1"}}>{st.dist}{st.kg&&dv?` · ${hxLoad(st,div,unit)}`:""}</span>
+      {st.kg&&<button onClick={()=>setOpen(o=>!o)} style={{background:"transparent",border:"none",color:"#64748b",cursor:"pointer",fontSize:10,marginLeft:6,padding:"0 2px",textDecoration:"underline",WebkitTapHighlightColor:"transparent"}}>{dv?"change":"pick division"}</button>}
+      {open&&<div style={{display:"flex",gap:4,flexWrap:"wrap",marginTop:6}}>{HX_DIVS.map(chip)}</div>}
+    </div>
+  );
+}
+
+// ── HYROX race standards card (Programs → HYROX) ──
+function HyroxStandards({unit}){
+  const [div,setDiv]=useState(()=>getHxDiv());
+  const pick=(d)=>{setDiv(d);setHxDiv(d);};
+  return(
+    <div style={{marginBottom:14,background:"rgba(250,204,21,0.05)",border:"1px solid rgba(250,204,21,0.22)",borderRadius:10,padding:"12px 12px 10px"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
+        <div style={{color:"#facc15",fontSize:12,fontWeight:700,letterSpacing:0.5}}>🏁 RACE STANDARDS · 2026/27 SINGLES</div>
+        <a href={HX_RULEBOOK} target="_blank" rel="noopener noreferrer" style={{color:"#64748b",fontSize:11}}>Rulebook ↗</a>
+      </div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",margin:"10px 0 6px"}}>
+        {HX_DIVS.map(d=>(
+          <button key={d.id} onClick={()=>pick(d.id)} style={{...S.chip,fontSize:11,padding:"4px 10px",...(div===d.id?{...S.chipA,borderColor:"#facc15",color:"#facc15",background:"rgba(250,204,21,0.12)"}:{})}}>{d.label}</button>
+        ))}
+      </div>
+      {!div&&<div style={{color:"#64748b",fontSize:11,marginBottom:4}}>Pick your division to see your loads. The logger shows them next to the matching exercises. Loads below: WO / WP / MO / MP.</div>}
+      {HX_STATIONS.map(st=>(
+        <div key={st.n} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,padding:"7px 0",borderTop:"1px solid rgba(255,255,255,0.05)"}}>
+          <div style={{minWidth:0}}>
+            <div style={{color:"#e2e8f0",fontSize:13,fontWeight:600}}><span style={{color:"#64748b",fontWeight:500}}>1 km run → </span>{st.n}. {st.name}</div>
+            <div style={{color:"#64748b",fontSize:11,marginTop:1}}>{st.dist}{st.note?` · ${st.note}`:""}</div>
+          </div>
+          {st.kg&&<div style={{color:"#facc15",fontSize:12,fontWeight:700,textAlign:"right",flexShrink:0,maxWidth:"48%"}}>
+            {div?hxLoad(st,div,unit):`${st.per||""}${st.kg.join(" / ")} kg`}
+          </div>}
+        </div>
+      ))}
+      <div style={{color:"#64748b",fontSize:11,marginTop:8,lineHeight:1.5}}>
+        Eight 1 km runs, each followed by a station. Sled weights include the sled. New for 2026/27: each sandbag drop costs a 15-second penalty (no longer a DQ after two), an unfinished station is a DQ, jumping on the SkiErg is allowed, and you must face the direction of travel on the sled push.
+      </div>
+    </div>
+  );
+}
+
+// ── Credits footer (RepDB licence requires a visible link) ──
+function AppFooter(){
+  return(
+    <footer style={{textAlign:"center",color:"#475569",fontSize:11,lineHeight:1.7,padding:"28px 0 8px"}}>
+      Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>RepDB (repdb.co)</a>
+      {" · "}Exercise library: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>free-exercise-db</a> (public domain)
+      <div>Exercise content is general information, not medical advice. · IronLog v{APP_VERSION}</div>
+    </footer>
+  );
+}
+
+
 export default function IronLog() {
   const [view,setView] = useState("dashboard");
   const [sessions,setSessions] = useState([]);
@@ -3103,13 +16196,24 @@ export default function IronLog() {
   // Load all state from localStorage
   useEffect(()=>{
     (async()=>{
-      const s=await store.get("il_sessions");
-      const d=await store.get("il_deleted");
+      let s=await store.get("il_sessions");
+      let d=await store.get("il_deleted");
       const p=await store.get("il_prog");
       const cx=await store.get("il_custom_ex");
-      const savedPrs=await store.get("il_prs");
-      const draft=await store.get("il_draft"); // Option A: restore draft
+      let savedPrs=await store.get("il_prs");
+      let draft=await store.get("il_draft"); // Option A: restore draft
       const savedUnit=await store.get("il_unit");
+      // v4.9.0 one-time fix: rename raw exercise ids saved by v4.7/v4.8 program workouts, then rebuild PRs
+      if(!(await store.get("il_migr_v49"))){
+        try{
+          if(Array.isArray(s)){ s=s.map(migrateSession); await store.set("il_sessions",s); }
+          if(Array.isArray(d)){ d=d.map(it=>it&&it.session?{...it,session:migrateSession(it.session)}:it); await store.set("il_deleted",d); }
+          if(draft&&draft.selW&&Array.isArray(draft.exercises)){ draft={...draft,exercises:migrateExList(draft.exercises)}; await store.set("il_draft",draft); }
+          savedPrs=rebuildPRs(Array.isArray(s)?s:[],savedPrs);
+          await store.set("il_prs",savedPrs);
+          await store.set("il_migr_v49",{at:new Date().toISOString()});
+        }catch(e){ console.warn("IronLog v4.9 migration skipped",e); }
+      }
       if(savedUnit) setUnit(savedUnit);
       if(s) setSessions(s);
       if(cx) setCustomExercises(cx);
@@ -3152,7 +16256,7 @@ export default function IronLog() {
 
   const saveSession = useCallback(async(s)=>{
     // Check for new PRs before saving
-    const newPRs=detectNewPRs(s,prs);
+    const {newPRs}=detectNewPRs(s,prs);
     const u=[s,...sessions];
     setSessions(u);
     await store.set("il_sessions",u);
@@ -3163,10 +16267,10 @@ export default function IronLog() {
       setPrs(updatedPRs);
       await store.set("il_prs",updatedPRs);
       newPRs.slice(0,3).forEach((pr,i)=>{
-        setTimeout(()=>addToast(`🏆 New PR: ${pr.name} — ${pr.w}lb × ${pr.r}`,{type:"pr",duration:6000}),i*600);
+        setTimeout(()=>addToast(`🏆 New PR: ${pr.name} — ${dispW(pr.w,unit)}${wLabel(unit)} × ${pr.r}`,{type:"pr",duration:6000}),i*600);
       });
     }
-  },[sessions,prs,addToast]);
+  },[sessions,prs,addToast,unit]);
 
   const updateSession = useCallback(async(s)=>{
     const u=sessions.map(x=>x.id===s.id?s:x);
@@ -3291,10 +16395,11 @@ export default function IronLog() {
       </header>
       <main style={S.main}>
         {view==="dashboard"  && <Dashboard sessions={sessions} activeProg={activeProg} setView={setView} prs={prs} customExercises={customExercises} goToHistory={goToHistory} unit={unit}/>}
-        {view==="programs"   && <ProgramBrowser activeProg={activeProg} saveProg={saveProg} setView={setView}/>}
+        {view==="programs"   && <ProgramBrowser activeProg={activeProg} saveProg={saveProg} setView={setView} unit={unit}/>}
         {view==="log"        && <WorkoutLogger activeProg={activeProg} saveSession={saveSession} setView={setView} customExercises={customExercises} saveCustomEx={saveCustomEx} sessions={sessions} loggerDraft={loggerDraft} saveDraft={saveDraft} clearDraft={clearDraft} unit={unit}/>}
         {view==="history"    && <History sessions={sessions} delSession={delSession} importSessions={importSessions} deletedSessions={deletedSessions} restoreSession={restoreSession} permDeleteSession={permDeleteSession} setEditSession={setEditSession} historyMode={historyMode} setHistoryMode={setHistoryMode} historyCalView={historyCalView} setHistoryCalView={setHistoryCalView} historyExp={historyExp} setHistoryExp={setHistoryExp} historyFlt={historyFlt} setHistoryFlt={setHistoryFlt} unit={unit}/>}
         {view==="nutrition"  && <Nutrition/>}
+        <AppFooter/>
       </main>
       <Toast toasts={toasts} removeToast={removeToast}/>
     </div>
@@ -3397,7 +16502,10 @@ function Dashboard({sessions,activeProg,setView,prs,customExercises,goToHistory,
             <span style={{fontSize:32}}>{prog.emoji}</span>
             <div>
               <div style={{color:"#f1f5f9",fontWeight:700,fontSize:17}}>{prog.name}</div>
-              <div style={{color:"#94a3b8",fontSize:13}}>{prog.days}x/week · {prog.weeks} weeks · {prog.level}</div>
+              {(()=>{const nW=progWeekCount(prog);const cw=currentProgWeek(prog,activeProg);const pw=prog.weekPlan?progWeek(prog,cw):null;return(<>
+                <div style={{color:"#94a3b8",fontSize:13}}>{prog.days}x/week · {nW?`Week ${cw} of ${nW}`:"Ongoing"} · {prog.level}</div>
+                {pw?.note&&<div style={{color:"#64748b",fontSize:12,marginTop:2}}>{pw.note}</div>}
+              </>);})()}
             </div>
           </div>
           <button onClick={()=>setView("log")} style={S.bp}>✏️ Log Next Workout</button>
@@ -3441,7 +16549,7 @@ function Dashboard({sessions,activeProg,setView,prs,customExercises,goToHistory,
   );
 }
 
-function ProgramBrowser({activeProg,saveProg,setView}){
+function ProgramBrowser({activeProg,saveProg,setView,unit}){
   const [catF,setCatF]=useState("all");
   const [daysF,setDaysF]=useState(0);
   const [exp,setExp]=useState(null);
@@ -3461,6 +16569,7 @@ function ProgramBrowser({activeProg,saveProg,setView}){
       bodyweight:"calisthenics",
       home:"home_gym",
       ppl:"ppl",
+      hyrox:"hyrox",
     };
     const gCats=goalMap[recGoal];
     const filtered=c.filter(p=>Array.isArray(gCats)?gCats.includes(p.cat):p.cat===gCats);
@@ -3489,7 +16598,7 @@ function ProgramBrowser({activeProg,saveProg,setView}){
             <div style={{marginBottom:16}}>
               <div style={S.lbl}>Primary goal?</div>
               <div style={{display:"flex",gap:8,marginTop:6,flexWrap:"wrap"}}>
-                {[{id:"strength",label:"🏋️ Strength"},{id:"muscle",label:"💪 Muscle"},{id:"ppl",label:"🔄 PPL"},{id:"athletic",label:"⚡ Athletic"},{id:"bodyweight",label:"🤸 Bodyweight"},{id:"home",label:"🏠 Home Gym"},{id:"tennis",label:"🎾 Tennis"}].map(g=>(
+                {[{id:"strength",label:"🏋️ Strength"},{id:"muscle",label:"💪 Muscle"},{id:"ppl",label:"🔄 PPL"},{id:"athletic",label:"⚡ Athletic"},{id:"bodyweight",label:"🤸 Bodyweight"},{id:"home",label:"🏠 Home Gym"},{id:"tennis",label:"🎾 Tennis"},{id:"hyrox",label:"🏃 Hyrox"}].map(g=>(
                   <button key={g.id} onClick={()=>setRecGoal(g.id)} style={{...S.chip,...(recGoal===g.id?S.chipA:{})}}>{g.label}</button>
                 ))}
               </div>
@@ -3543,7 +16652,7 @@ function ProgramBrowser({activeProg,saveProg,setView}){
                 <div style={{color:"#94a3b8",fontSize:13,marginTop:4}}>{prog.tagline}</div>
                 <div style={{display:"flex",gap:10,marginTop:6,flexWrap:"wrap"}}>
                   <span style={S.bdg}>📅 {prog.days}x/week</span>
-                  <span style={S.bdg}>⏱ {prog.weeks} weeks</span>
+                  <span style={S.bdg}>⏱ {prog.weeks?`${prog.weeks} weeks`:"Ongoing"}</span>
                   <span style={S.bdg}>🎯 {prog.level}</span>
                 </div>
               </div>
@@ -3551,7 +16660,7 @@ function ProgramBrowser({activeProg,saveProg,setView}){
             <button onClick={()=>setExp(isExp?null:prog.id)} style={{...S.exB,marginTop:12}}>
               {isExp?"▲ Hide Details":"▼ View Program Details"}
             </button>
-            {isExp&&<ProgDetail prog={prog} isActive={isActive} saveProg={saveProg} setView={setView} m={m}/>}
+            {isExp&&<ProgDetail prog={prog} isActive={isActive} activeProg={activeProg} saveProg={saveProg} setView={setView} m={m} unit={unit}/>}
           </div>
         );
       })}
@@ -3559,44 +16668,78 @@ function ProgramBrowser({activeProg,saveProg,setView}){
   );
 }
 
-function ProgDetail({prog,isActive,saveProg,setView,m}){
+function ProgDetail({prog,isActive,activeProg,saveProg,setView,m,unit}){
   const [wOpen,setWOpen]=useState(null);
+  const nW=progWeekCount(prog);
+  const curWk=isActive?currentProgWeek(prog,activeProg):1;
+  const [wk,setWk]=useState(curWk);
+  const pw=progWeek(prog,wk);
+  const names=weekWorkoutNames(prog,pw);
+  const linkSt={display:"inline-flex",alignItems:"center",gap:4,background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.12)",color:"#e2e8f0",padding:"7px 11px",borderRadius:8,fontSize:12,fontWeight:600,textDecoration:"none"};
+  const navBtn=(dis)=>({...S.bs,padding:"6px 14px",fontSize:15,opacity:dis?0.35:1,cursor:dis?"default":"pointer"});
+  const goWeek=(w)=>{setWk(Math.max(1,Math.min(nW,w)));setWOpen(null);};
+  const startProg=()=>{
+    const start=new Date();
+    if(prog.weekPlan&&wk>1) start.setDate(start.getDate()-(wk-1)*7);
+    saveProg({id:prog.id,startDate:start.toISOString()});
+  };
   return (
     <div style={{marginTop:16}}>
       <p style={{color:"#94a3b8",fontSize:14,lineHeight:1.6,marginBottom:12}}>{prog.desc}</p>
+      {(prog.url||prog.video)&&(
+        <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
+          {prog.video&&<a href={prog.video} target="_blank" rel="noopener noreferrer" style={{...linkSt,borderColor:"rgba(239,68,68,0.45)",color:"#fca5a5"}}>▶ Watch on YouTube</a>}
+          {prog.url&&<a href={prog.url} target="_blank" rel="noopener noreferrer" style={linkSt}>🔗 Original source ↗</a>}
+        </div>
+      )}
       <div style={{marginBottom:14}}>
         <div style={S.lbl}>Goals</div>
         <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:6}}>{prog.goals.map((g,i)=><span key={i} style={S.gc}>{g}</span>)}</div>
       </div>
-      <div style={{marginBottom:14}}>
-        <div style={S.lbl}>Weekly Schedule</div>
-        <div style={{display:"flex",gap:4,marginTop:8,flexWrap:"wrap"}}>
-          {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((day,i)=>{
-            const w=prog.sched[i]; const isR=w==="Rest";
-            return <div key={i} style={{flex:1,minWidth:38,padding:"6px 4px",borderRadius:6,textAlign:"center",background:isR?"rgba(255,255,255,0.04)":m.bg,border:`1px solid ${isR?"rgba(255,255,255,0.08)":m.color+"40"}`}}>
-              <div style={{fontSize:9,color:"#64748b",marginBottom:2}}>{day}</div>
-              <div style={{fontSize:8,color:isR?"#475569":m.color,fontWeight:600,lineHeight:1.3}}>{isR?"REST":w}</div>
-            </div>;
-          })}
+      {prog.cat==="hyrox"&&<HyroxStandards unit={unit}/>}
+      {prog.weekPlan&&(
+        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14}}>
+          <button disabled={wk<=1} onClick={()=>goWeek(wk-1)} style={navBtn(wk<=1)}>‹</button>
+          <div style={{flex:1,textAlign:"center"}}>
+            <div style={{color:"#f1f5f9",fontWeight:700,fontSize:14}}>Week {wk} of {nW}{isActive&&wk===curWk&&<span style={{color:m.color,fontSize:11,marginLeft:6}}>● this week</span>}</div>
+            {pw.note&&<div style={{color:"#64748b",fontSize:12,marginTop:2}}>{pw.note}</div>}
+          </div>
+          <button disabled={wk>=nW} onClick={()=>goWeek(wk+1)} style={navBtn(wk>=nW)}>›</button>
         </div>
-      </div>
+      )}
+      {pw.sched&&(
+        <div style={{marginBottom:14}}>
+          <div style={S.lbl}>{prog.weekPlan?`Week ${wk} Schedule`:"Weekly Schedule"}</div>
+          <div style={{display:"flex",gap:4,marginTop:8,flexWrap:"wrap"}}>
+            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((day,i)=>{
+              const w=pw.sched[i]||"Rest"; const isR=w==="Rest";
+              const label=String(w).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) · /,"");
+              return <div key={i} style={{flex:1,minWidth:38,padding:"6px 4px",borderRadius:6,textAlign:"center",background:isR?"rgba(255,255,255,0.04)":m.bg,border:`1px solid ${isR?"rgba(255,255,255,0.08)":m.color+"40"}`}}>
+                <div style={{fontSize:9,color:"#64748b",marginBottom:2}}>{day}</div>
+                <div style={{fontSize:8,color:isR?"#475569":m.color,fontWeight:600,lineHeight:1.3}}>{isR?"REST":label}</div>
+              </div>;
+            })}
+          </div>
+        </div>
+      )}
       <div style={{marginBottom:14}}>
-        <div style={S.lbl}>Workouts ({Object.keys(prog.workouts).length})</div>
-        {Object.entries(prog.workouts).map(([wn,w])=>(
+        <div style={S.lbl}>Workouts ({names.length})</div>
+        {names.map(wn=>{const w=pw.workouts[wn];return(
           <div key={wn} style={{marginTop:8,background:"rgba(255,255,255,0.03)",borderRadius:8,border:"1px solid rgba(255,255,255,0.07)"}}>
-            <button onClick={()=>setWOpen(wOpen===wn?null:wn)} style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 12px",background:"transparent",border:"none",cursor:"pointer"}}>
+            <button onClick={()=>setWOpen(wOpen===wn?null:wn)} style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,padding:"10px 12px",background:"transparent",border:"none",cursor:"pointer",textAlign:"left"}}>
               <span style={{color:"#e2e8f0",fontWeight:600,fontSize:13}}>{wn}</span>
-              <span style={{color:"#64748b",fontSize:11}}>{w.focus} {wOpen===wn?"▲":"▼"}</span>
+              <span style={{color:"#64748b",fontSize:11,textAlign:"right"}}>{w.focus} {wOpen===wn?"▲":"▼"}</span>
             </button>
             {wOpen===wn&&(
               <div style={{padding:"0 12px 12px"}}>
+                {w.note&&<div style={{color:"#94a3b8",fontSize:12,lineHeight:1.5,padding:"0 0 8px"}}>📝 {w.note}</div>}
                 {w.exs.map((ex,i)=>(
                   <div key={i} style={{display:"flex",gap:10,padding:"6px 0",borderTop:"1px solid rgba(255,255,255,0.04)",alignItems:"flex-start"}}>
                     <span style={{color:m.color,fontWeight:700,minWidth:18,fontSize:12,paddingTop:1}}>{i+1}.</span>
                     <div style={{flex:1}}>
                       <div style={{color:"#e2e8f0",fontSize:13,fontWeight:500}}>{getN(ex.id)}</div>
                       <div style={{display:"flex",gap:6,marginTop:3,flexWrap:"wrap",alignItems:"center"}}>
-                        {ex.sets&&<span style={{color:"#64748b",fontSize:11}}>{ex.sets} sets</span>}
+                        {ex.sets&&<span style={{color:"#64748b",fontSize:11}}>{ex.sets} {String(ex.sets)==="1"?"set":"sets"}</span>}
                         {ex.reps&&<span style={{color:"#64748b",fontSize:11}}>× {ex.reps}</span>}
                         {ex.rir&&<span style={{background:"rgba(245,158,11,0.15)",color:"#f59e0b",fontSize:11,fontWeight:700,padding:"1px 6px",borderRadius:4}}>RIR {ex.rir}</span>}
                         {ex.rpe&&<span style={{color:"#475569",fontSize:10}}>RPE {ex.rpe}</span>}
@@ -3609,11 +16752,16 @@ function ProgDetail({prog,isActive,saveProg,setView,m}){
               </div>
             )}
           </div>
-        ))}
+        );})}
+      </div>
+      <div style={{marginBottom:16,display:"grid",gap:10}}>
+        {prog.progression&&<div><div style={S.lbl}>Progression</div><div style={{color:"#94a3b8",fontSize:13,lineHeight:1.55,marginTop:4}}>{prog.progression}</div></div>}
+        {prog.equipment&&<div><div style={S.lbl}>Equipment</div><div style={{color:"#94a3b8",fontSize:13,lineHeight:1.55,marginTop:4}}>{prog.equipment}</div></div>}
+        {prog.source&&<div><div style={S.lbl}>Source</div><div style={{color:"#94a3b8",fontSize:13,lineHeight:1.55,marginTop:4}}>{prog.source}{prog.url&&<>{" · "}<a href={prog.url} target="_blank" rel="noopener noreferrer" style={{color:"#f59e0b"}}>open ↗</a></>}</div></div>}
       </div>
       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
         {!isActive
-          ?<button onClick={()=>saveProg({id:prog.id,startDate:new Date().toISOString()})} style={S.bp}>▶ Start Program</button>
+          ?<button onClick={startProg} style={S.bp}>{prog.weekPlan&&wk>1?`▶ Start at Week ${wk}`:"▶ Start Program"}</button>
           :<button onClick={()=>saveProg(null)} style={S.bd}>Stop Program</button>
         }
         <button onClick={()=>setView("log")} style={S.bs}>Log a Session</button>
@@ -3622,10 +16770,10 @@ function ProgDetail({prog,isActive,saveProg,setView,m}){
   );
 }
 
-
 // ── WORKOUT LOGGER (enhanced: custom ex save, overload suggestions, edit mode, notes) ──
 function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCustomEx,sessions,editMode=false,editData=null,loggerDraft,saveDraft,clearDraft,unit}){
   const allEx=[...customExercises.map(e=>({...e,isCustom:true})),...ALL_EX];
+  const prog=activeProg?PROGRAMS.find(p=>p.id===activeProg.id):null;
 
   // Option A: check if a recoverable draft exists (from a previous session close)
   // A draft is "recoverable" if it has exercises and was saved >60s ago (not just a live session)
@@ -3638,16 +16786,29 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
     return editMode?"active":null;
   });
   const [selW,setSelW]=useState(()=>(!editMode&&loggerDraft?.selW&&!recoverableDraft)?loggerDraft.selW:(editData?.workoutName||null));
+  const [selWeek,setSelWeek]=useState(()=>{
+    if(!editMode&&loggerDraft?.selWeek&&!recoverableDraft) return loggerDraft.selWeek;
+    if(editData?.progWeek) return editData.progWeek;
+    return prog?currentProgWeek(prog,activeProg):1;
+  });
+  const [hxDiv,setHxDivState]=useState(()=>getHxDiv());
+  const pickHxDiv=(d)=>{setHxDivState(d);setHxDiv(d);};
   const [exercises,setExercises]=useState(()=>{
     // Option C: restore from live draft
     if(!editMode && loggerDraft?.exercises?.length>0 && !recoverableDraft) return loggerDraft.exercises;
     if(editData?.exercises){
-      return editData.exercises.map(ex=>({
-        uid:Date.now()+Math.random(),
-        name:ex.name, notes:ex.notes||"",
-        tSets:String(ex.sets?.length||3),tReps:ex.tReps||"8-12",tRpe:ex.tRpe||"8",tRir:ex.tRir||"2",tRest:ex.tRest||"90 sec",
-        sets:(ex.sets?.length?ex.sets:[{w:"",r:"",rpe:"",rir:"",done:false}])
-      }));
+      return editData.exercises.map(ex=>{
+        const lib=getEx(ex.id)||EX_BY_NAME[(ex.name||"").toLowerCase()]||null;
+        const xm=TRACKS.includes(ex.mode)?ex.mode:modeFromSets(ex.sets);
+        const str=xm==="strength";
+        return {
+          uid:Date.now()+Math.random(),
+          id:ex.id||lib?.id, name:ex.name, notes:ex.notes||"", mode:xm,
+          load:ex.load!=null?!!ex.load:((ex.sets||[]).some(st=>st.w)||exLoad(lib)), tDist:ex.tDist||"",
+          tSets:String(ex.sets?.length||3),tReps:ex.tReps||(str?"8-12":""),tRpe:ex.tRpe||(str?"8":""),tRir:ex.tRir||(str?"2":""),tRest:ex.tRest||(str?"90 sec":""),
+          sets:(ex.sets?.length?ex.sets.map(st=>fromStoredSet(st,unit)):[blankSet()])
+        };
+      });
     }
     return [];
   });
@@ -3671,8 +16832,6 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
   const origExName=useRef(null);                         // original name before edit
   const timerRef=useRef(null);
 
-  const prog=activeProg?PROGRAMS.find(p=>p.id===activeProg.id):null;
-  const ALL_CATS=["chest","back","shoulders","legs","glutes","arms","core","athletic","calisthenics"];
 
   const startTimer=(s)=>{
     if(timerRef.current) clearInterval(timerRef.current);
@@ -3689,9 +16848,9 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
     if(editMode||saved) return; // don't draft during edit mode or after save
     // Don't save a blank draft (causes blank screen on discard)
     if(!mode && !exercises.length && !name) { return; }
-    const draft={mode,selW,name,sessionNotes,exercises,savedAt:Date.now()};
+    const draft={mode,selW,selWeek,name,sessionNotes,exercises,savedAt:Date.now()};
     saveDraft(draft);
-  },[mode,selW,name,sessionNotes,exercises]); // eslint-disable-line
+  },[mode,selW,selWeek,name,sessionNotes,exercises]); // eslint-disable-line
 
   // Option B: warn before tab/browser close if session has content
   useEffect(()=>{
@@ -3705,23 +16864,15 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
 
   const loadWorkout=(wn)=>{
     if(!prog) return;
-    const w=prog.workouts[wn];
-    setSelW(wn); setName(`${prog.name} – ${wn}`);
-    setExercises(w.exs.map(ex=>({
-      uid:Date.now()+Math.random(),
-      name:getN(ex.id),
-      tSets:String(ex.sets),tReps:ex.reps,tRpe:ex.rpe,tRir:ex.rir||"",tRest:ex.rest,notes:ex.notes||"",
-      sets:Array.from({length:parseInt(String(ex.sets))||3},()=>({w:"",r:"",rpe:"",rir:"",done:false}))
-    })));
+    const pw=progWeek(prog,selWeek);
+    const w=pw.workouts[wn]; if(!w) return;
+    setSelW(wn); setName(prog.weekPlan?`${prog.name} – Week ${pw.week} – ${wn}`:`${prog.name} – ${wn}`);
+    setExercises(w.exs.map(progLogEx));
     setMode("active");
   };
 
   const addEx=(ex)=>{
-    setExercises(p=>[...p,{
-      uid:Date.now()+Math.random(),name:ex.name,
-      tSets:"3",tReps:"8-12",tRpe:"8",tRir:"2",tRest:"90 sec",notes:"",
-      sets:[{w:"",r:"",rpe:"",rir:"",done:false}]
-    }]);
+    setExercises(p=>[...p,newLogEx(ex)]);
   };
 
   const addCustomEx=()=>{
@@ -3730,11 +16881,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
       // Save to library
       const newEx={id:"custom_"+Date.now(),name:customName.trim(),cat:customCat,equipment:"",pattern:"",isCustom:true};
       saveCustomEx(newEx);
-      setExercises(p=>[...p,{
-        uid:Date.now()+Math.random(),name:customName.trim(),
-        tSets:"3",tReps:"8-12",tRpe:"8",tRir:"2",tRest:"90 sec",notes:"",
-        sets:[{w:"",r:"",rpe:"",rir:"",done:false}]
-      }]);
+      setExercises(p=>[...p,newLogEx(newEx)]);
       setCustomName(""); setShowCustomCatPicker(false);
     } else {
       setCustomCat(selCat);
@@ -3742,10 +16889,25 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
     }
   };
 
-  const upSet=(ei,si,f,v)=>setExercises(p=>p.map((ex,i)=>i!==ei?ex:{...ex,sets:ex.sets.map((s,j)=>j!==si?s:{...s,[f]:v})}));
-  const addSet=(ei)=>setExercises(p=>p.map((ex,i)=>i!==ei?ex:{...ex,sets:[...ex.sets,{w:"",r:"",rpe:"",rir:"",done:false}]}));
+  const upSet=(ei,si,f,v)=>setExercises(p=>p.map((ex,i)=>i!==ei?ex:{...ex,sets:ex.sets.map((s,j)=>j!==si?s:(f==="w"?{...s,w:v,wIn:v,uIn:unit,wu:unit}:{...s,[f]:v}))}));
+  const addSet=(ei)=>setExercises(p=>p.map((ex,i)=>i!==ei?ex:{...ex,sets:[...ex.sets,blankSet()]}));
   const remSet=(ei,si)=>setExercises(p=>p.map((ex,i)=>i!==ei?ex:{...ex,sets:ex.sets.filter((_,j)=>j!==si)}));
   const remEx=(ei)=>setExercises(p=>p.filter((_,i)=>i!==ei));
+  // v4.9: what to log (weight × reps / distance + time / reps + time / time) and optional load
+  const cycleMode=(ei)=>setExercises(p=>p.map((x,i)=>i!==ei?x:{...x,mode:TRACKS[(TRACKS.indexOf(x.mode||"strength")+1)%TRACKS.length]}));
+  const toggleLoad=(ei)=>setExercises(p=>p.map((x,i)=>i!==ei?x:{...x,load:!x.load}));
+  // v4.9.1: weight boxes always show the current unit (lb/kg toggle mid-session, drafts restored after a toggle)
+  useEffect(()=>{
+    if(exercises.some(ex=>ex.sets?.some(st=>st&&st.w!==""&&st.w!=null&&st.wu!==unit)))
+      setExercises(p=>p.map(ex=>({...ex,sets:ex.sets.map(st=>setInUnit(st,unit))})));
+  },[unit,exercises]);
+  // after a rename, keep the library link only if the name still matches a library exercise
+  const relinkEx=(ei)=>setExercises(p=>p.map((x,i)=>{
+    if(i!==ei) return x;
+    const lib=getEx(x.id); if(lib&&lib.name===x.name) return x;
+    const m=EX_BY_NAME[(x.name||"").trim().toLowerCase()];
+    return {...x,id:m?m.id:(x.id&&String(x.id).startsWith("custom_")?x.id:undefined)};
+  }));
 
   const handleSave=async()=>{
     const session={
@@ -3753,20 +16915,70 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
       date:editData?.date||new Date().toISOString(),
       name:name||"Workout "+new Date().toLocaleDateString(),
       notes:sessionNotes,
-      progId:activeProg?.id||null, workoutName:selW,
-      exercises:exercises.map(ex=>({name:ex.name,notes:ex.notes,tReps:ex.tReps,tRpe:ex.tRpe,tRir:ex.tRir,sets:ex.sets.filter(s=>s.w||s.r)}))
+      progId:editMode?(editData?.progId??null):(activeProg?.id||null), workoutName:selW,
+      ...(editMode?(editData?.progWeek?{progWeek:editData.progWeek}:{}):(selW&&prog?{progWeek:selWeek}:{})),
+      exercises:exercises.map(ex=>{
+        const xm=ex.mode||"strength";
+        return {
+          ...(ex.id?{id:ex.id}:{}), name:ex.name, ...(xm!=="strength"?{mode:xm}:{}), ...(xm!=="strength"&&ex.load?{load:true}:{}),
+          notes:ex.notes,tReps:ex.tReps,tRpe:ex.tRpe,tRir:ex.tRir, ...(ex.tDist?{tDist:ex.tDist}:{}),
+          sets:ex.sets.map(st=>finalizeSet(st,ex,unit)).filter(st=>st.w||st.r||st.d||st.t)
+        };
+      })
     };
     await saveSession(session);
-    await clearDraft(); // Option A: clear draft on successful save
+    if(clearDraft) await clearDraft(); // Option A: clear draft on successful save
     setSaved(true);
     setTimeout(()=>setView("history"),1200);
   };
 
   const catExs=query
-    ?allEx.filter(e=>e.name.toLowerCase().includes(query.toLowerCase())).slice(0,14)
-    :allEx.filter(e=>e.cat===selCat);
+    ?allEx.filter(e=>e.name.toLowerCase().includes(query.toLowerCase())).slice(0,30)
+    :allEx.filter(e=>selCat==="hyrox"?(e.cat==="hyrox"||e.hx):e.cat===selCat);
 
-  const ALL_CATS_DISPLAY=["chest","back","shoulders","legs","glutes","arms","core","athletic","calisthenics"];
+  const ALL_CATS_DISPLAY=EX_CATS;
+
+  // v4.9: set rows per logging mode
+  const setInpS=(st)=>({...S.sinp,...(st.done?S.sinpD:{})});
+  const colLbl={color:"#64748b",fontSize:9,marginBottom:2,textAlign:"center"};
+  const renderSetRow=(ex,ei,st,si)=>{
+    const xm=ex.mode||"strength";
+    const setLbl=<div style={{color:"#475569",fontSize:11,minWidth:32,textAlign:"center"}}>Set {si+1}</div>;
+    const doneBtn=<button onClick={()=>upSet(ei,si,"done",!st.done)} style={{...S.doneB,...(st.done?S.doneBA:{}),width:34,flexShrink:0,WebkitTapHighlightColor:"transparent"}}>✓</button>;
+    if(xm==="strength") return(
+      <div key={si} style={{display:"grid",gridTemplateColumns:"auto 1fr 1fr 1fr 1fr auto",gap:6,alignItems:"center",marginBottom:6}}>
+        {setLbl}
+        <div><div style={colLbl}>{wLabel(unit)}</div>
+          <input value={st.w??""} onChange={e=>upSet(ei,si,"w",e.target.value)} type="number" style={setInpS(st)} placeholder="—"/></div>
+        <div><div style={colLbl}>reps</div>
+          <input value={st.r??""} onChange={e=>upSet(ei,si,"r",e.target.value)} type="number" style={setInpS(st)} placeholder="—"/></div>
+        <div><div style={colLbl}>RIR</div>
+          <input value={st.rir??""} onChange={e=>upSet(ei,si,"rir",e.target.value)} type="number" style={setInpS(st)} placeholder="—"/></div>
+        <div><div style={colLbl}>RPE</div>
+          <input value={st.rpe??""} onChange={e=>upSet(ei,si,"rpe",e.target.value)} type="number" style={setInpS(st)} placeholder="—"/></div>
+        {doneBtn}
+      </div>
+    );
+    const cols=[];
+    if(ex.load) cols.push(<div key="w"><div style={colLbl}>{wLabel(unit)}</div>
+      <input value={st.w??""} onChange={e=>upSet(ei,si,"w",e.target.value)} type="number" inputMode="decimal" style={setInpS(st)} placeholder="—"/></div>);
+    if(xm==="dist") cols.push(<div key="d"><div style={colLbl}>metres</div>
+      <input value={st.d??""} onChange={e=>upSet(ei,si,"d",e.target.value)} type="number" inputMode="decimal" style={setInpS(st)} placeholder={ex.tDist?String(ex.tDist):"—"}/></div>);
+    if(xm==="reps_time") cols.push(<div key="r"><div style={colLbl}>reps</div>
+      <input value={st.r??""} onChange={e=>upSet(ei,si,"r",e.target.value)} type="number" inputMode="numeric" style={setInpS(st)} placeholder="—"/></div>);
+    cols.push(<div key="t"><div style={colLbl}>time</div>
+      <input value={st.t??""} onChange={e=>upSet(ei,si,"t",e.target.value)} onBlur={e=>{const v=normDur(e.target.value);if(v!==(st.t??""))upSet(ei,si,"t",v);}}
+        type="text" inputMode="numeric" autoComplete="off" style={setInpS(st)} placeholder={ex.tTime?fmtDur(ex.tTime):"m:ss"}/></div>);
+    const pace=xm==="dist"?paceStr(st.d||ex.tDist,st.t,ex.name):"";
+    return(
+      <div key={si} style={{marginBottom:6}}>
+        <div style={{display:"grid",gridTemplateColumns:`auto ${cols.map(()=>"1fr").join(" ")} auto`,gap:6,alignItems:"center"}}>
+          {setLbl}{cols}{doneBtn}
+        </div>
+        {pace&&<div style={{color:"#64748b",fontSize:10,textAlign:"right",marginTop:2,paddingRight:42}}>{pace}</div>}
+      </div>
+    );
+  };
 
   if(saved) return (
     <div style={{...S.pg,textAlign:"center",paddingTop:80}}>
@@ -3791,6 +17003,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
             <button onClick={()=>{
               setMode(loggerDraft.mode||"active");
               setSelW(loggerDraft.selW||null);
+              if(loggerDraft.selWeek) setSelWeek(loggerDraft.selWeek);
               setName(loggerDraft.name||"");
               setSessionNotes(loggerDraft.sessionNotes||"");
               setExercises(loggerDraft.exercises||[]);
@@ -3813,7 +17026,12 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
               <button onClick={()=>setPrevSetsModal(null)} style={{background:"transparent",border:"none",color:"#475569",fontSize:20,cursor:"pointer",lineHeight:1,padding:"0 4px"}}>×</button>
             </div>
             <div style={{color:"#4ade80",fontSize:11,fontWeight:700,marginBottom:8}}>📈 Previous session sets</div>
-            {prevSetsModal.sets.map((st,i)=>(
+            {(prevSetsModal.mode&&prevSetsModal.mode!=="strength")?prevSetsModal.sets.map((st,i)=>(
+              <div key={i} style={{display:"flex",gap:10,alignItems:"center",padding:"7px 0",borderTop:i>0?"1px solid rgba(255,255,255,0.05)":"none"}}>
+                <div style={{color:"#475569",fontSize:11,minWidth:36}}>Set {i+1}</div>
+                <div style={{color:st.done?"#4ade80":"#e2e8f0",fontWeight:600,fontSize:13}}>{fmtSet(st,unit,prevSetsModal.exName)||"—"}</div>
+              </div>
+            )):prevSetsModal.sets.map((st,i)=>(
               <div key={i} style={{display:"grid",gridTemplateColumns:"auto 1fr 1fr 1fr 1fr",gap:8,alignItems:"center",padding:"7px 0",borderTop:i>0?"1px solid rgba(255,255,255,0.05)":"none"}}>
                 <div style={{color:"#475569",fontSize:11,minWidth:36}}>Set {i+1}</div>
                 <div style={{textAlign:"center"}}>
@@ -3850,13 +17068,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
               </div>
               <button onClick={()=>setInstrModal(null)} style={{background:"transparent",border:"none",color:"#475569",fontSize:22,cursor:"pointer",lineHeight:1,padding:"0 4px",WebkitTapHighlightColor:"transparent"}}>×</button>
             </div>
-            <div style={{color:"#f59e0b",fontSize:11,fontWeight:700,marginBottom:10,letterSpacing:1}}>HOW TO PERFORM</div>
-            {instrModal.instructions.map((step,i)=>(
-              <div key={i} style={{display:"flex",gap:12,marginBottom:12,alignItems:"flex-start"}}>
-                <div style={{background:"rgba(245,158,11,0.15)",border:"1px solid rgba(245,158,11,0.3)",color:"#f59e0b",borderRadius:"50%",width:22,height:22,fontSize:11,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:1}}>{i+1}</div>
-                <div style={{color:"#cbd5e1",fontSize:13,lineHeight:1.5}}>{step}</div>
-              </div>
-            ))}
+            <GuideBody g={instrModal}/>
             <button onClick={()=>setInstrModal(null)} style={{...S.bs,width:"100%",marginTop:6}}>Close</button>
           </div>
         </div>
@@ -3905,19 +17117,37 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
         </div>
       )}
 
-      {mode==="prog_select"&&prog&&(
+      {mode==="prog_select"&&prog&&(()=>{
+        const nW=progWeekCount(prog); const pw=progWeek(prog,selWeek); const wNames=weekWorkoutNames(prog,pw);
+        return(
         <div style={S.card}>
           <h2 style={S.cT}>Select Workout</h2>
+          {prog.weekPlan?(
+            <div style={{display:"flex",alignItems:"center",gap:8,marginTop:12}}>
+              <button disabled={selWeek<=1} onClick={()=>setSelWeek(w=>Math.max(1,w-1))} style={{...S.bs,padding:"6px 14px",fontSize:15,opacity:selWeek<=1?0.35:1}}>‹</button>
+              <div style={{flex:1,textAlign:"center"}}>
+                <div style={{color:"#f1f5f9",fontWeight:700,fontSize:14}}>Week {selWeek} of {nW}</div>
+                {pw.note&&<div style={{color:"#64748b",fontSize:11,marginTop:2}}>{pw.note}</div>}
+              </div>
+              <button disabled={selWeek>=nW} onClick={()=>setSelWeek(w=>Math.min(nW,w+1))} style={{...S.bs,padding:"6px 14px",fontSize:15,opacity:selWeek>=nW?0.35:1}}>›</button>
+            </div>
+          ):(nW?<div style={{color:"#64748b",fontSize:12,marginTop:6}}>Week {currentProgWeek(prog,activeProg)} of {nW}</div>:null)}
+          {prog.video&&<a href={prog.video} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:12,color:"#fca5a5",fontSize:13,fontWeight:600,textDecoration:"none",border:"1px solid rgba(239,68,68,0.45)",borderRadius:8,padding:"7px 12px"}}>▶ Follow along on YouTube</a>}
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}>
-            {Object.keys(prog.workouts).map(wn=>(
+            {wNames.map(wn=>(
               <button key={wn} onClick={()=>loadWorkout(wn)} style={{...S.chip,padding:"10px 14px"}}>{wn}</button>
             ))}
           </div>
           <button onClick={()=>setMode(null)} style={{...S.bs,marginTop:12}}>← Back</button>
-        </div>
-      )}
+        </div>);
+      })()}
 
       {(mode==="active"||editMode)&&<>
+        {!editMode&&prog&&selW&&(()=>{const w=progWeek(prog,selWeek).workouts?.[selW];if(!w?.note&&!prog.video)return null;return(
+          <div style={{...S.card,background:"rgba(245,158,11,0.05)",borderColor:"rgba(245,158,11,0.2)"}}>
+            {w?.note&&<div style={{color:"#cbd5e1",fontSize:13,lineHeight:1.5}}>📝 {w.note}</div>}
+            {prog.video&&<a href={prog.video} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:w?.note?10:0,color:"#fca5a5",fontSize:13,fontWeight:600,textDecoration:"none"}}>▶ Follow along on YouTube ↗</a>}
+          </div>);})()}
         <div style={S.card}>
           <div style={S.lbl}>Session Name</div>
           <input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Upper A – Week 2" style={{...S.inp,marginTop:6}}/>
@@ -3937,7 +17167,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
           )}
           <div style={{maxHeight:180,overflowY:"auto"}}>
             {catExs.map((ex,idx)=>{
-              const instr=EX_INSTRUCTIONS[ex.id];
+              const instr=hasGuide(ex.id);
               return(
                 <div key={ex.id||idx} style={{display:"flex",alignItems:"center",gap:4,marginBottom:2}}>
                   <button onClick={()=>addEx(ex)} style={{flex:1,textAlign:"left",padding:"8px 10px",background:"transparent",border:"none",cursor:"pointer",color:"#e2e8f0",borderRadius:6,fontSize:13,WebkitTapHighlightColor:"transparent"}}>
@@ -3945,7 +17175,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                     {ex.isCustom&&<span style={{marginLeft:6,background:"rgba(139,92,246,0.2)",color:"#a78bfa",fontSize:9,fontWeight:700,padding:"1px 5px",borderRadius:4,verticalAlign:"middle"}}>CUSTOM</span>}
                     <span style={{color:"#475569",fontSize:11}}> ({ex.cat})</span>
                   </button>
-                  {instr&&<button onClick={e=>{e.stopPropagation();setInstrModal({name:ex.name,level:instr.level,instructions:instr.instructions});}} title="How to do this exercise" style={{background:"transparent",border:"1px solid rgba(100,116,139,0.3)",color:"#64748b",borderRadius:"50%",width:22,height:22,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,WebkitTapHighlightColor:"transparent",outline:"none",fontWeight:700}}>ⓘ</button>}
+                  {instr&&<button onClick={e=>{e.stopPropagation();setInstrModal({name:ex.name,...exGuide(ex.id)});}} title="How to do this exercise" style={{background:"transparent",border:"1px solid rgba(100,116,139,0.3)",color:"#64748b",borderRadius:"50%",width:22,height:22,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,WebkitTapHighlightColor:"transparent",outline:"none",fontWeight:700}}>ⓘ</button>}
                 </div>
               );
             })}
@@ -3977,8 +17207,10 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
         </div>
 
         {exercises.map((ex,ei)=>{
-          const lastPerf=getLastExData(ex.name,sessions);
-          const showSuggestion=lastPerf&&!dismissedSuggestions.has(ex.uid);
+          const xm=ex.mode||"strength";
+          const lastPerf=xm==="strength"?getLastExData(ex.name,sessions):null;
+          const lastAny=xm!=="strength"?getLastPerf(ex.name,sessions):null;
+          const showSuggestion=(lastPerf||lastAny)&&!dismissedSuggestions.has(ex.uid);
           const suggestedW=lastPerf?nextWeight(lastPerf.w,ex.name):null;
           return(
             <div key={ex.uid} style={S.card}>
@@ -3999,12 +17231,13 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                           } else {
                             setEditingExName(null);
                             setExNameError(false);
+                            relinkEx(ei);
                           }
                         }}
                         onKeyDown={e=>{
                           if(e.key==="Enter"){
                             if(!ex.name.trim()){ setExNameError(true); return; }
-                            setEditingExName(null); setExNameError(false);
+                            setEditingExName(null); setExNameError(false); relinkEx(ei);
                           }
                           if(e.key==="Escape"){
                             setExercises(p=>p.map((x,i)=>i!==ei?x:{...x,name:origExName.current}));
@@ -4024,32 +17257,32 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                       <button onClick={()=>{origExName.current=ex.name;setEditingExName(ex.uid);setExNameError(false);}}
                         title="Rename exercise"
                         style={{background:"transparent",border:"none",color:"#475569",cursor:"pointer",fontSize:12,padding:"2px 4px",lineHeight:1,WebkitTapHighlightColor:"transparent",flexShrink:0}}>✏️</button>
-                      {(()=>{const instr=EX_INSTRUCTIONS[ex.id];return instr?(
+                      {(()=>{const instr=hasGuide(ex.id);return instr?(
                         <button onClick={()=>setExpandedInstr(prev=>{const n=new Set(prev);n.has(ex.uid)?n.delete(ex.uid):n.add(ex.uid);return n;})}
                           style={{background:"transparent",border:"none",color:"#475569",cursor:"pointer",fontSize:10,padding:"1px 4px",WebkitTapHighlightColor:"transparent",textDecoration:"underline"}}>
                           {expandedInstr.has(ex.uid)?"hide how-to":"how to ▾"}
                         </button>
                       ):null;})()}
+                      <button onClick={()=>cycleMode(ei)} title="Change what you log: weight × reps, distance + time, reps + time, or time"
+                        style={{background:"transparent",border:`1px solid ${TRACK_COLOR[xm]}66`,color:TRACK_COLOR[xm],borderRadius:10,padding:"1px 8px",fontSize:10,fontWeight:700,cursor:"pointer",outline:"none",WebkitTapHighlightColor:"transparent",flexShrink:0}}>{TRACK_LABEL[xm]} ⇄</button>
+                      {xm!=="strength"&&<button onClick={()=>toggleLoad(ei)} title="Log a weight for this exercise"
+                        style={{background:ex.load?"rgba(245,158,11,0.12)":"transparent",border:`1px solid ${ex.load?"rgba(245,158,11,0.5)":"rgba(255,255,255,0.15)"}`,color:ex.load?"#f59e0b":"#64748b",borderRadius:10,padding:"1px 8px",fontSize:10,fontWeight:700,cursor:"pointer",outline:"none",WebkitTapHighlightColor:"transparent",flexShrink:0}}>{ex.load?"weight ✓":"+ weight"}</button>}
                     </div>
                   )}
                   {/* Change 7B: inline instruction expand */}
-                  {expandedInstr.has(ex.uid)&&(()=>{const instr=EX_INSTRUCTIONS[ex.id];return instr?(
+                  {expandedInstr.has(ex.uid)&&(()=>{const g=exGuide(ex.id);return g?(
                     <div style={{background:"rgba(245,158,11,0.04)",border:"1px solid rgba(245,158,11,0.15)",borderRadius:8,padding:"10px 12px",marginTop:6}}>
-                      {instr.level&&<div style={{color:"#64748b",fontSize:10,marginBottom:6,textTransform:"capitalize",fontWeight:600}}>{instr.level}</div>}
-                      {instr.instructions.map((step,i)=>(
-                        <div key={i} style={{display:"flex",gap:8,marginBottom:6,alignItems:"flex-start"}}>
-                          <div style={{color:"#f59e0b",fontSize:10,fontWeight:700,flexShrink:0,marginTop:2}}>{i+1}.</div>
-                          <div style={{color:"#94a3b8",fontSize:11,lineHeight:1.5}}>{step}</div>
-                        </div>
-                      ))}
+                      <GuideBody g={g} compact/>
                     </div>
                   ):null;})()}
+                  {(ex.tSets||ex.tReps)&&(
                   <div style={{color:"#64748b",fontSize:12,marginTop:3}}>
-                    Target: {ex.tSets} sets × {ex.tReps}
+                    Target: {ex.tSets?`${ex.tSets} set${String(ex.tSets)==="1"?"":"s"}`:""}{ex.tSets&&ex.tReps?" × ":""}{ex.tReps||""}
                     {ex.tRir&&<span style={{color:"#f59e0b",fontWeight:600}}> · RIR {ex.tRir}</span>}
-                    <span style={{color:"#475569"}}> (RPE {ex.tRpe})</span>
-                    {" · "}{ex.tRest} rest
-                  </div>
+                    {ex.tRpe&&<span style={{color:"#475569"}}> (RPE {ex.tRpe})</span>}
+                    {ex.tRest&&<>{" · "}{ex.tRest} rest</>}
+                  </div>)}
+                  {HX_BY_EX[ex.id]!=null&&<HxHint st={HX_STATIONS[HX_BY_EX[ex.id]]} div={hxDiv} setDiv={pickHxDiv} unit={unit}/>}
                 </div>
                 <button onClick={()=>setConfirmRemoveEx(ex.uid)} style={{background:"transparent",border:"1px solid rgba(239,68,68,0.2)",color:"rgba(239,68,68,0.5)",borderRadius:6,padding:"4px 8px",cursor:"pointer",fontSize:12,WebkitTapHighlightColor:"transparent",flexShrink:0}}>✕</button>
               </div>
@@ -4071,10 +17304,14 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                     <div style={{flex:1}}>
                       <span style={{color:"#4ade80",fontSize:11,fontWeight:700}}>📈 Last: </span>
-                      <span style={{color:"#94a3b8",fontSize:11}}>{dispW(lastPerf.w,unit)}{wLabel(unit)} × {lastPerf.r} · </span>
-                      <span style={{color:"#4ade80",fontSize:11,fontWeight:700}}>Try {dispW(suggestedW,unit)}{wLabel(unit)} today</span>
+                      {lastPerf?(<>
+                        <span style={{color:"#94a3b8",fontSize:11}}>{dispW(lastPerf.w,unit)}{wLabel(unit)} × {lastPerf.r} · </span>
+                        <span style={{color:"#4ade80",fontSize:11,fontWeight:700}}>Try {dispW(suggestedW,unit)}{wLabel(unit)} today</span>
+                      </>):(
+                        <span style={{color:"#94a3b8",fontSize:11}}>{lastAny.sets.slice(0,3).map(st=>fmtSet(st,unit,ex.name)).join("  ·  ")}{lastAny.sets.length>3?`  · +${lastAny.sets.length-3} more`:""}</span>
+                      )}
                       <button onClick={()=>{
-                        const prev=getPrevSets(ex.name,sessions);
+                        const prev=lastPerf?getPrevSets(ex.name,sessions):lastAny;
                         if(prev) setPrevSetsModal(prev);
                       }} style={{background:"transparent",border:"none",color:"#4ade80",cursor:"pointer",fontSize:10,marginLeft:6,padding:"0 4px",WebkitTapHighlightColor:"transparent",textDecoration:"underline"}}>see all sets</button>
                     </div>
@@ -4084,20 +17321,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                 </div>
               )}
 
-              {ex.sets.map((st,si)=>(
-                <div key={si} style={{display:"grid",gridTemplateColumns:"auto 1fr 1fr 1fr 1fr auto",gap:6,alignItems:"center",marginBottom:6}}>
-                  <div style={{color:"#475569",fontSize:11,minWidth:32,textAlign:"center"}}>Set {si+1}</div>
-                  <div><div style={{color:"#64748b",fontSize:9,marginBottom:2,textAlign:"center"}}>{wLabel(unit)}</div>
-                    <input value={st.w} onChange={e=>upSet(ei,si,"w",e.target.value)} type="number" style={{...S.sinp,...(st.done?S.sinpD:{})}} placeholder="—"/></div>
-                  <div><div style={{color:"#64748b",fontSize:9,marginBottom:2,textAlign:"center"}}>reps</div>
-                    <input value={st.r} onChange={e=>upSet(ei,si,"r",e.target.value)} type="number" style={{...S.sinp,...(st.done?S.sinpD:{})}} placeholder="—"/></div>
-                  <div><div style={{color:"#64748b",fontSize:9,marginBottom:2,textAlign:"center"}}>RIR</div>
-                    <input value={st.rir} onChange={e=>upSet(ei,si,"rir",e.target.value)} type="number" style={{...S.sinp,...(st.done?S.sinpD:{})}} placeholder="—"/></div>
-                  <div><div style={{color:"#64748b",fontSize:9,marginBottom:2,textAlign:"center"}}>RPE</div>
-                    <input value={st.rpe} onChange={e=>upSet(ei,si,"rpe",e.target.value)} type="number" style={{...S.sinp,...(st.done?S.sinpD:{})}} placeholder="—"/></div>
-                  <button onClick={()=>upSet(ei,si,"done",!st.done)} style={{...S.doneB,...(st.done?S.doneBA:{}),width:34,flexShrink:0,WebkitTapHighlightColor:"transparent"}}>✓</button>
-                </div>
-              ))}
+              {ex.sets.map((st,si)=>renderSetRow(ex,ei,st,si))}
               <div style={{display:"flex",gap:8,marginTop:8,flexWrap:"wrap"}}>
                 <button onClick={()=>addSet(ei)} style={S.addS}>+ Set</button>
                 {ex.sets.length>1&&<button onClick={()=>remSet(ei,ex.sets.length-1)} style={S.addS}>− Set</button>}
@@ -4402,9 +17626,9 @@ function SessionDetail({session,unit}){
               </span>
             </div>
             <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
-              {ex.sets?.filter(st=>st.w||st.r).map((st,j)=>(
+              {ex.sets?.filter(st=>st.w||st.r||st.d||st.t).map((st,j)=>(
                 <div key={j} style={{background:"rgba(245,158,11,0.07)",border:"1px solid rgba(245,158,11,0.18)",borderRadius:6,padding:"4px 8px",fontSize:11}}>
-                  <span style={{color:"#f1f5f9",fontWeight:600}}>{st.w&&`${dispW(st.w,unit)}${wLabel(unit)}`}{st.w&&st.r&&" × "}{st.r&&`${st.r}`}</span>
+                  <span style={{color:"#f1f5f9",fontWeight:600}}>{fmtSet(st,unit,ex.name)}</span>
                   {st.rir!=null&&st.rir!==""&&<span style={{color:"#f59e0b",fontWeight:700,marginLeft:5}}>RIR {st.rir}</span>}
                   {st.rpe&&<span style={{color:"#94a3b8",marginLeft:4}}>RPE {st.rpe}</span>}
                 </div>
@@ -4477,7 +17701,7 @@ function CalDayView({unit,selectedDay,setSelectedDay,sbd}){
       ):(
         <>
           <div style={{display:"flex",gap:8,marginBottom:16}}>
-            {[{v:sessions.length,l:"session"+(sessions.length>1?"s":""),c:"#f59e0b",bg:"rgba(245,158,11,0.08)",bd:"rgba(245,158,11,0.2)"},{v:totalVol>0?totalVol.toLocaleString():"—",l:wLabel(unit)+" volume",c:"#4ade80",bg:"rgba(74,222,128,0.08)",bd:"rgba(74,222,128,0.2)"},{v:sessions.reduce((a,s)=>a+(s.exercises?.length||0),0),l:"exercises",c:"#a78bfa",bg:"rgba(139,92,246,0.08)",bd:"rgba(139,92,246,0.2)"}].map((st,i)=>(
+            {[{v:sessions.length,l:"session"+(sessions.length>1?"s":""),c:"#f59e0b",bg:"rgba(245,158,11,0.08)",bd:"rgba(245,158,11,0.2)"},{v:totalVol>0?Math.round(unit==="lb"?totalVol:totalVol*0.453592).toLocaleString():"—",l:wLabel(unit)+" volume",c:"#4ade80",bg:"rgba(74,222,128,0.08)",bd:"rgba(74,222,128,0.2)"},{v:sessions.reduce((a,s)=>a+(s.exercises?.length||0),0),l:"exercises",c:"#a78bfa",bg:"rgba(139,92,246,0.08)",bd:"rgba(139,92,246,0.2)"}].map((st,i)=>(
               <div key={i} style={{flex:1,background:st.bg,border:`1px solid ${st.bd}`,borderRadius:8,padding:"10px 12px"}}>
                 <div style={{color:st.c,fontWeight:700,fontSize:20}}>{st.v}</div>
                 <div style={{color:"#64748b",fontSize:11}}>{st.l}</div>
@@ -4492,7 +17716,7 @@ function CalDayView({unit,selectedDay,setSelectedDay,sbd}){
                 <div onClick={()=>setExpSession(isExp?null:s.id)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 14px",cursor:"pointer",WebkitTapHighlightColor:"transparent"}}>
                   <div>
                     <div style={{fontWeight:700,color:"#f1f5f9",fontSize:13}}>{s.name}</div>
-                    <div style={{color:"#64748b",fontSize:11,marginTop:2}}>{s.exercises?.length||0} exercises{sv>0?` · ${sv.toLocaleString()} kg`:""}</div>
+                    <div style={{color:"#64748b",fontSize:11,marginTop:2}}>{s.exercises?.length||0} exercises{sv>0?` · ${fmtVol(sv,unit)}`:""}</div>
                   </div>
                   <span style={{color:"#475569",fontSize:14,transition:"transform 0.2s",display:"inline-block",transform:isExp?"rotate(180deg)":"rotate(0deg)"}}>▼</span>
                 </div>
@@ -4558,7 +17782,7 @@ function CalWeekView({unit,currentDate,setCurrentDate,selectedDay,setSelectedDay
             return(
               <div key={i} style={{margin:"0 14px",marginBottom:8,background:"rgba(255,255,255,0.02)",border:`1px solid ${isExp?"rgba(245,158,11,0.3)":"rgba(255,255,255,0.06)"}`,borderRadius:10,overflow:"hidden"}}>
                 <div onClick={()=>setExpSession(isExp?null:s.id)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 12px",cursor:"pointer",WebkitTapHighlightColor:"transparent"}}>
-                  <div><div style={{fontWeight:700,color:"#f1f5f9",fontSize:13}}>{s.name}</div><div style={{color:"#64748b",fontSize:11,marginTop:2}}>{s.exercises?.length||0} exercises{sv>0?` · ${sv.toLocaleString()} kg`:""}</div></div>
+                  <div><div style={{fontWeight:700,color:"#f1f5f9",fontSize:13}}>{s.name}</div><div style={{color:"#64748b",fontSize:11,marginTop:2}}>{s.exercises?.length||0} exercises{sv>0?` · ${fmtVol(sv,unit)}`:""}</div></div>
                   <span style={{color:"#475569",fontSize:13,transition:"transform 0.2s",display:"inline-block",transform:isExp?"rotate(180deg)":"rotate(0deg)"}}>▼</span>
                 </div>
                 <div style={{maxHeight:isExp?800:0,overflow:"hidden",transition:"max-height 0.3s cubic-bezier(0.4,0,0.2,1)"}}>
@@ -4748,7 +17972,7 @@ function CalYearView({unit,currentDate,setCurrentDate,selectedDay,setSelectedDay
               return(
                 <div key={i} style={{background:"rgba(255,255,255,0.02)",border:`1px solid ${isExp?"rgba(245,158,11,0.3)":"rgba(255,255,255,0.07)"}`,borderRadius:12,marginBottom:10,overflow:"hidden"}}>
                   <div onClick={()=>setExpSession(isExp?null:s.id)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 16px",cursor:"pointer",WebkitTapHighlightColor:"transparent"}}>
-                    <div><div style={{fontWeight:700,color:"#f1f5f9",fontSize:14}}>{s.name}</div><div style={{color:"#64748b",fontSize:12,marginTop:3}}>{s.exercises?.length||0} exercises{sv>0?` · ${sv.toLocaleString()} kg`:""}</div></div>
+                    <div><div style={{fontWeight:700,color:"#f1f5f9",fontSize:14}}>{s.name}</div><div style={{color:"#64748b",fontSize:12,marginTop:3}}>{s.exercises?.length||0} exercises{sv>0?` · ${fmtVol(sv,unit)}`:""}</div></div>
                     <span style={{color:"#475569",fontSize:14,transition:"transform 0.2s",display:"inline-block",transform:isExp?"rotate(180deg)":"rotate(0deg)"}}>▼</span>
                   </div>
                   <div style={{maxHeight:isExp?1000:0,overflow:"hidden",transition:"max-height 0.35s cubic-bezier(0.4,0,0.2,1)"}}>
@@ -4770,13 +17994,15 @@ function exportJSON(sessions){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`ironlog-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
 }
 function exportCSV(sessions){
-  const rows=[["date","session_name","program_id","exercise","set_number","weight_kg","reps","rir","rpe"]];
+  const q=(v)=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["date","session_name","program_id","exercise","set_number","weight_lb","reps","rir","rpe","mode","distance_m","time"]];
   sessions.forEach(s=>{
-    if(!s.exercises?.length){rows.push([s.date.slice(0,10),`"${s.name}"`,s.progId||"","-","-","-","-","-","-"]);return;}
+    if(!s.exercises?.length){rows.push([s.date.slice(0,10),q(s.name),s.progId||"","-","-","-","-","-","-","-","-","-"]);return;}
     s.exercises.forEach(ex=>{
-      if(!ex.sets?.length){rows.push([s.date.slice(0,10),`"${s.name}"`,s.progId||"",`"${ex.name}"`,"-","-","-","-","-"]);return;}
-      ex.sets.filter(st=>st.w||st.r).forEach((st,j)=>{
-        rows.push([s.date.slice(0,10),`"${s.name}"`,s.progId||"",`"${ex.name}"`,j+1,st.w||"",st.r||"",st.rir||"",st.rpe||""]);
+      const mode=ex.mode||"strength";
+      if(!ex.sets?.length){rows.push([s.date.slice(0,10),q(s.name),s.progId||"",q(ex.name),"-","-","-","-","-",mode,"-","-"]);return;}
+      ex.sets.filter(st=>st.w||st.r||st.d||st.t).forEach((st,j)=>{
+        rows.push([s.date.slice(0,10),q(s.name),s.progId||"",q(ex.name),j+1,st.w||"",st.r||"",st.rir||"",st.rpe||"",mode,st.d||"",st.t||""]);
       });
     });
   });
@@ -5154,4 +18380,5 @@ function Nutrition() {
     </div>
   );
 }
-const _v='4.8.0';
+// IronLog v4.9.1
+

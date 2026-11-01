@@ -9,19 +9,21 @@ A workout logging PWA built with React. No backend, no account required — ever
 ## What it does
 
 - Log workouts session by session, either freestyle or from a built-in program
-- Track sets, reps, weight, RIR (Reps in Reserve), and RPE per exercise
+- Track weight × reps with RIR and RPE, or **distance + time** (with pace), **reps + time**, or **time only**, per exercise
+- 37 programs across 12 categories, including **HYROX** (8-week and 12-week plans, a beginner hybrid plan and official-format race simulations) and **tennis** (serve power, wrist and shoulder injury prevention, and the LTA's Baseline Warrior follow-along)
+- Week-by-week programs with a "Week N of M" selector that tracks where you are
+- HYROX 2026/27 race standards for every division, shown next to the matching exercises while you log
+- 1,497 exercises, with illustrated how-to guides, target muscles and coaching tips for about 700 of them
 - View your history as a list or in calendar views (day / week / month / year) with volume heatmaps
 - Automatically detect personal records using the Epley estimated 1RM formula
 - Suggest progressive overload based on your last logged performance for each exercise
 - Add custom exercises that save to your library and appear in future sessions
-- Edit previously saved sessions — fix mistakes after the fact
+- Edit previously saved sessions
 - Soft-delete sessions with a 5-second undo window; deleted sessions sit in a "Deleted Sessions" bin for 30 days before permanent removal
 - Export your data as JSON or CSV; import JSON backups from other devices; or use the QR export for quick cross-device transfer of recent sessions
-- Nutrition calculator (calories, protein, fat, carbs) based on Jeff Nippard's approach
-- 10 pre-built programs: Jeff Nippard PHAT, RP Strength, Athlean-X, Tennis Foundation, Calisthenics, and others
-- 226 exercises across 9 muscle groups
-- Works offline after first load (service worker)
-- Installs as a PWA on Android and iOS
+- Nutrition tab: TDEE calculator, macro targets by goal, meal timing and supplement evidence tiers
+- lb / kg display toggle
+- Works offline after first load (service worker) and installs as a PWA on Android and iOS
 
 ---
 
@@ -72,7 +74,18 @@ npm run build
 
 ## Why I built this
 
-I got tired of logging workouts in notes apps and wanted something that understood RIR-based training. Built it as a side project to learn React properly and to have a tool I'd actually use. The science-based programs are sourced from evidence-based coaches (Nippard, RP Strength, Athlean-X).
+I got tired of logging workouts in notes apps and wanted something that understood RIR-based training. Built it as a side project to learn React properly and to have a tool I'd actually use. Programs are drawn from well-known free sources and evidence-based coaches, each credited in the app.
+
+---
+
+## Credits and data sources
+
+- Exercise data by [RepDB](https://repdb.co) (repdb.co) — free tier, used in-app with attribution. Illustrations load from RepDB's CDN.
+- Exercise library: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain).
+- HYROX standards: official HYROX 2026/27 Singles rulebook.
+- Programs credit their original authors in the app; free originals are linked from each program's details.
+
+Exercise content is general information, not medical advice.
 
 ---
 
