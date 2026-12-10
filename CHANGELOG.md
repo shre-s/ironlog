@@ -5,6 +5,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [4.10.0] — 2026-12-09
+
+### Added
+- **Rest timer alerts.** At zero you get three beeps, a vibration (Android) and a brief red flash across the screen, with a softer beep and buzz 10 seconds before. The timer then keeps counting past zero in red (−0:23) with a big ▶ Go button, so you can see how long ago your rest ended.
+- **Auto-start on ✓.** Ticking a set starts the rest the program prescribes (90 sec, 2 min…; for ranges like 3–5 min it uses the low end). Weight exercises with no prescribed rest get 90 seconds; timed or distance work with no prescription, and rests marked "—", start nothing. Unticking a set cancels its timer.
+- **−15 / +30 / Skip** while the timer runs.
+- **Keeps the screen on** while you rest, released when you tap Go or Skip, or 15 minutes past zero.
+- **Rest tracking.** Each ticked set records when you finished it. On save, the rest after each set is stored: measured to your Go/Skip tap when you use it, otherwise up to your next ✓ (shown with "~", since it includes that set). History shows "⏱ Rest 1:36 · ~2:05" under each exercise; the CSV export has `rest_s` and `rest_approx` columns.
+- **Rest Timer settings** on the Log screen: Auto-start, Sound, Vibrate, 10s warning and Keep screen on (saved on the device), plus 🔔 Test alert to check volume and vibration.
+
+### Changed
+- The timer is calculated from the clock instead of counting down one second at a time, so it stays correct after the screen sleeps or you switch apps. It now lives at app level: it keeps running when you change tabs and survives a reload.
+- The timer is now a bar at the bottom of the screen instead of a small box at the top right.
+- The 60/90/120 buttons are hidden when editing a past session, and editing never starts a timer.
+
+### Notes
+- A web app can't alert you while the phone is locked or another app is in front, which is why the screen stays on during rest. The beeps are short sounds; use 🔔 Test alert with your music playing to check you can hear them.
+
+---
+
 ## [4.9.1] — 2026-10-31
 
 ### Fixed

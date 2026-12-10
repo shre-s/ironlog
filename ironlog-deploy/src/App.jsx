@@ -13057,7 +13057,7 @@ const LEGACY_EX = {
 
 
 // ── Exercise lookup & logging helpers (v4.9.0) ───────────
-const APP_VERSION = "4.9.1";
+const APP_VERSION = "4.10.0";
 const EX_BY_ID = Object.fromEntries(ALL_EX.map(e=>[e.id,e]));
 const EX_BY_NAME = Object.fromEntries(ALL_EX.map(e=>[e.name.toLowerCase(),e]));
 const getEx = (id) => (id && (EX_BY_ID[id] || EX_BY_ID[LEGACY_EX[id]])) || null;
@@ -16001,7 +16001,7 @@ const S = {
   navBA:{ background:"rgba(245,158,11,0.12)" },
   navI:{ fontSize:16 },
   navL:{ color:"#64748b", fontSize:10 },
-  main:{ maxWidth:820, margin:"0 auto", padding:"0 16px 80px" },
+  main:{ maxWidth:820, margin:"0 auto", padding:"0 16px 96px" },
   pg:{ paddingTop:24 },
   pgH:{ marginBottom:20 },
   pgT:{ fontSize:26, fontWeight:900, color:"#f1f5f9", margin:0, letterSpacing:-0.5 },
@@ -16151,6 +16151,156 @@ function HyroxStandards({unit}){
   );
 }
 
+// ── Rest timer (v4.10.0) ─────────────────────────────────
+// Timed from the clock (endAt), lives at app level so it survives tab switches and reloads.
+// At zero: sound (Web Audio, pre-scheduled), vibration (Android), a screen flash, then it counts past zero.
+const REST_DEFAULT = 90;                       // seconds, when a strength exercise has no prescribed rest
+const REST_OVERTIME_MAX = 15*60*1000;          // stop counting (and let the screen sleep) 15 min past zero
+const REST_PREFS_DEFAULT = {auto:true,sound:true,vibrate:true,warn:true,awake:true};
+const REST_PREF_LABELS = [["auto","Auto-start"],["sound","Sound"],["vibrate","Vibrate"],["warn","10s warning"],["awake","Keep screen on"]];
+
+// "90 sec", "2 min", "3-5 min" (low end), "20 s bounce", "1:30", "—" (none), "Full recovery", "Walk for the same time"
+function parseRest(str,ex){
+  const s=String(str??"").toLowerCase().trim();
+  if(!s) return null;
+  if(/^(—|–|-|none|no rest|0|0\s*s|0\s*sec)$/.test(s)) return 0;
+  if(/same time/.test(s)) return ex?.tTime||null;
+  if(/full recovery/.test(s)) return 180;
+  let m=s.match(/^(\d+):(\d{2})\b/);
+  if(m) return Number(m[1])*60+Number(m[2]);
+  m=s.match(/^(\d+(?:\.\d+)?)\s*(?:[-–]\s*\d+(?:\.\d+)?\s*)?(s|sec|secs|second|seconds|m|min|mins|minute|minutes)\b/);
+  if(m) return Math.round(parseFloat(m[1])*(m[2].startsWith("m")?60:1));
+  return null;
+}
+// rest to start when a set is ticked: the program's rest, else 90 s for strength work, else none
+function restSecsFor(ex){
+  const p=parseRest(ex?.tRest,ex);
+  if(p===0) return 0;
+  if(p) return p;
+  return (ex?.mode||"strength")==="strength"?REST_DEFAULT:0;
+}
+function fmtClock(ms){
+  const s=Math.max(0,Math.round(ms/1000));
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+}
+// Actual rest after each ticked set: until the timer's Go/Skip tap when used (exact),
+// otherwise until the next ✓ (approximate: includes that set). Gaps under 5 s (batch ticking) or over 20 min are ignored.
+function computeRests(exercises,marks){
+  const done=[];
+  (exercises||[]).forEach(ex=>(ex.sets||[]).forEach((st,si)=>{ if(st&&st.done&&st.doneAt) done.push({key:ex.uid+":"+si,at:st.doneAt}); }));
+  done.sort((a,b)=>a.at-b.at);
+  const out={};
+  done.forEach((d,i)=>{
+    const next=done[i+1], mark=marks?.[d.key];
+    let end=null, approx=false;
+    if(mark&&mark>d.at&&(!next||mark<=next.at)) end=mark;
+    else if(next){ end=next.at; approx=true; }
+    if(end==null) return;
+    const secs=Math.round((end-d.at)/1000);
+    if(secs>=5&&secs<=1200) out[d.key]=approx?{rest:secs,restApprox:true}:{rest:secs};
+  });
+  return out;
+}
+const restVibrate=(p)=>{ try{ if(navigator.vibrate) navigator.vibrate(p); }catch{} };
+
+// Beeps generated in code. Scheduled ahead on the audio clock, so they still sound on time
+// if the page's own timers are slowed (e.g. briefly switching to another app).
+const RestAudio=(()=>{
+  let ctx=null, nodes=[], scheduledEnd=null;
+  function ensure(){
+    try{
+      if(!ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ctx=new AC(); }
+      if(ctx.state==="suspended") ctx.resume().catch(()=>{});
+      return ctx;
+    }catch{ return null; }
+  }
+  function tone(at,freq,dur,vol){
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(freq,at);
+    g.gain.setValueAtTime(0.0001,at);
+    g.gain.exponentialRampToValueAtTime(vol,at+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(at); o.stop(at+dur+0.03);
+    nodes.push({o,g});
+  }
+  function cancel(){
+    nodes.forEach(({o,g})=>{ try{ g.disconnect(); }catch{} try{ o.stop(0); }catch{} });
+    nodes=[]; scheduledEnd=null;
+  }
+  const alertAt=(t)=>[0,0.3,0.6].forEach(d=>tone(t+d,880,0.18,0.5));
+  function schedule(endAt,warn){
+    cancel();
+    const c=ensure(); if(!c) return;
+    const left=(endAt-Date.now())/1000;
+    if(left<=0) return;
+    const t0=c.currentTime;
+    if(warn&&left>10.5) tone(t0+left-10,660,0.12,0.25);
+    alertAt(t0+left);
+    scheduledEnd=endAt;
+  }
+  // true when this deadline's beeps are already queued on a running audio clock
+  const queuedFor=(endAt)=>scheduledEnd===endAt&&!!ctx&&ctx.state==="running";
+  function beepNow(){ const c=ensure(); if(c) alertAt(c.currentTime+0.05); }
+  return {ensure,schedule,cancel,queuedFor,beepNow};
+})();
+
+// Keeps the screen on while resting. The browser drops the lock when the app is hidden; it is taken again on return.
+const RestWake=(()=>{
+  let sentinel=null, want=false;
+  async function acquire(){
+    want=true;
+    try{
+      if(!("wakeLock" in navigator)||document.visibilityState!=="visible") return;
+      if(sentinel&&!sentinel.released) return;
+      sentinel=await navigator.wakeLock.request("screen");
+      if(sentinel&&sentinel.addEventListener) sentinel.addEventListener("release",()=>{ sentinel=null; });
+    }catch{ sentinel=null; }
+  }
+  async function release(){
+    want=false;
+    const s=sentinel; sentinel=null;
+    try{ if(s) await s.release(); }catch{}
+  }
+  if(typeof document!=="undefined") document.addEventListener("visibilitychange",()=>{ if(want&&document.visibilityState==="visible") acquire(); });
+  return {acquire,release};
+})();
+
+function RestTimerBar({rest,now,onAdjust,onEnd,flashKey,flashOn}){
+  const flash=flashOn?<div key={flashKey} style={{position:"fixed",inset:0,zIndex:140,pointerEvents:"none",background:"#ef4444",opacity:0,animation:"ilRestFlash 0.5s ease-in-out 4"}}/>:null;
+  const kf=<style>{`@keyframes ilRestFlash{0%,100%{opacity:0}50%{opacity:.42}}@keyframes ilRestPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}`}</style>;
+  if(!rest) return <>{kf}{flash}</>;
+  const left=rest.endAt-now, over=left<=0;
+  const secs=over?Math.floor(-left/1000):Math.ceil(left/1000);
+  const txt=(over&&secs>0?"−":"")+`${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`;
+  const warn=!over&&left<=10000;
+  const col=over?"#ef4444":warn?"#fb923c":"#f59e0b";
+  const pct=over?100:Math.min(100,Math.max(0,100-left/(rest.dur*10)));
+  const btn={background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.18)",color:"#e2e8f0",borderRadius:10,padding:"9px 0",width:46,fontSize:12,fontWeight:700,cursor:"pointer",outline:"none",WebkitTapHighlightColor:"transparent"};
+  const go={...btn,width:"auto",padding:"10px 16px",background:"#ef4444",border:"1px solid #ef4444",color:"#fff",fontSize:14};
+  return(
+    <>{kf}{flash}
+      <div style={{position:"fixed",left:0,right:0,bottom:0,zIndex:150,padding:"0 10px calc(10px + env(safe-area-inset-bottom))",pointerEvents:"none"}}>
+        <div role="timer" aria-label="Rest timer" style={{maxWidth:520,margin:"0 auto",background:over?"#1c0a0a":"#0f172a",border:`2px solid ${col}`,borderRadius:16,overflow:"hidden",pointerEvents:"auto",boxShadow:"0 -6px 30px rgba(0,0,0,0.55)",animation:over?"ilRestPulse 1.6s ease-in-out infinite":"none"}}>
+          <div style={{height:4,background:"rgba(255,255,255,0.08)"}}><div style={{height:"100%",width:pct+"%",background:col,transition:"width .25s linear"}}/></div>
+          <div style={{display:"flex",alignItems:"center",gap:8,padding:"8px 10px 8px 14px"}}>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{color:over?"#fca5a5":"#64748b",fontSize:10,fontWeight:800,letterSpacing:1}}>{over?"REST OVER · GO!":"REST"}</div>
+              <div style={{color:"#94a3b8",fontSize:11,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{rest.label||"Rest"}{rest.note?` · ${rest.note}`:""}</div>
+            </div>
+            <div style={{color:col,fontSize:32,fontWeight:900,fontFamily:"monospace",fontVariantNumeric:"tabular-nums",minWidth:92,textAlign:"center",lineHeight:1}}>{txt}</div>
+            <div style={{display:"flex",gap:6}}>
+              {!over&&<button onClick={()=>onAdjust(-15)} style={btn} aria-label="15 seconds less">−15</button>}
+              {!over&&<button onClick={()=>onAdjust(30)} style={btn} aria-label="30 seconds more">+30</button>}
+              <button onClick={()=>onEnd(true)} style={over?go:btn}>{over?"▶ Go":"Skip"}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 // ── Credits footer (RepDB licence requires a visible link) ──
 function AppFooter(){
   return(
@@ -16177,6 +16327,14 @@ export default function IronLog() {
   const [loggerDraft,setLoggerDraft] = useState(null); // persists across tab switches
   // Change 3: lb/kg unit preference — canonical storage unit is lb
   const [unit,setUnit] = useState('lb');
+  // v4.10.0: rest timer lives at app level so it survives tab switches; persisted for reloads
+  const [restPrefs,setRestPrefs] = useState(REST_PREFS_DEFAULT);
+  const [rest,setRest] = useState(null);          // {startAt,endAt,dur,label,note,src:{uid,si}|null,warned,alerted}
+  const [restMarks,setRestMarks] = useState({});  // {"uid:si": time the rest was ended with Go/Skip}
+  const [restNow,setRestNow] = useState(()=>Date.now());
+  const [restFlash,setRestFlash] = useState({key:0,on:false});
+  const restRef = useRef(null); restRef.current = rest;
+  const restPrefsRef = useRef(REST_PREFS_DEFAULT); restPrefsRef.current = restPrefs;
   // History navigation state — lifted so Dashboard can drive it
   const [historyMode,setHistoryMode] = useState("list");
   const [historyCalView,setHistoryCalView] = useState("month");
@@ -16203,6 +16361,9 @@ export default function IronLog() {
       let savedPrs=await store.get("il_prs");
       let draft=await store.get("il_draft"); // Option A: restore draft
       const savedUnit=await store.get("il_unit");
+      const savedRestPrefs=await store.get("il_rest_prefs");
+      const savedRest=await store.get("il_rest");
+      const savedRestMarks=await store.get("il_rest_marks");
       // v4.9.0 one-time fix: rename raw exercise ids saved by v4.7/v4.8 program workouts, then rebuild PRs
       if(!(await store.get("il_migr_v49"))){
         try{
@@ -16215,6 +16376,15 @@ export default function IronLog() {
         }catch(e){ console.warn("IronLog v4.9 migration skipped",e); }
       }
       if(savedUnit) setUnit(savedUnit);
+      const rp={...REST_PREFS_DEFAULT,...(savedRestPrefs||{})};
+      setRestPrefs(rp);
+      if(savedRestMarks&&typeof savedRestMarks==="object") setRestMarks(savedRestMarks);
+      if(savedRest&&savedRest.endAt&&Date.now()-savedRest.endAt<REST_OVERTIME_MAX){
+        const past=Date.now()>=savedRest.endAt; // ended while the app was closed: show the overtime, don't alert again
+        setRest(past?{...savedRest,warned:true,alerted:true}:savedRest);
+        if(!past&&rp.sound) RestAudio.schedule(savedRest.endAt,rp.warn&&!savedRest.warned);
+        if(rp.awake) RestWake.acquire();
+      }
       if(s) setSessions(s);
       if(cx) setCustomExercises(cx);
       if(savedPrs) setPrs(savedPrs);
@@ -16241,6 +16411,73 @@ export default function IronLog() {
     setLoggerDraft(null);
     await store.set("il_draft",null);
   },[]);
+
+  // ── Rest timer controls (v4.10.0) ──
+  const startRest=useCallback((secs,{label="",note="",src=null}={})=>{
+    if(!(secs>0)) return;
+    const p=restPrefsRef.current, now=Date.now();
+    const r={startAt:now,endAt:now+secs*1000,dur:secs,label,note,src,warned:secs<=10,alerted:false};
+    setRest(r); setRestNow(now);
+    if(p.sound) RestAudio.schedule(r.endAt,p.warn); else RestAudio.cancel();
+    if(p.awake) RestWake.acquire();
+  },[]);
+  const endRest=useCallback((explicit)=>{
+    const r=restRef.current;
+    if(explicit&&r&&r.src) setRestMarks(m=>({...m,[r.src.uid+":"+r.src.si]:Date.now()}));
+    setRest(null); RestAudio.cancel(); RestWake.release();
+  },[]);
+  const adjustRest=useCallback((d)=>{
+    const r=restRef.current; if(!r) return;
+    const p=restPrefsRef.current, now=Date.now();
+    const endAt=Math.max(now,r.endAt+d*1000), left=endAt-now;
+    const nr={...r,endAt,dur:Math.max(1,r.dur+d),warned:left<=10000?r.warned:false,alerted:left>0?false:r.alerted};
+    setRest(nr); setRestNow(now);
+    if(p.sound) RestAudio.schedule(endAt,p.warn&&!nr.warned); else RestAudio.cancel();
+  },[]);
+  const cancelRestFor=useCallback((src)=>{
+    const r=restRef.current;
+    if(r&&r.src&&src&&r.src.uid===src.uid&&r.src.si===src.si) endRest(false);
+  },[endRest]);
+  const clearRestSession=useCallback(()=>{ endRest(false); setRestMarks({}); },[endRest]);
+  const setRestPref=useCallback(async(k)=>{
+    const np={...restPrefsRef.current,[k]:!restPrefsRef.current[k]};
+    restPrefsRef.current=np; setRestPrefs(np); await store.set("il_rest_prefs",np);
+    const r=restRef.current;
+    if(k==="sound"||k==="warn"){
+      if(np.sound&&r&&r.endAt>Date.now()) RestAudio.schedule(r.endAt,np.warn&&!r.warned);
+      else if(!np.sound) RestAudio.cancel();
+    }
+    if(k==="awake"){ if(np.awake&&r) RestWake.acquire(); else RestWake.release(); }
+  },[]);
+  const testRestAlert=useCallback(()=>{
+    const p=restPrefsRef.current;
+    if(p.sound) RestAudio.beepNow();
+    if(p.vibrate) restVibrate([400,150,400,150,700]);
+  },[]);
+  // persist once loaded (before that, defaults would overwrite what is stored)
+  useEffect(()=>{ if(loaded) store.set("il_rest",rest); },[rest,loaded]);
+  useEffect(()=>{ if(loaded) store.set("il_rest_marks",restMarks); },[restMarks,loaded]);
+  // tick, 10-second warning, alert at zero, give up 15 min past zero
+  useEffect(()=>{
+    if(!rest) return;
+    const id=setInterval(()=>setRestNow(Date.now()),250);
+    return ()=>clearInterval(id);
+  },[rest]);
+  useEffect(()=>{
+    const r=rest; if(!r) return;
+    const p=restPrefsRef.current, left=r.endAt-restNow;
+    if(!r.alerted&&left<=0){
+      if(p.sound&&!RestAudio.queuedFor(r.endAt)) RestAudio.beepNow();
+      if(p.vibrate) restVibrate([400,150,400,150,700]);
+      setRestFlash(f=>({key:f.key+1,on:true}));
+      setTimeout(()=>setRestFlash(f=>({...f,on:false})),2300);
+      setRest(x=>x&&x.endAt===r.endAt?{...x,warned:true,alerted:true}:x);
+    }else if(!r.warned&&left>0&&left<=10000){
+      if(p.warn&&p.vibrate) restVibrate(150);
+      setRest(x=>x&&x.endAt===r.endAt?{...x,warned:true}:x);
+    }
+    if(left<-REST_OVERTIME_MAX) endRest(false);
+  },[restNow,rest,endRest]);
 
   const addToast=useCallback((msg,opts={})=>{
     const id=Date.now()+Math.random();
@@ -16368,6 +16605,7 @@ export default function IronLog() {
         <main style={S.main}>
           <WorkoutLogger activeProg={activeProg} saveSession={updateSession} setView={()=>setEditSession(null)} customExercises={customExercises} saveCustomEx={saveCustomEx} sessions={sessions} editMode={true} editData={editSession} unit={unit}/>
         </main>
+        <RestTimerBar rest={rest} now={restNow} onAdjust={adjustRest} onEnd={endRest} flashKey={restFlash.key} flashOn={restFlash.on}/>
         <Toast toasts={toasts} removeToast={removeToast}/>
       </div>
     );
@@ -16396,11 +16634,12 @@ export default function IronLog() {
       <main style={S.main}>
         {view==="dashboard"  && <Dashboard sessions={sessions} activeProg={activeProg} setView={setView} prs={prs} customExercises={customExercises} goToHistory={goToHistory} unit={unit}/>}
         {view==="programs"   && <ProgramBrowser activeProg={activeProg} saveProg={saveProg} setView={setView} unit={unit}/>}
-        {view==="log"        && <WorkoutLogger activeProg={activeProg} saveSession={saveSession} setView={setView} customExercises={customExercises} saveCustomEx={saveCustomEx} sessions={sessions} loggerDraft={loggerDraft} saveDraft={saveDraft} clearDraft={clearDraft} unit={unit}/>}
+        {view==="log"        && <WorkoutLogger activeProg={activeProg} saveSession={saveSession} setView={setView} customExercises={customExercises} saveCustomEx={saveCustomEx} sessions={sessions} loggerDraft={loggerDraft} saveDraft={saveDraft} clearDraft={clearDraft} unit={unit} startRest={startRest} restPrefs={restPrefs} setRestPref={setRestPref} testRestAlert={testRestAlert} restMarks={restMarks} clearRestSession={clearRestSession} cancelRestFor={cancelRestFor}/>}
         {view==="history"    && <History sessions={sessions} delSession={delSession} importSessions={importSessions} deletedSessions={deletedSessions} restoreSession={restoreSession} permDeleteSession={permDeleteSession} setEditSession={setEditSession} historyMode={historyMode} setHistoryMode={setHistoryMode} historyCalView={historyCalView} setHistoryCalView={setHistoryCalView} historyExp={historyExp} setHistoryExp={setHistoryExp} historyFlt={historyFlt} setHistoryFlt={setHistoryFlt} unit={unit}/>}
         {view==="nutrition"  && <Nutrition/>}
         <AppFooter/>
       </main>
+      <RestTimerBar rest={rest} now={restNow} onAdjust={adjustRest} onEnd={endRest} flashKey={restFlash.key} flashOn={restFlash.on}/>
       <Toast toasts={toasts} removeToast={removeToast}/>
     </div>
   );
@@ -16771,7 +17010,7 @@ function ProgDetail({prog,isActive,activeProg,saveProg,setView,m,unit}){
 }
 
 // ── WORKOUT LOGGER (enhanced: custom ex save, overload suggestions, edit mode, notes) ──
-function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCustomEx,sessions,editMode=false,editData=null,loggerDraft,saveDraft,clearDraft,unit}){
+function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCustomEx,sessions,editMode=false,editData=null,loggerDraft,saveDraft,clearDraft,unit,startRest,restPrefs=REST_PREFS_DEFAULT,setRestPref,testRestAlert,restMarks,clearRestSession,cancelRestFor}){
   const allEx=[...customExercises.map(e=>({...e,isCustom:true})),...ALL_EX];
   const prog=activeProg?PROGRAMS.find(p=>p.id===activeProg.id):null;
 
@@ -16817,7 +17056,6 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
   const [query,setQuery]=useState("");
   const [selCat,setSelCat]=useState("chest");
   const [saved,setSaved]=useState(false);
-  const [restSecs,setRestSecs]=useState(null);
   const [customName,setCustomName]=useState("");
   const [customCat,setCustomCat]=useState("chest");
   const [showCustomCatPicker,setShowCustomCatPicker]=useState(false);
@@ -16830,18 +17068,28 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
   const [instrModal,setInstrModal]=useState(null); // Change 7A: {name, level, instructions[]}
   const [expandedInstr,setExpandedInstr]=useState(new Set()); // Change 7B: uids with instructions expanded
   const origExName=useRef(null);                         // original name before edit
-  const timerRef=useRef(null);
 
-
-  const startTimer=(s)=>{
-    if(timerRef.current) clearInterval(timerRef.current);
-    setRestSecs(s);
-    timerRef.current=setInterval(()=>setRestSecs(prev=>{
-      if(prev<=1){clearInterval(timerRef.current);return null;}
-      return prev-1;
-    }),1000);
+  // v4.10.0: ticking ✓ records when the set was finished and starts the rest timer (program rest, else 90 s)
+  const toggleDone=(ei,si)=>{
+    const ex=exercises[ei], st=ex?.sets?.[si]; if(!st) return;
+    const v=!st.done;
+    setExercises(p=>p.map((x,i)=>i!==ei?x:{...x,sets:x.sets.map((s,j)=>{
+      if(j!==si) return s;
+      if(editMode) return {...s,done:v};
+      if(v) return {...s,done:true,doneAt:Date.now()};
+      const {doneAt,...others}=s; return {...others,done:false};
+    })}));
+    if(editMode) return;
+    if(v){
+      if(restPrefs.auto&&startRest){ const secs=restSecsFor(ex); if(secs>0) startRest(secs,{label:ex.name,note:ex.tRest||"",src:{uid:ex.uid,si}}); }
+    }else if(cancelRestFor) cancelRestFor({uid:ex.uid,si});
   };
-  useEffect(()=>()=>{if(timerRef.current)clearInterval(timerRef.current)},[]);
+  // manual 60/90/120: tied to this exercise's most recently ticked set, so Go/Skip still records the rest
+  const manualRest=(ex,secs)=>{
+    if(!startRest) return;
+    let si=-1; (ex.sets||[]).forEach((s,j)=>{ if(s.done&&s.doneAt&&(si<0||s.doneAt>ex.sets[si].doneAt)) si=j; });
+    startRest(secs,{label:ex.name,note:"",src:si>=0?{uid:ex.uid,si}:null});
+  };
 
   // Option A: auto-save draft to localStorage whenever session state changes
   useEffect(()=>{
@@ -16910,6 +17158,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
   }));
 
   const handleSave=async()=>{
+    const rests=editMode?{}:computeRests(exercises,restMarks);
     const session={
       id:editData?.id||Date.now(),
       date:editData?.date||new Date().toISOString(),
@@ -16922,11 +17171,12 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
         return {
           ...(ex.id?{id:ex.id}:{}), name:ex.name, ...(xm!=="strength"?{mode:xm}:{}), ...(xm!=="strength"&&ex.load?{load:true}:{}),
           notes:ex.notes,tReps:ex.tReps,tRpe:ex.tRpe,tRir:ex.tRir, ...(ex.tDist?{tDist:ex.tDist}:{}),
-          sets:ex.sets.map(st=>finalizeSet(st,ex,unit)).filter(st=>st.w||st.r||st.d||st.t)
+          sets:ex.sets.map((st,si)=>({...finalizeSet(st,ex,unit),...(rests[ex.uid+":"+si]||{})})).filter(st=>st.w||st.r||st.d||st.t)
         };
       })
     };
     await saveSession(session);
+    if(clearRestSession) clearRestSession();
     if(clearDraft) await clearDraft(); // Option A: clear draft on successful save
     setSaved(true);
     setTimeout(()=>setView("history"),1200);
@@ -16944,7 +17194,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
   const renderSetRow=(ex,ei,st,si)=>{
     const xm=ex.mode||"strength";
     const setLbl=<div style={{color:"#475569",fontSize:11,minWidth:32,textAlign:"center"}}>Set {si+1}</div>;
-    const doneBtn=<button onClick={()=>upSet(ei,si,"done",!st.done)} style={{...S.doneB,...(st.done?S.doneBA:{}),width:34,flexShrink:0,WebkitTapHighlightColor:"transparent"}}>✓</button>;
+    const doneBtn=<button onClick={()=>toggleDone(ei,si)} style={{...S.doneB,...(st.done?S.doneBA:{}),width:34,flexShrink:0,WebkitTapHighlightColor:"transparent"}}>✓</button>;
     if(xm==="strength") return(
       <div key={si} style={{display:"grid",gridTemplateColumns:"auto 1fr 1fr 1fr 1fr auto",gap:6,alignItems:"center",marginBottom:6}}>
         {setLbl}
@@ -17009,7 +17259,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
               setExercises(loggerDraft.exercises||[]);
               setShowDraftBanner(false);
             }} style={S.bp}>↩ Restore Session</button>
-            <button onClick={async()=>{await clearDraft();setShowDraftBanner(false);setMode(null);setExercises([]);setName("");setSessionNotes("");setSelW(null);}} style={S.bs}>Discard</button>
+            <button onClick={async()=>{if(clearRestSession) clearRestSession();await clearDraft();setShowDraftBanner(false);setMode(null);setExercises([]);setName("");setSessionNotes("");setSelW(null);}} style={S.bs}>Discard</button>
           </div>
         </div>
       )}
@@ -17083,19 +17333,9 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
             <div style={{color:"#94a3b8",fontSize:13,textAlign:"center",marginBottom:20}}>Your progress will not be saved.</div>
             <div style={{display:"flex",gap:10}}>
               <button onClick={()=>setShowCancelConfirm(false)} style={{...S.bs,flex:1,padding:"11px 0",fontSize:14}}>Keep Going</button>
-              <button onClick={async()=>{await clearDraft();setShowCancelConfirm(false);setMode(null);setExercises([]);setName("");setSessionNotes("");setSelW(null);setView("dashboard");}} style={{...S.bd,flex:1,padding:"11px 0",fontSize:14}}>Yes, Cancel</button>
+              <button onClick={async()=>{if(clearRestSession) clearRestSession();await clearDraft();setShowCancelConfirm(false);setMode(null);setExercises([]);setName("");setSessionNotes("");setSelW(null);setView("dashboard");}} style={{...S.bd,flex:1,padding:"11px 0",fontSize:14}}>Yes, Cancel</button>
             </div>
           </div>
-        </div>
-      )}
-
-      {restSecs!==null&&(
-        <div style={{position:"fixed",top:72,right:16,zIndex:100,background:"#0f172a",border:"2px solid #f59e0b",borderRadius:14,padding:"12px 20px",textAlign:"center",boxShadow:"0 8px 32px rgba(0,0,0,0.6)"}}>
-          <div style={{color:"#64748b",fontSize:10,marginBottom:4}}>REST TIMER</div>
-          <div style={{color:restSecs<=10?"#ef4444":"#f59e0b",fontSize:34,fontWeight:900,fontFamily:"monospace"}}>
-            {Math.floor(restSecs/60)}:{String(restSecs%60).padStart(2,"0")}
-          </div>
-          <button onClick={()=>{clearInterval(timerRef.current);setRestSecs(null);}} style={{marginTop:6,background:"transparent",border:"1px solid #475569",borderRadius:6,color:"#64748b",fontSize:11,padding:"3px 10px",cursor:"pointer",WebkitTapHighlightColor:"transparent"}}>Skip</button>
         </div>
       )}
 
@@ -17155,6 +17395,17 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
           <textarea value={sessionNotes} onChange={e=>setSessionNotes(e.target.value)}
             placeholder="How did it feel? Any PRs, soreness, notes..."
             style={{...S.inp,marginTop:6,minHeight:60,resize:"vertical",lineHeight:1.5}}/>
+          {!editMode&&setRestPref&&(
+            <div style={{marginTop:12}}>
+              <div style={S.lbl}>Rest Timer</div>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap",marginTop:6}}>
+                {REST_PREF_LABELS.map(([k,l])=>(
+                  <button key={k} onClick={()=>setRestPref(k)} aria-pressed={!!restPrefs[k]} style={{...S.chip,fontSize:11,padding:"5px 10px",...(restPrefs[k]?S.chipA:{})}}>{restPrefs[k]?"✓ ":""}{l}</button>
+                ))}
+                {testRestAlert&&<button onClick={testRestAlert} style={{...S.chip,fontSize:11,padding:"5px 10px"}}>🔔 Test alert</button>}
+              </div>
+            </div>
+          )}
         </div>
 
         <div style={S.card}>
@@ -17325,8 +17576,8 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
               <div style={{display:"flex",gap:8,marginTop:8,flexWrap:"wrap"}}>
                 <button onClick={()=>addSet(ei)} style={S.addS}>+ Set</button>
                 {ex.sets.length>1&&<button onClick={()=>remSet(ei,ex.sets.length-1)} style={S.addS}>− Set</button>}
-                {[60,90,120].map(s=>(
-                  <button key={s} onClick={()=>startTimer(s)} style={{...S.tmrB,WebkitTapHighlightColor:"transparent"}}>⏱ {s}s</button>
+                {!editMode&&[60,90,120].map(s=>(
+                  <button key={s} onClick={()=>manualRest(ex,s)} style={{...S.tmrB,WebkitTapHighlightColor:"transparent"}}>⏱ {s}s</button>
                 ))}
               </div>
               <div style={{marginTop:10}}>
@@ -17634,6 +17885,9 @@ function SessionDetail({session,unit}){
                 </div>
               ))}
             </div>
+            {(()=>{const rs=(ex.sets||[]).filter(st=>(st.w||st.r||st.d||st.t)&&st.rest>0); if(!rs.length) return null; const anyApprox=rs.some(st=>st.restApprox); return(
+              <div style={{color:"#64748b",fontSize:11,marginTop:6}}>⏱ Rest {rs.map(st=>(st.restApprox?"~":"")+fmtClock(st.rest*1000)).join(" · ")}{anyApprox&&<span style={{color:"#475569"}}> (~ = until your next ✓)</span>}</div>
+            );})()}
           </div>
         ))
       ):(
@@ -17995,14 +18249,14 @@ function exportJSON(sessions){
 }
 function exportCSV(sessions){
   const q=(v)=>`"${String(v??"").replace(/"/g,'""')}"`;
-  const rows=[["date","session_name","program_id","exercise","set_number","weight_lb","reps","rir","rpe","mode","distance_m","time"]];
+  const rows=[["date","session_name","program_id","exercise","set_number","weight_lb","reps","rir","rpe","mode","distance_m","time","rest_s","rest_approx"]];
   sessions.forEach(s=>{
-    if(!s.exercises?.length){rows.push([s.date.slice(0,10),q(s.name),s.progId||"","-","-","-","-","-","-","-","-","-"]);return;}
+    if(!s.exercises?.length){rows.push([s.date.slice(0,10),q(s.name),s.progId||"","-","-","-","-","-","-","-","-","-","-","-"]);return;}
     s.exercises.forEach(ex=>{
       const mode=ex.mode||"strength";
-      if(!ex.sets?.length){rows.push([s.date.slice(0,10),q(s.name),s.progId||"",q(ex.name),"-","-","-","-","-",mode,"-","-"]);return;}
+      if(!ex.sets?.length){rows.push([s.date.slice(0,10),q(s.name),s.progId||"",q(ex.name),"-","-","-","-","-",mode,"-","-","-","-"]);return;}
       ex.sets.filter(st=>st.w||st.r||st.d||st.t).forEach((st,j)=>{
-        rows.push([s.date.slice(0,10),q(s.name),s.progId||"",q(ex.name),j+1,st.w||"",st.r||"",st.rir||"",st.rpe||"",mode,st.d||"",st.t||""]);
+        rows.push([s.date.slice(0,10),q(s.name),s.progId||"",q(ex.name),j+1,st.w||"",st.r||"",st.rir||"",st.rpe||"",mode,st.d||"",st.t||"",st.rest??"",st.restApprox?"yes":""]);
       });
     });
   });
@@ -18380,5 +18634,5 @@ function Nutrition() {
     </div>
   );
 }
-// IronLog v4.9.1
+// IronLog v4.10.0
 

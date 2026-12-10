@@ -10,6 +10,7 @@ A workout logging PWA built with React. No backend, no account required — ever
 
 - Log workouts session by session, either freestyle or from a built-in program
 - Track weight × reps with RIR and RPE, or **distance + time** (with pace), **reps + time**, or **time only**, per exercise
+- Rest timer that starts when you tick a set, beeps, vibrates and flashes at zero, counts past zero, keeps the screen on, and records how long you actually rested
 - 37 programs across 12 categories, including **HYROX** (8-week and 12-week plans, a beginner hybrid plan and official-format race simulations) and **tennis** (serve power, wrist and shoulder injury prevention, and the LTA's Baseline Warrior follow-along)
 - Week-by-week programs with a "Week N of M" selector that tracks where you are
 - HYROX 2026/27 race standards for every division, shown next to the matching exercises while you log
