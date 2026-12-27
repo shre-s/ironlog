@@ -5,6 +5,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [4.10.1] — 2026-12-27
+
+### Added
+- **Backups carry everything needed to move phones.** History → ⬇ JSON now saves your custom exercises (with muscle groups), PRs, settings (kg/lb, rest timer, HYROX division) and active program along with your sessions. Importing merges sessions, custom exercises and PRs (a custom exercise named like a built-in one is skipped, since the built-in is already in the list). If the backup's settings or active program differ from this phone's, a dialog lists each one next to this phone's value, all ticked, and you choose which to use. The active program comes back on the same week, since its start date travels with it. Older versions of the app can still import these files; they just read the sessions.
+- **Edit or delete custom exercises.** In the exercise picker, a new "custom" chip lists all your custom exercises, and the ✎ button next to one lets you change its muscle group or delete it. Deleting asks first and only removes it from the list: past sessions keep it with all their sets.
+
+### Fixed
+- **Custom exercises went missing after importing a backup.** Backups only held sessions, so custom exercises didn't come across, even though their sets did ("Last:" history matches by name). Importing a backup made before this version now rebuilds them from its sessions: every exercise logged since v4.9 keeps its ID, and custom IDs start with `custom_`. Each comes back under the name you logged it under most often, with its logging type (reps, time or distance), but without a muscle group, which sessions don't store; it shows as "no muscle group" until you set one or import a newer backup that has it. Exercises you've already re-added are kept as they are. Custom exercises last used before v4.9, and custom exercises named like a built-in one, aren't rebuilt.
+- **PRs ignored imported sessions.** Importing never updated your PR records, so the Dashboard's Top PRs and the 🏆 New PR alert only knew the lifts logged on the new phone, and the alert could fire for weights below your real best. Importing now rebuilds PRs from your whole history, without alerts, keeping the higher record from either phone.
+- **Importing a file whose sessions are already on the phone** now still adds its custom exercises, PRs and settings, instead of stopping at "No new sessions to import".
+- **One-time repair.** The first time the app opens after the update, it rebuilds missing custom exercises from the sessions already on the phone and rebuilds PRs, so a phone that imported an older backup is fixed without importing again.
+- **History showed imported sessions above newer ones.** Importing a backup put the imported sessions in front of the ones already on the phone instead of sorting them by date, and History lists sessions in the order they're stored. So after switching phones, logging a couple of workouts and then importing the old phone's backup, the old sessions sat at the top of History and the newest ones at the bottom. Sessions are now kept newest first by the time they were logged whenever the list changes: saving, importing, undoing a delete or restoring a deleted session. The Dashboard's Recent Sessions had the same problem and is fixed too.
+- **Lists already out of order fix themselves.** The first time the app opens after the update, it sorts your saved sessions and saves them back in order.
+- **Undoing a delete** now puts the session back at its own date instead of at the top of History.
+
+---
+
 ## [4.10.0] — 2026-12-09
 
 ### Added

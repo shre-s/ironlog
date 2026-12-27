@@ -13057,7 +13057,7 @@ const LEGACY_EX = {
 
 
 // ── Exercise lookup & logging helpers (v4.9.0) ───────────
-const APP_VERSION = "4.10.0";
+const APP_VERSION = "4.10.1";
 const EX_BY_ID = Object.fromEntries(ALL_EX.map(e=>[e.id,e]));
 const EX_BY_NAME = Object.fromEntries(ALL_EX.map(e=>[e.name.toLowerCase(),e]));
 const getEx = (id) => (id && (EX_BY_ID[id] || EX_BY_ID[LEGACY_EX[id]])) || null;
@@ -13298,6 +13298,124 @@ function hxLoad(st,div,unit){
 }
 function getHxDiv(){ try{ const v=localStorage.getItem("il_hx_div"); return HX_DIVS.some(d=>d.id===v)?v:null; }catch{ return null; } }
 function setHxDiv(v){ try{ localStorage.setItem("il_hx_div",v); }catch{} }
+
+// Sessions are kept newest-first by when they were logged (v4.10.1). Ties keep their order; a session
+// without a readable date goes to the end.
+const sessionTime = (s) => { const t = Date.parse(s?.date); return Number.isFinite(t) ? t : -Infinity; };
+function sortSessions(list){
+  if(!Array.isArray(list)) return list;
+  return list.map((s,i)=>[s,i]).sort((a,b)=>(sessionTime(b[0])-sessionTime(a[0]))||(a[1]-b[1])).map(x=>x[0]);
+}
+
+// ── Backups (v4.10.1) ─────────────────────────────────────
+// A backup carries what's needed to move to another phone: sessions, custom exercises, PRs, settings
+// (units, rest timer, HYROX division) and the active program. Backups made before v4.10.1 hold sessions only.
+const BACKUP_FORMAT = 2;
+const lcName = (s) => String(s??"").trim().toLowerCase();
+const LIB_NAMES = new Set(ALL_EX.map(e=>lcName(e.name)));
+const isCustomId = (id) => typeof id==="string" && id.startsWith("custom_");
+
+// Custom exercises that sessions used but `known` lacks, rebuilt from the sessions. Since v4.9 every logged
+// exercise keeps its id and custom ids start with "custom_", so only those count. Sessions don't store the
+// muscle group, so cat is left blank; an entry without one is replaced when a full backup brings the original.
+function customFromSessions(sessions, known){
+  const ids=new Set((known||[]).map(e=>e&&e.id));
+  const names=new Set((known||[]).map(e=>lcName(e&&e.name)));
+  const byId=new Map();
+  (Array.isArray(sessions)?sessions:[]).forEach(s=>{
+    const t=sessionTime(s);
+    (s&&Array.isArray(s.exercises)?s.exercises:[]).forEach(ex=>{
+      const nm=String(ex?.name??"").trim();
+      if(!isCustomId(ex?.id)||!nm||ids.has(ex.id)) return;
+      const g=byId.get(ex.id)||{names:new Map(),t:-Infinity,mode:null};
+      const c=g.names.get(nm)||{n:0,t:-Infinity};
+      g.names.set(nm,{n:c.n+1,t:Math.max(c.t,t)});
+      if(t>=g.t){ g.t=t; g.mode=ex.mode||null; }
+      byId.set(ex.id,g);
+    });
+  });
+  const out=[];
+  byId.forEach((g,id)=>{
+    // the name it was logged under most often (it may have been renamed with ✏️ in one session), then the latest
+    const name=[...g.names.entries()].sort((a,b)=>(b[1].n-a[1].n)||(b[1].t-a[1].t))[0][0];
+    const k=lcName(name);
+    if(names.has(k)||LIB_NAMES.has(k)) return;
+    names.add(k);
+    const cx={id,name,cat:"",equipment:"",pattern:"",isCustom:true};
+    if(TRACKS.includes(g.mode)&&g.mode!==inferTrack({name})) cx.track=g.mode; // keep how it was logged
+    out.push(cx);
+  });
+  return out;
+}
+// A backup's custom exercise list, checked; null when the backup has none (made before v4.10.1)
+function cleanCustomList(list){
+  if(!Array.isArray(list)) return null;
+  const seen=new Set(), out=[];
+  list.forEach((e,i)=>{
+    const name=String(e?.name??"").trim(), k=lcName(name);
+    if(!name||seen.has(k)) return;
+    seen.add(k);
+    const cx={id:typeof e.id==="string"&&e.id?e.id:`custom_${Date.now()}_${i}`,name,cat:EX_CATS.includes(e.cat)?e.cat:"",
+      equipment:typeof e.equipment==="string"?e.equipment:"",pattern:typeof e.pattern==="string"?e.pattern:"",isCustom:true};
+    if(TRACKS.includes(e.track)) cx.track=e.track;
+    out.push(cx);
+  });
+  return out;
+}
+// Adds a backup's custom exercises by name (ignoring case). One already here is kept, except an entry without a
+// muscle group (rebuilt from sessions), which the backup's version replaces. Names of built-in exercises are
+// skipped: the built-in one is already in the list.
+function mergeCustomEx(current, incoming){
+  const list=[...(current||[])]; let added=0, updated=0;
+  (incoming||[]).forEach(e=>{
+    if(LIB_NAMES.has(lcName(e.name))) return;
+    const i=list.findIndex(x=>lcName(x.name)===lcName(e.name));
+    if(i<0){ list.push(e); added++; }
+    else if(!list[i].cat&&e.cat){ list[i]={...e}; updated++; }
+  });
+  return {list,added,updated};
+}
+// The higher record of the two for each exercise
+function mergePRs(a, b){
+  const out={...(a&&typeof a==="object"?a:{})};
+  if(b&&typeof b==="object") Object.entries(b).forEach(([k,v])=>{
+    if(v&&typeof v.e1rm==="number"&&!(out[k]&&out[k].e1rm>=v.e1rm)) out[k]=v;
+  });
+  return out;
+}
+function cleanRestPrefs(p){
+  if(!p||typeof p!=="object") return null;
+  const out={...REST_PREFS_DEFAULT};
+  Object.keys(REST_PREFS_DEFAULT).forEach(k=>{ if(typeof p[k]==="boolean") out[k]=p[k]; });
+  return out;
+}
+function cleanProgram(p){
+  if(!p||typeof p!=="object"||!PROGRAMS.some(x=>x.id===p.id)) return null;
+  return Number.isFinite(Date.parse(p.startDate))?{id:p.id,startDate:p.startDate}:{id:p.id};
+}
+const progLabel = (p) => {
+  const prog=PROGRAMS.find(x=>x.id===p.id); if(!prog) return String(p.id);
+  const n=progWeekCount(prog);
+  return n>1?`${prog.name} · week ${currentProgWeek(prog,p)} of ${n}`:prog.name;
+};
+const restPrefsLabel = (p) => REST_PREF_LABELS.filter(([k])=>p&&p[k]).map(([,l])=>l).join(", ")||"all off";
+const hxDivLabel = (id) => HX_DIVS.find(d=>d.id===id)?.label||String(id);
+// Settings in a backup that differ from this phone's: offered to the user, never applied on their own
+function settingsOffer(b, cur){
+  const items=[];
+  const s=b.settings&&typeof b.settings==="object"?b.settings:{};
+  const p=cleanProgram(b.activeProgram), a=cur.activeProg;
+  if(p&&!(a&&a.id===p.id&&(a.startDate||"")===(p.startDate||"")))
+    items.push({key:"program",label:"Active program",value:progLabel(p),current:a?progLabel(a):"none",apply:p});
+  if((s.unit==="lb"||s.unit==="kg")&&s.unit!==cur.unit)
+    items.push({key:"unit",label:"Units",value:s.unit,current:cur.unit,apply:s.unit});
+  const rp=cleanRestPrefs(s.restPrefs);
+  if(rp&&Object.keys(rp).some(k=>rp[k]!==(cur.restPrefs||{})[k]))
+    items.push({key:"rest",label:"Rest timer",value:restPrefsLabel(rp),current:restPrefsLabel(cur.restPrefs),apply:rp});
+  if(HX_DIVS.some(d=>d.id===s.hxDiv)&&s.hxDiv!==cur.hxDiv)
+    items.push({key:"hx",label:"HYROX division",value:hxDivLabel(s.hxDiv),current:cur.hxDiv?hxDivLabel(cur.hxDiv):"not set",apply:s.hxDiv});
+  return items.length?items:null;
+}
 
 // One-time v4.9 history fix: v4.8 program sessions saved raw exercise ids (e.g. "bench_press") as names
 function migrateExList(exs){
@@ -16320,6 +16438,7 @@ export default function IronLog() {
   const [activeProg,setActiveProg] = useState(null);
   const [customExercises,setCustomExercises] = useState([]); // {id,name,cat,equipment,pattern}
   const [prs,setPrs] = useState({});
+  const [importOffer,setImportOffer] = useState(null); // v4.10.1: settings from an imported backup, waiting for the user's choice
   const [loaded,setLoaded] = useState(false);
   const [toasts,setToasts] = useState([]);
   const [editSession,setEditSession] = useState(null); // session being edited
@@ -16357,7 +16476,7 @@ export default function IronLog() {
       let s=await store.get("il_sessions");
       let d=await store.get("il_deleted");
       const p=await store.get("il_prog");
-      const cx=await store.get("il_custom_ex");
+      let cx=await store.get("il_custom_ex");
       let savedPrs=await store.get("il_prs");
       let draft=await store.get("il_draft"); // Option A: restore draft
       const savedUnit=await store.get("il_unit");
@@ -16375,6 +16494,18 @@ export default function IronLog() {
           await store.set("il_migr_v49",{at:new Date().toISOString()});
         }catch(e){ console.warn("IronLog v4.9 migration skipped",e); }
       }
+      // v4.10.1 one-time repair: imports before this version brought sessions only, so custom exercises used in
+      // them were missing from the exercise list, and PRs ignored the imported history
+      let restoredCx=0;
+      if(!(await store.get("il_migr_v4101"))){
+        try{
+          const known=Array.isArray(cx)?cx:[];
+          const add=customFromSessions(Array.isArray(s)?s:[],known);
+          if(add.length){ cx=[...known,...add]; await store.set("il_custom_ex",cx); restoredCx=add.length; }
+          if(Array.isArray(s)&&s.length){ savedPrs=rebuildPRs(s,savedPrs); await store.set("il_prs",savedPrs); }
+          await store.set("il_migr_v4101",{at:new Date().toISOString()});
+        }catch(e){ console.warn("IronLog v4.10.1 repair skipped",e); }
+      }
       if(savedUnit) setUnit(savedUnit);
       const rp={...REST_PREFS_DEFAULT,...(savedRestPrefs||{})};
       setRestPrefs(rp);
@@ -16384,6 +16515,11 @@ export default function IronLog() {
         setRest(past?{...savedRest,warned:true,alerted:true}:savedRest);
         if(!past&&rp.sound) RestAudio.schedule(savedRest.endAt,rp.warn&&!savedRest.warned);
         if(rp.awake) RestWake.acquire();
+      }
+      if(Array.isArray(s)){
+        const sorted=sortSessions(s);
+        if(sorted.some((x,i)=>x!==s[i])) await store.set("il_sessions",sorted);
+        s=sorted;
       }
       if(s) setSessions(s);
       if(cx) setCustomExercises(cx);
@@ -16398,6 +16534,7 @@ export default function IronLog() {
       }
       if(p) setActiveProg(p);
       setLoaded(true);
+      if(restoredCx) addToast(`✅ Restored ${restoredCx} custom exercise${restoredCx>1?"s":""} from your history`,{duration:6000});
     })();
   },[]);
 
@@ -16494,7 +16631,7 @@ export default function IronLog() {
   const saveSession = useCallback(async(s)=>{
     // Check for new PRs before saving
     const {newPRs}=detectNewPRs(s,prs);
-    const u=[s,...sessions];
+    const u=sortSessions([s,...sessions]);
     setSessions(u);
     await store.set("il_sessions",u);
     // Update PR store
@@ -16542,7 +16679,7 @@ export default function IronLog() {
       committed=true;
       clearTimeout(undoTimers.current[toastId]);
       setSessions(prev=>{
-        const restored=[s,...prev.filter(x=>x.id!==id)];
+        const restored=sortSessions([s,...prev.filter(x=>x.id!==id)]);
         store.set("il_sessions",restored);
         return restored;
       });
@@ -16555,7 +16692,7 @@ export default function IronLog() {
     const item=deletedSessions.find(x=>x.session.id===id);
     if(!item) return;
     const newDel=deletedSessions.filter(x=>x.session.id!==id);
-    const restored=[...sessions,item.session].sort((a,b)=>new Date(b.date)-new Date(a.date));
+    const restored=sortSessions([...sessions,item.session]);
     setDeletedSessions(newDel); setSessions(restored);
     await store.set("il_deleted",newDel); await store.set("il_sessions",restored);
     addToast(`Restored: ${item.session.name}`);
@@ -16574,16 +16711,63 @@ export default function IronLog() {
     setCustomExercises(u);
     await store.set("il_custom_ex",u);
   },[customExercises]);
+  // v4.10.1: change a custom exercise's muscle group, or remove it from the list (sessions keep it)
+  const updateCustomEx = useCallback(async(id,patch)=>{
+    const u=customExercises.map(e=>e.id===id?{...e,...patch}:e);
+    setCustomExercises(u);
+    await store.set("il_custom_ex",u);
+  },[customExercises]);
+  const deleteCustomEx = useCallback(async(id)=>{
+    const u=customExercises.filter(e=>e.id!==id);
+    setCustomExercises(u);
+    await store.set("il_custom_ex",u);
+  },[customExercises]);
 
-  const importSessions = useCallback(async(incoming)=>{
+  // v4.10.1: sessions, custom exercises and PRs are merged; settings and the active program replace this
+  // phone's only if the user picks them in ImportSettingsModal
+  const importBackup = useCallback(async(data)=>{
+    const obj=data&&typeof data==="object"&&!Array.isArray(data)?data:null;
+    const fileSessions=(Array.isArray(data)?data:Array.isArray(obj?.sessions)?obj.sessions:[]).filter(s=>s&&typeof s==="object"&&s.id!=null);
     const existingIds=new Set(sessions.map(s=>s.id));
-    const newOnes=incoming.filter(s=>!existingIds.has(s.id));
-    if(newOnes.length===0){ addToast("No new sessions to import",{type:"info"}); return; }
-    const merged=[...newOnes,...sessions];
-    setSessions(merged);
-    await store.set("il_sessions",merged);
-    addToast(`✅ Imported ${newOnes.length} session${newOnes.length>1?"s":""}`);
-  },[sessions,addToast]);
+    const newOnes=fileSessions.filter(s=>!existingIds.has(s.id));
+    const merged=newOnes.length?sortSessions([...newOnes,...sessions]):sessions;
+    // custom exercises: the backup's own list, or for a backup made before v4.10.1, rebuilt from its sessions
+    const fileList=cleanCustomList(obj?.customExercises);
+    let cx=customExercises, cxAdded=0, cxFilled=0;
+    if(fileList){ const m=mergeCustomEx(cx,fileList); if(m.added||m.updated){ cx=m.list; cxAdded=m.added; cxFilled=m.updated; } }
+    else{ const add=customFromSessions(fileSessions,cx); if(add.length){ cx=[...cx,...add]; cxAdded=add.length; } }
+    if(newOnes.length){ setSessions(merged); await store.set("il_sessions",merged); }
+    if(cx!==customExercises){ setCustomExercises(cx); await store.set("il_custom_ex",cx); }
+    // PRs: rebuilt from the whole history, keeping the higher record from either phone
+    const filePrs=obj&&obj.prs&&typeof obj.prs==="object"?obj.prs:null;
+    if(newOnes.length||filePrs){ const np=rebuildPRs(merged,mergePRs(prs,filePrs)); setPrs(np); await store.set("il_prs",np); }
+    const parts=[];
+    if(newOnes.length) parts.push(`${newOnes.length} session${newOnes.length>1?"s":""}`);
+    if(cxAdded) parts.push(`${cxAdded} custom exercise${cxAdded>1?"s":""}`);
+    if(cxFilled) parts.push(`muscle groups for ${cxFilled} exercise${cxFilled>1?"s":""}`);
+    const offer=obj?settingsOffer(obj,{unit,restPrefs,hxDiv:getHxDiv(),activeProg}):null;
+    if(parts.length) addToast(`✅ Imported ${parts.join(" · ")}`);
+    else if(!offer) addToast("No new sessions or exercises to import",{type:"info"});
+    if(offer) setImportOffer(offer);
+  },[sessions,customExercises,prs,unit,restPrefs,activeProg,addToast]);
+  const applyImportOffer = useCallback(async(items)=>{
+    setImportOffer(null);
+    for(const it of items){
+      if(it.key==="program"){ setActiveProg(it.apply); await store.set("il_prog",it.apply); }
+      else if(it.key==="unit"){ setUnit(it.apply); await store.set("il_unit",it.apply); }
+      else if(it.key==="rest"){
+        const np=it.apply; restPrefsRef.current=np; setRestPrefs(np); await store.set("il_rest_prefs",np);
+        const r=restRef.current;
+        if(r&&r.endAt>Date.now()){ if(np.sound) RestAudio.schedule(r.endAt,np.warn&&!r.warned); else RestAudio.cancel(); }
+        if(r){ if(np.awake) RestWake.acquire(); else RestWake.release(); }
+      }
+      else if(it.key==="hx") setHxDiv(it.apply);
+    }
+    if(items.length) addToast(`✅ Using the backup's ${items.map(i=>i.label.toLowerCase()).join(", ")}`);
+  },[addToast]);
+  // v4.10.1: the JSON backup carries everything needed to move to another phone
+  const buildBackup=()=>({app:"IronLog",format:BACKUP_FORMAT,version:APP_VERSION,exported:new Date().toISOString(),
+    sessions,customExercises,prs,settings:{unit,restPrefs,hxDiv:getHxDiv()},activeProgram:activeProg||null});
 
   if(!loaded) return <div style={{...S.app,display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{color:"#f59e0b",fontSize:18,letterSpacing:2}}>LOADING...</span></div>;
 
@@ -16603,7 +16787,7 @@ export default function IronLog() {
           </div>
         </header>
         <main style={S.main}>
-          <WorkoutLogger activeProg={activeProg} saveSession={updateSession} setView={()=>setEditSession(null)} customExercises={customExercises} saveCustomEx={saveCustomEx} sessions={sessions} editMode={true} editData={editSession} unit={unit}/>
+          <WorkoutLogger activeProg={activeProg} saveSession={updateSession} setView={()=>setEditSession(null)} customExercises={customExercises} saveCustomEx={saveCustomEx} updateCustomEx={updateCustomEx} deleteCustomEx={deleteCustomEx} sessions={sessions} editMode={true} editData={editSession} unit={unit}/>
         </main>
         <RestTimerBar rest={rest} now={restNow} onAdjust={adjustRest} onEnd={endRest} flashKey={restFlash.key} flashOn={restFlash.on}/>
         <Toast toasts={toasts} removeToast={removeToast}/>
@@ -16634,12 +16818,13 @@ export default function IronLog() {
       <main style={S.main}>
         {view==="dashboard"  && <Dashboard sessions={sessions} activeProg={activeProg} setView={setView} prs={prs} customExercises={customExercises} goToHistory={goToHistory} unit={unit}/>}
         {view==="programs"   && <ProgramBrowser activeProg={activeProg} saveProg={saveProg} setView={setView} unit={unit}/>}
-        {view==="log"        && <WorkoutLogger activeProg={activeProg} saveSession={saveSession} setView={setView} customExercises={customExercises} saveCustomEx={saveCustomEx} sessions={sessions} loggerDraft={loggerDraft} saveDraft={saveDraft} clearDraft={clearDraft} unit={unit} startRest={startRest} restPrefs={restPrefs} setRestPref={setRestPref} testRestAlert={testRestAlert} restMarks={restMarks} clearRestSession={clearRestSession} cancelRestFor={cancelRestFor}/>}
-        {view==="history"    && <History sessions={sessions} delSession={delSession} importSessions={importSessions} deletedSessions={deletedSessions} restoreSession={restoreSession} permDeleteSession={permDeleteSession} setEditSession={setEditSession} historyMode={historyMode} setHistoryMode={setHistoryMode} historyCalView={historyCalView} setHistoryCalView={setHistoryCalView} historyExp={historyExp} setHistoryExp={setHistoryExp} historyFlt={historyFlt} setHistoryFlt={setHistoryFlt} unit={unit}/>}
+        {view==="log"        && <WorkoutLogger activeProg={activeProg} saveSession={saveSession} setView={setView} customExercises={customExercises} saveCustomEx={saveCustomEx} updateCustomEx={updateCustomEx} deleteCustomEx={deleteCustomEx} sessions={sessions} loggerDraft={loggerDraft} saveDraft={saveDraft} clearDraft={clearDraft} unit={unit} startRest={startRest} restPrefs={restPrefs} setRestPref={setRestPref} testRestAlert={testRestAlert} restMarks={restMarks} clearRestSession={clearRestSession} cancelRestFor={cancelRestFor}/>}
+        {view==="history"    && <History sessions={sessions} delSession={delSession} importBackup={importBackup} getBackup={buildBackup} deletedSessions={deletedSessions} restoreSession={restoreSession} permDeleteSession={permDeleteSession} setEditSession={setEditSession} historyMode={historyMode} setHistoryMode={setHistoryMode} historyCalView={historyCalView} setHistoryCalView={setHistoryCalView} historyExp={historyExp} setHistoryExp={setHistoryExp} historyFlt={historyFlt} setHistoryFlt={setHistoryFlt} unit={unit}/>}
         {view==="nutrition"  && <Nutrition/>}
         <AppFooter/>
       </main>
       <RestTimerBar rest={rest} now={restNow} onAdjust={adjustRest} onEnd={endRest} flashKey={restFlash.key} flashOn={restFlash.on}/>
+      {importOffer&&<ImportSettingsModal items={importOffer} onApply={applyImportOffer} onClose={()=>setImportOffer(null)}/>}
       <Toast toasts={toasts} removeToast={removeToast}/>
     </div>
   );
@@ -16667,7 +16852,7 @@ function Dashboard({sessions,activeProg,setView,prs,customExercises,goToHistory,
   const catCounts={};
   sessions.forEach(s=>s.exercises?.forEach(ex=>{
     const found=[...ALL_EX,...customExercises].find(e=>e.name===ex.name);
-    if(found){ catCounts[found.cat]=(catCounts[found.cat]||0)+1; }
+    if(found&&found.cat){ catCounts[found.cat]=(catCounts[found.cat]||0)+1; }
   }));
   const topCat=Object.entries(catCounts).sort((a,b)=>b[1]-a[1])[0]?.[0];
 
@@ -17010,7 +17195,7 @@ function ProgDetail({prog,isActive,activeProg,saveProg,setView,m,unit}){
 }
 
 // ── WORKOUT LOGGER (enhanced: custom ex save, overload suggestions, edit mode, notes) ──
-function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCustomEx,sessions,editMode=false,editData=null,loggerDraft,saveDraft,clearDraft,unit,startRest,restPrefs=REST_PREFS_DEFAULT,setRestPref,testRestAlert,restMarks,clearRestSession,cancelRestFor}){
+function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCustomEx,updateCustomEx,deleteCustomEx,sessions,editMode=false,editData=null,loggerDraft,saveDraft,clearDraft,unit,startRest,restPrefs=REST_PREFS_DEFAULT,setRestPref,testRestAlert,restMarks,clearRestSession,cancelRestFor}){
   const allEx=[...customExercises.map(e=>({...e,isCustom:true})),...ALL_EX];
   const prog=activeProg?PROGRAMS.find(p=>p.id===activeProg.id):null;
 
@@ -17066,6 +17251,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
   const [showCancelConfirm,setShowCancelConfirm]=useState(false); // Change 6: cancel session confirm
   const [prevSetsModal,setPrevSetsModal]=useState(null); // Change 4: {exName, sets, date, sessionName}
   const [instrModal,setInstrModal]=useState(null); // Change 7A: {name, level, instructions[]}
+  const [editCx,setEditCx]=useState(null); // v4.10.1: custom exercise being edited
   const [expandedInstr,setExpandedInstr]=useState(new Set()); // Change 7B: uids with instructions expanded
   const origExName=useRef(null);                         // original name before edit
 
@@ -17132,7 +17318,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
       setExercises(p=>[...p,newLogEx(newEx)]);
       setCustomName(""); setShowCustomCatPicker(false);
     } else {
-      setCustomCat(selCat);
+      setCustomCat(EX_CATS.includes(selCat)?selCat:"chest");
       setShowCustomCatPicker(true);
     }
   };
@@ -17184,6 +17370,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
 
   const catExs=query
     ?allEx.filter(e=>e.name.toLowerCase().includes(query.toLowerCase())).slice(0,30)
+    :selCat==="custom"?allEx.filter(e=>e.isCustom)
     :allEx.filter(e=>selCat==="hyrox"?(e.cat==="hyrox"||e.hx):e.cat===selCat);
 
   const ALL_CATS_DISPLAY=EX_CATS;
@@ -17307,6 +17494,12 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
         </div>
       )}
 
+      {/* v4.10.1: change a custom exercise's muscle group, or delete it */}
+      {editCx&&<CustomExEditor ex={editCx}
+        uses={sessions.filter(s=>s.exercises?.some(x=>lcName(x.name)===lcName(editCx.name))).length}
+        onSave={async(cat)=>{ await updateCustomEx(editCx.id,{cat}); setEditCx(null); }}
+        onDelete={async()=>{ await deleteCustomEx(editCx.id); setEditCx(null); }}
+        onClose={()=>setEditCx(null)}/>}
       {/* Change 7A: Exercise instruction modal */}
       {instrModal&&(
         <div onClick={()=>setInstrModal(null)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:300,display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"0 0 80px"}}>
@@ -17414,6 +17607,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
           {!query&&(
             <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
               {ALL_CATS_DISPLAY.map(c=><button key={c} onClick={()=>setSelCat(c)} style={{...S.chip,fontSize:11,padding:"4px 10px",...(selCat===c?S.chipA:{})}}>{c}</button>)}
+              {(customExercises.length>0||selCat==="custom")&&<button onClick={()=>setSelCat("custom")} style={{...S.chip,fontSize:11,padding:"4px 10px",borderColor:"rgba(139,92,246,0.35)",color:"#a78bfa",...(selCat==="custom"?{fontWeight:700,borderColor:"#a78bfa",background:"rgba(139,92,246,0.2)"}:{})}}>custom</button>}
             </div>
           )}
           <div style={{maxHeight:180,overflowY:"auto"}}>
@@ -17424,9 +17618,10 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                   <button onClick={()=>addEx(ex)} style={{flex:1,textAlign:"left",padding:"8px 10px",background:"transparent",border:"none",cursor:"pointer",color:"#e2e8f0",borderRadius:6,fontSize:13,WebkitTapHighlightColor:"transparent"}}>
                     + {ex.name}
                     {ex.isCustom&&<span style={{marginLeft:6,background:"rgba(139,92,246,0.2)",color:"#a78bfa",fontSize:9,fontWeight:700,padding:"1px 5px",borderRadius:4,verticalAlign:"middle"}}>CUSTOM</span>}
-                    <span style={{color:"#475569",fontSize:11}}> ({ex.cat})</span>
+                    <span style={{color:"#475569",fontSize:11}}> ({ex.cat||"no muscle group"})</span>
                   </button>
                   {instr&&<button onClick={e=>{e.stopPropagation();setInstrModal({name:ex.name,...exGuide(ex.id)});}} title="How to do this exercise" style={{background:"transparent",border:"1px solid rgba(100,116,139,0.3)",color:"#64748b",borderRadius:"50%",width:22,height:22,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,WebkitTapHighlightColor:"transparent",outline:"none",fontWeight:700}}>ⓘ</button>}
+                  {ex.isCustom&&<button onClick={e=>{e.stopPropagation();setEditCx(ex);}} title="Change muscle group or delete" aria-label={`Edit ${ex.name}`} style={{background:"transparent",border:"1px solid rgba(139,92,246,0.35)",color:"#a78bfa",borderRadius:"50%",width:22,height:22,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,WebkitTapHighlightColor:"transparent",outline:"none",fontWeight:700,padding:0}}>✎</button>}
                 </div>
               );
             })}
@@ -17602,7 +17797,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
 }
 
 // ── HISTORY ───────────────────────────────────────────────
-function History({sessions,delSession,importSessions,deletedSessions,restoreSession,permDeleteSession,setEditSession,historyMode,setHistoryMode,historyCalView,setHistoryCalView,historyExp,setHistoryExp,historyFlt,setHistoryFlt,unit}){
+function History({sessions,delSession,importBackup,getBackup,deletedSessions,restoreSession,permDeleteSession,setEditSession,historyMode,setHistoryMode,historyCalView,setHistoryCalView,historyExp,setHistoryExp,historyFlt,setHistoryFlt,unit}){
   const mode=historyMode; const setMode=setHistoryMode;
   const calView=historyCalView; const setCalView=setHistoryCalView;
   const exp=historyExp; const setExp=setHistoryExp;
@@ -17627,8 +17822,7 @@ function History({sessions,delSession,importSessions,deletedSessions,restoreSess
     reader.onload=(ev)=>{
       try{
         const data=JSON.parse(ev.target.result);
-        const incoming=Array.isArray(data)?data:(data.sessions||[]);
-        importSessions(incoming);
+        Promise.resolve(importBackup(data)).catch(err=>{ console.error("IronLog import failed",err); alert("Import failed. Please use an IronLog JSON export."); });
       }catch{ alert("Invalid file. Please use an IronLog JSON export."); }
     };
     reader.readAsText(file);
@@ -17651,7 +17845,7 @@ function History({sessions,delSession,importSessions,deletedSessions,restoreSess
           <div><h1 style={S.pgT}>History</h1><p style={S.pgS}>{sessions.length} sessions logged</p></div>
           <div style={{display:"flex",gap:6,flexWrap:"wrap",justifyContent:"flex-end"}}>
             {sessions.length>0&&<>
-              <button onClick={()=>exportJSON(sessions)} title="Export JSON backup" style={ebtn}>⬇ JSON</button>
+              <button onClick={()=>exportJSON(getBackup())} title="Export a backup: sessions, custom exercises, PRs, settings and active program" style={ebtn}>⬇ JSON</button>
               <button onClick={()=>exportCSV(sessions)} title="Export CSV" style={ebtnG}>⬇ CSV</button>
               <button onClick={()=>setShowQR(true)} title="QR Export (last 30 days)" style={{...ebtn,background:"rgba(245,158,11,0.1)",border:"1px solid rgba(245,158,11,0.3)",color:"#f59e0b"}}>⬡ QR</button>
             </>}
@@ -18243,8 +18437,71 @@ function CalYearView({unit,currentDate,setCurrentDate,selectedDay,setSelectedDay
 }
 
 // ── EXPORT HELPERS ────────────────────────────────────────
-function exportJSON(sessions){
-  const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),sessions},null,2)],{type:"application/json"});
+// v4.10.1: settings found in an imported backup; each is used on this phone only if left ticked
+function ImportSettingsModal({items,onApply,onClose}){
+  const [on,setOn]=useState(()=>Object.fromEntries(items.map(i=>[i.key,true])));
+  const pick=items.filter(i=>on[i.key]);
+  return(
+    <div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:"0 24px"}}>
+      <div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Settings in this backup" style={{background:"#0d1627",border:"1px solid rgba(6,182,212,0.3)",borderRadius:20,padding:"22px 20px",width:"100%",maxWidth:360}}>
+        <div style={{color:"#f1f5f9",fontWeight:700,fontSize:16,marginBottom:4}}>Settings in this backup</div>
+        <div style={{color:"#64748b",fontSize:12,marginBottom:12}}>Sessions and exercises are merged already. Choose which of these to use on this phone.</div>
+        {items.map(i=>(
+          <label key={i.key} style={{display:"flex",gap:10,alignItems:"flex-start",padding:"10px 0",borderTop:"1px solid rgba(255,255,255,0.06)",cursor:"pointer"}}>
+            <input type="checkbox" checked={!!on[i.key]} onChange={()=>setOn(o=>({...o,[i.key]:!o[i.key]}))} style={{marginTop:3,accentColor:"#06b6d4",width:16,height:16,flexShrink:0}}/>
+            <div style={{minWidth:0}}>
+              <div style={{color:"#e2e8f0",fontSize:13,fontWeight:600}}>{i.label}: <span style={{color:"#67e8f9"}}>{i.value}</span></div>
+              <div style={{color:"#64748b",fontSize:11,marginTop:2}}>This phone: {i.current}</div>
+            </div>
+          </label>
+        ))}
+        <div style={{display:"flex",gap:10,marginTop:14}}>
+          <button onClick={onClose} style={{...S.bs,flex:1,padding:"11px 0",fontSize:14}}>Keep this phone's</button>
+          <button onClick={()=>pick.length&&onApply(pick)} disabled={!pick.length} style={{...S.bp,flex:1,padding:"11px 0",fontSize:14,opacity:pick.length?1:0.4}}>Use selected</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// v4.10.1: a custom exercise's muscle group can be changed; deleting removes it from the list, not from sessions
+function CustomExEditor({ex,uses,onSave,onDelete,onClose}){
+  const [cat,setCat]=useState(ex.cat||"");
+  const [confirm,setConfirm]=useState(false);
+  const can=!!cat&&cat!==ex.cat;
+  return(
+    <div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:"0 24px"}}>
+      <div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Edit custom exercise" style={{background:"#0d1627",border:`1px solid ${confirm?"rgba(239,68,68,0.3)":"rgba(139,92,246,0.3)"}`,borderRadius:20,padding:"22px 20px",width:"100%",maxWidth:360}}>
+        {!confirm?(<>
+          <div style={{color:"#a78bfa",fontSize:10,fontWeight:700,letterSpacing:1,marginBottom:4}}>CUSTOM EXERCISE</div>
+          <div style={{color:"#f1f5f9",fontWeight:700,fontSize:16,marginBottom:12}}>{ex.name}</div>
+          <div style={{color:"#94a3b8",fontSize:12,marginBottom:8}}>Muscle group{!ex.cat&&<span style={{color:"#64748b"}}> · not set yet (rebuilt from your history)</span>}</div>
+          <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:18}}>
+            {EX_CATS.map(c=>(
+              <button key={c} onClick={()=>setCat(c)} style={{...S.chip,fontSize:10,padding:"4px 9px",...(cat===c?{...S.chipA,borderColor:"#a78bfa",color:"#a78bfa",background:"rgba(139,92,246,0.2)"}:{})}}>{c}</button>
+            ))}
+          </div>
+          <div style={{display:"flex",gap:8}}>
+            <button onClick={()=>setConfirm(true)} style={{...S.bd,padding:"11px 14px",fontSize:14}}>Delete</button>
+            <button onClick={onClose} style={{...S.bs,flex:1,padding:"11px 0",fontSize:14}}>Cancel</button>
+            <button onClick={()=>can&&onSave(cat)} disabled={!can} style={{...S.bp,flex:1,padding:"11px 0",fontSize:14,opacity:can?1:0.4}}>Save</button>
+          </div>
+        </>):(<>
+          <div style={{fontSize:28,textAlign:"center",marginBottom:12}}>🗑</div>
+          <div style={{color:"#f1f5f9",fontWeight:700,fontSize:16,textAlign:"center",marginBottom:8}}>Delete "{ex.name}"?</div>
+          <div style={{color:"#475569",fontSize:12,textAlign:"center",marginBottom:20}}>It leaves your exercise list. {uses?`The ${uses} session${uses>1?"s":""} that used it keep it, with all their sets.`:"No sessions use it."}</div>
+          <div style={{display:"flex",gap:10}}>
+            <button onClick={()=>setConfirm(false)} style={{...S.bs,flex:1,padding:"11px 0",fontSize:14}}>Cancel</button>
+            <button onClick={onDelete} style={{...S.bd,flex:1,padding:"11px 0",fontSize:14}}>Yes, Delete</button>
+          </div>
+        </>)}
+      </div>
+    </div>
+  );
+}
+
+function exportJSON(data){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`ironlog-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
 }
 function exportCSV(sessions){
@@ -18634,5 +18891,5 @@ function Nutrition() {
     </div>
   );
 }
-// IronLog v4.10.0
+// IronLog v4.10.1
 
