@@ -5,6 +5,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [4.11.0] — 2026-12-30
+
+### Changed
+- **Exercise list tidied.** 72 duplicate entries are gone from the built-in list. These were the same exercise stored twice with a plural, a hyphen, other wording or the equipment left out of one name: Rack Pull / Rack Pulls, Push-Up / Pushups, Single Arm / One-Arm Dumbbell Row, Deadlift / Barbell Deadlift and so on. Where you had logged both names, the one you logged more stays. An entry that absorbed a duplicate also takes over that duplicate's guide if it had none of its own.
+- **Your names for built-in exercises.** Exercises you had created yourself that were already in the list are now the built-in entry under your name, so they get its guide: DB pullover, DB incline press, DB incline curl, Cable fly, Cable fly low to high, Cable fly high to low, Inner thigh and Outer thigh. DB pullover keeps your back muscle group.
+- **Clearer names:** Seated Concentration Curl, Seated Cable Chest Press, Seated One-Arm Dumbbell Triceps Extension, Kneeling Rope Crunch and Kettlebell Goblet Squat.
+- **Triceps extensions: one entry for each version.** Lying versions are skull crushers: Barbell Skull Crusher, EZ Bar Skull Crusher, Two-Dumbbell Skull Crusher and Single-Dumbbell Skull Crusher. Seated and standing versions are overhead extensions: Seated or Standing Single-Dumbbell, Two-Dumbbell and Barbell Overhead Extension. Nine entries that were other names for these are merged into them. Seated Two-Dumbbell Overhead Extension and Seated Barbell Overhead Extension are new, with their own how-to steps, and the standing versions' steps now say to stand. One-arm, cable, kettlebell, band, incline and decline versions are unchanged. With these, the built-in list goes from 1,497 to 1,418 exercises.
+
+### Fixed
+- **One exercise logged under several names.** The first time the app opens after the update, it moves your history to the name that stays. That covers names typed by hand and typos ("Dumbell incline press", "Iso lateral incline presa", "Cable Flys upper chest"), capital letters ("Bayesian Cable curl") and duplicates of built-in exercises. Sessions, PRs (the higher record wins), a workout in progress and deleted sessions all move, and a message says how many names were merged. It runs once. Exercises you've logged in the same session stay separate, such as Lat pulley and Lat Pulldown.
+- **Your April 26 step-ups**, done with dumbbells, are now Dumbbell Step Up, and so is the PR from that day. Step Up stays for the bodyweight version.
+- **Your DB tricep extension** (21 sessions, always lying on a bench with a dumbbell in each hand) is now Two-Dumbbell Skull Crusher. Your DB Skull Crusher (Mar 2), Lying DB tricep extension (Mar 7) and the Dec 25 entry logged as Dumbbell Overhead Tricep Extension join it, and its PR (20 lb × 12) carries over.
+- **Importing an older backup** puts its sessions, custom exercises and PRs under the new names too.
+- **Built-in programs** that used a merged entry now show the one that stays. For example, PHUL's Upper Hypertrophy day shows Dumbbell Bench Press.
+
+---
+
 ## [4.10.1] — 2026-12-27
 
 ### Added

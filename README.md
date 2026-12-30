@@ -14,7 +14,7 @@ A workout logging PWA built with React. No backend, no account required — ever
 - 37 programs across 12 categories, including **HYROX** (8-week and 12-week plans, a beginner hybrid plan and official-format race simulations) and **tennis** (serve power, wrist and shoulder injury prevention, and the LTA's Baseline Warrior follow-along)
 - Week-by-week programs with a "Week N of M" selector that tracks where you are
 - HYROX 2026/27 race standards for every division, shown next to the matching exercises while you log
-- 1,497 exercises, with illustrated how-to guides, target muscles and coaching tips for about 700 of them
+- 1,418 exercises with no duplicates, with illustrated how-to guides, target muscles and coaching tips for about 700 of them
 - View your history as a list or in calendar views (day / week / month / year) with volume heatmaps
 - Automatically detect personal records using the Epley estimated 1RM formula
 - Suggest progressive overload based on your last logged performance for each exercise

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
-const ALL_EX = [
+const ALL_EX_SRC = [
   {id:"m_flat_barbell_bench_press",name:"Flat Barbell Bench Press",cat:"chest",equipment:"barbell",pattern:"chest"},
   {id:"m_incline_barbell_bench_press",name:"Incline Barbell Bench Press",cat:"chest",equipment:"barbell",pattern:"chest"},
   {id:"m_decline_barbell_bench_press",name:"Decline Barbell Bench Press",cat:"chest",equipment:"barbell",pattern:"chest"},
@@ -1499,8 +1499,22 @@ const ALL_EX = [
   {id:"tn_low_high_drive",name:"Low-to-High Rotational Drive",cat:"core",equipment:"bodyweight",pattern:"",track:"time"},
   {id:"tn_lta_cooldown",name:"Cool-Down Stretch (Hamstrings · Calves · Shoulders)",cat:"mobility",equipment:"none",pattern:"",track:"time"}
 ];
+// IronLog v4.11.0 exercise tidy-up, reviewed in the 'IronLog duplicate exercises' sheet (Dec 2026).
+// Duplicates leave the list and keep pointing at the entry that stays; some entries take the name Shre logs them under.
+const EX_MERGED_INTO = {"db_Incline_Dumbbell_Flyes":"m_incline_dumbbell_fly","db_Decline_Dumbbell_Flyes":"m_decline_dumbbell_fly","db_Pushups":"m_pushup","db_Seated_Cable_Rows":"m_seated_cable_row","db_Pullups":"m_pullup","db_Weighted_Pull_Ups":"m_weighted_pullup","db_Wide-Grip_Lat_Pulldown":"m_wide_grip_lat_pulldown","db_Straight-Arm_Pulldown":"m_straight_arm_pulldown","db_Rack_Pulls":"m_rack_pull","m_cable_pull_through":"m_cable_pullthrough","db_Pull_Through":"m_cable_pullthrough","db_Handstand_Push-Ups":"m_handstand_pushup","db_Leg_Extensions":"m_leg_extension","m_dumbbell_lunge":"db_Dumbbell_Lunges","db_Dumbbell_Step_Ups":"m_dumbbell_step_up","db_Barbell_Step_Ups":"m_barbell_step_up","db_Standing_Calf_Raises":"m_standing_calf_raise","db_Zercher_Squats":"m_zercher_squat","db_Hammer_Curls":"m_hammer_curl","db_EZ-Bar_Curl":"m_ez_bar_curl","db_Machine_Preacher_Curls":"m_machine_preacher_curl","db_Concentration_Curls":"m_concentration_curl","db_High_Cable_Curls":"m_high_cable_curl","db_Triceps_Pushdown":"m_tricep_pushdown","db_EZ-Bar_Skullcrusher":"m_ez_bar_skull_crusher","db_Bench_Dips":"m_bench_dip","db_Machine_Triceps_Extension":"m_machine_tricep_extension","db_Crunches":"m_crunch","db_Weighted_Crunches":"m_weighted_crunch","db_Flutter_Kicks":"m_flutter_kick","db_Mountain_Climbers":"m_mountain_climber","db_Muscle_Up":"m_muscleup","db_Ring_Dips":"m_ring_dip","db_Squats_-_With_Bands":"db_Squat_with_Bands","m_flat_dumbbell_bench_press":"db_Dumbbell_Bench_Press","db_Dumbbell_Flyes":"m_flat_dumbbell_fly","db_One-Arm_Dumbbell_Row":"m_single_arm_dumbbell_row","db_One_Arm_Lat_Pulldown":"m_single_arm_lat_pulldown","db_Barbell_Shrug_Behind_The_Back":"m_behind_the_back_barbell_shrug","db_Standing_Bradford_Press":"m_bradford_press","db_Front_Dumbbell_Raise":"m_dumbbell_front_raise","db_Front_Cable_Raise":"m_cable_front_raise","db_Front_Plate_Raise":"m_plate_front_raise","db_External_Rotation_with_Cable":"m_cable_external_rotation","db_Standing_Dumbbell_Upright_Row":"m_dumbbell_upright_row","db_Upright_Cable_Row":"m_cable_upright_row","db_Barbell_Squat":"m_barbell_back_squat","db_Front_Barbell_Squat":"m_barbell_front_squat","db_Standing_Dumbbell_Calf_Raise":"m_dumbbell_calf_raise","db_Standing_Barbell_Calf_Raise":"m_barbell_calf_raise","db_Triceps_Overhead_Extension_with_Rope":"m_rope_overhead_tricep_extension","db_Cable_Rope_Overhead_Triceps_Extension":"m_rope_overhead_tricep_extension","db_Standing_Overhead_Barbell_Triceps_Extension":"m_barbell_overhead_tricep_extension","db_Barbell_Ab_Rollout":"m_barbell_rollout","m_squat_jump":"m_jump_squat","db_One-Arm_Kettlebell_Swings":"m_single_arm_kettlebell_swing","db_Single-Arm_Push-Up":"m_one_arm_pushup","db_Standing_Dumbbell_Reverse_Curl":"rp_db-reverse-curl","db_Arnold_Dumbbell_Press":"m_arnold_press","db_Barbell_Deadlift":"m_deadlift","m_cable_face_pull":"m_face_pull","db_Lying_Rear_Delt_Raise":"m_lying_dumbbell_rear_delt_raise","db_Close-Grip_Barbell_Bench_Press":"m_close_grip_bench_press","db_Tricep_Dumbbell_Kickback":"m_tricep_kickback","db_Upright_Barbell_Row":"m_upright_row","rp_barbell-box-squat":"m_box_squat","db_Standing_Barbell_Press_Behind_Neck":"rp_behind-the-neck-press","db_Incline_Dumbbell_Press":"m_incline_dumbbell_bench_press","db_Thigh_Adductor":"m_adductor_machine","db_Thigh_Abductor":"m_abductor_machine","rp_hip-abduction":"m_abductor_machine","db_Dumbbell_Shoulder_Press":"m_dumbbell_overhead_press","db_Lying_Triceps_Press":"m_skull_crusher","db_Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head":"m_skull_crusher","db_Lying_Close-Grip_Barbell_Triceps_Press_To_Chin":"m_skull_crusher","rp_ez-bar-lying-tricep-extension":"m_ez_bar_skull_crusher","db_Lying_Dumbbell_Tricep_Extension":"m_dumbbell_skull_crusher","db_Dumbbell_Tricep_Extension_-Pronated_Grip":"m_dumbbell_skull_crusher","db_Seated_Triceps_Press":"rp_seated-dumbbell-tricep-extension","db_Standing_Dumbbell_Triceps_Extension":"rp_overhead-tricep-extension","m_dumbbell_overhead_tricep_extension":"rp_overhead-tricep-extension"};
+const EX_RENAMED = {"m_dumbbell_pullover":{"name":"DB pullover","cat":"back"},"m_incline_dumbbell_bench_press":{"name":"DB incline press"},"m_incline_dumbbell_curl":{"name":"DB incline curl"},"m_low_cable_fly":{"name":"Cable fly low to high"},"m_high_cable_fly":{"name":"Cable fly high to low"},"m_cable_crossover":{"name":"Cable fly"},"m_adductor_machine":{"name":"Inner thigh"},"m_abductor_machine":{"name":"Outer thigh"},"m_concentration_curl":{"name":"Seated Concentration Curl"},"db_Cable_Chest_Press":{"name":"Seated Cable Chest Press"},"db_Dumbbell_One-Arm_Triceps_Extension":{"name":"Seated One-Arm Dumbbell Triceps Extension"},"db_Rope_Crunch":{"name":"Kneeling Rope Crunch"},"m_goblet_squat":{"name":"Kettlebell Goblet Squat"},"m_skull_crusher":{"name":"Barbell Skull Crusher"},"m_dumbbell_skull_crusher":{"name":"Two-Dumbbell Skull Crusher"},"rp_lying-tricep-extension":{"name":"Single-Dumbbell Skull Crusher","equipment":"dumbbell"},"rp_seated-dumbbell-tricep-extension":{"name":"Seated Single-Dumbbell Overhead Extension"},"rp_overhead-tricep-extension":{"name":"Standing Single-Dumbbell Overhead Extension","equipment":"dumbbell"},"rp_dumbbell-tricep-extension":{"name":"Standing Two-Dumbbell Overhead Extension"},"m_barbell_overhead_tricep_extension":{"name":"Standing Barbell Overhead Extension"}};
+// Old names in sessions, PRs, drafts and backups, and the name each one lives under now
+const EX_NAME_MOVES = {"Abductor Machine":"Outer thigh","Adductor Machine":"Inner thigh","Arnold Dumbbell Press":"Arnold Press","Barbell Ab Rollout":"Barbell Rollout","Barbell Box Squat":"Box Squat","Barbell Deadlift":"Deadlift","Barbell Overhead Tricep Extension":"Standing Barbell Overhead Extension","Barbell Shrug Behind The Back":"Behind The Back Barbell Shrug","Barbell Squat":"Barbell Back Squat","Barbell Step Ups":"Barbell Step Up","Bench Dips":"Bench Dip","Cable Chest Press":"Seated Cable Chest Press","Cable Crossover":"Cable fly","Cable Face Pull":"Face Pull","Cable Flys lower chest":"Cable fly high to low","Cable Flys upper chest":"Cable fly low to high","Cable Pull Through":"Cable Pull-Through","Cable Reverse Flye":"Cable Rear Delt Fly","Cable Rope Overhead Triceps Extension":"Rope Overhead Tricep Extension","Cable chest fly (low to high)":"Cable fly low to high","Cable fly (high to low)":"Cable fly high to low","Cable tricep pushdown":"Tricep Pushdown","Close-Grip Barbell Bench Press":"Close Grip Bench Press","Concentration Curl":"Seated Concentration Curl","Concentration Curls":"Seated Concentration Curl","Crunches":"Crunch","DB Shoulder Press":"Dumbbell Overhead Press","DB Skull Crusher":"Two-Dumbbell Skull Crusher","DB preacher curl":"Dumbbell Preacher Curl","DB tricep extension":"Two-Dumbbell Skull Crusher","Decline Dumbbell Flyes":"Decline Dumbbell Fly","Dumbbell Bicep preacher Curl":"Dumbbell Preacher Curl","Dumbbell Flyes":"Flat Dumbbell Fly","Dumbbell Lunge":"Dumbbell Lunges","Dumbbell One-Arm Triceps Extension":"Seated One-Arm Dumbbell Triceps Extension","Dumbbell Overhead Tricep Extension":"Standing Single-Dumbbell Overhead Extension","Dumbbell Pullover":"DB pullover","Dumbbell Shoulder Press":"Dumbbell Overhead Press","Dumbbell Skull Crusher":"Two-Dumbbell Skull Crusher","Dumbbell Step Ups":"Dumbbell Step Up","Dumbbell Tricep Extension":"Standing Two-Dumbbell Overhead Extension","Dumbbell Tricep Extension -Pronated Grip":"Two-Dumbbell Skull Crusher","Dumbell incline press":"DB incline press","EZ-Bar Curl":"EZ Bar Curl","EZ-Bar Lying Triceps Extension":"EZ Bar Skull Crusher","EZ-Bar Skullcrusher":"EZ Bar Skull Crusher","External Rotation with Cable":"Cable External Rotation","Flat Dumbbell Bench Press":"Dumbbell Bench Press","Flutter Kicks":"Flutter Kick","Front Barbell Squat":"Barbell Front Squat","Front Cable Raise":"Cable Front Raise","Front Dumbbell Raise":"Dumbbell Front Raise","Front Plate Raise":"Plate Front Raise","Goblet Squat":"Kettlebell Goblet Squat","Hammer Curls":"Hammer Curl","Handstand Push-Ups":"Handstand Push-Up","High Cable Curls":"High Cable Curl","High Cable Fly":"Cable fly high to low","Incline Dumbbell Bench Press":"DB incline press","Incline Dumbbell Curl":"DB incline curl","Incline Dumbbell Flyes":"Incline Dumbbell Fly","Incline Dumbbell Press":"DB incline press","Iso lateral incline presa":"Iso lateral incline bench press","Iso lateral incline press":"Iso lateral incline bench press","Lat pulley pulldown":"Lat pulley","Leg Extensions":"Leg Extension","Low Cable Fly":"Cable fly low to high","Lying Close-Grip Barbell Triceps Extension Behind The Head":"Barbell Skull Crusher","Lying Close-Grip Barbell Triceps Press To Chin":"Barbell Skull Crusher","Lying DB tricep extension":"Two-Dumbbell Skull Crusher","Lying Dumbbell Tricep Extension":"Two-Dumbbell Skull Crusher","Lying Rear Delt Raise":"Lying Dumbbell Rear Delt Raise","Lying Tricep Extension":"Single-Dumbbell Skull Crusher","Lying Triceps Press":"Barbell Skull Crusher","Machine Hip Abduction":"Outer thigh","Machine Preacher Curls":"Machine Preacher Curl","Machine Triceps Extension":"Machine Tricep Extension","Mountain Climbers":"Mountain Climber","Muscle Up":"Muscle-Up","One Arm Lat Pulldown":"Single Arm Lat Pulldown","One-Arm Dumbbell Row":"Single Arm Dumbbell Row","One-Arm Kettlebell Swings":"Single Arm Kettlebell Swing","Overhead Tricep Extension":"Standing Single-Dumbbell Overhead Extension","Pull Through":"Cable Pull-Through","Pullups":"Pull-Up","Pushups":"Push-Up","Rack Pulls":"Rack Pull","Ring Dips":"Ring Dip","Rope Crunch":"Kneeling Rope Crunch","Seated Cable Rows":"Seated Cable Row","Seated Dumbbell Tricep Extension":"Seated Single-Dumbbell Overhead Extension","Seated Triceps Press":"Seated Single-Dumbbell Overhead Extension","Single-Arm Push-Up":"One Arm Push-Up","Skull Crusher":"Barbell Skull Crusher","Squat Jump":"Jump Squat","Squats - With Bands":"Squat with Bands","Standing Barbell Calf Raise":"Barbell Calf Raise","Standing Barbell Press Behind Neck":"Behind the Neck Press","Standing Bradford Press":"Bradford Press","Standing Calf Raises":"Standing Calf Raise","Standing Dumbbell Calf Raise":"Dumbbell Calf Raise","Standing Dumbbell Reverse Curl":"Dumbbell Reverse Curl","Standing Dumbbell Triceps Extension":"Standing Single-Dumbbell Overhead Extension","Standing Dumbbell Upright Row":"Dumbbell Upright Row","Standing Overhead Barbell Triceps Extension":"Standing Barbell Overhead Extension","Straight-Arm Pulldown":"Straight Arm Pulldown","Thigh Abductor":"Outer thigh","Thigh Adductor":"Inner thigh","Tricep Dumbbell Kickback":"Tricep Kickback","Tricep Pressdown":"Tricep Pushdown","Triceps Overhead Extension with Rope":"Rope Overhead Tricep Extension","Triceps Pushdown":"Tricep Pushdown","Upright Barbell Row":"Upright Row","Upright Cable Row":"Cable Upright Row","Weighted Crunches":"Weighted Crunch","Weighted Pull Ups":"Weighted Pull-Up","Wide-Grip Lat Pulldown":"Wide Grip Lat Pulldown","Zercher Squats":"Zercher Squat"};
+// Triceps variants the library had no entry for (v4.11.0), with how-to steps
+const EX_ADDED = [{"id":"m_seated_two_dumbbell_overhead_extension","name":"Seated Two-Dumbbell Overhead Extension","cat":"arms","equipment":"dumbbell","pattern":"triceps","after":"m_barbell_overhead_tricep_extension"},{"id":"m_seated_barbell_overhead_extension","name":"Seated Barbell Overhead Extension","cat":"arms","equipment":"barbell","pattern":"triceps","after":"m_barbell_overhead_tricep_extension"}];
+const EX_ADDED_GUIDES = {"m_seated_two_dumbbell_overhead_extension":{"level":"beginner","instructions":["Sit on a bench with back support, holding a dumbbell in each hand.","Press both dumbbells overhead until your arms are straight, palms facing each other and upper arms beside your ears.","Keeping your upper arms still, bend your elbows to lower the dumbbells behind your head until you feel a deep stretch in your triceps.","Straighten your elbows to press the dumbbells back up, squeezing your triceps at the top.","Keep your back against the pad, your ribs down and your elbows pointing forward rather than out. Repeat."]},"m_seated_barbell_overhead_extension":{"level":"intermediate","instructions":["Sit on a bench with back support and hold a barbell with an overhand grip, hands about shoulder-width apart.","Press the bar overhead until your arms are straight and your upper arms are beside your ears.","Keeping your upper arms still, bend your elbows to lower the bar behind your head until you feel a deep stretch in your triceps.","Straighten your elbows to press the bar back up, squeezing your triceps at the top.","Keep your back against the pad and your elbows pointing forward rather than out. Repeat."]}};
+const ALL_EX = ALL_EX_SRC.flatMap(e=>[e,...EX_ADDED.filter(a=>a.after===e.id).map(({after,...a})=>a)])
+  .filter(e=>!EX_MERGED_INTO[e.id]).map(e=>EX_RENAMED[e.id]?{...e,...EX_RENAMED[e.id]}:e);
+// v4.11.0: an entry that absorbed duplicates uses their guide where it has none of its own
+const EX_ABSORBED = Object.entries(EX_MERGED_INTO).reduce((m,[gone,stays])=>{ (m[stays]=m[stays]||[]).push(gone); return m; },{});
 
 const EX_INSTRUCTIONS = {
+  ...EX_ADDED_GUIDES,
   "m_decline_barbell_bench_press":{level:"beginner",instructions:["Secure your legs at the end of the decline bench and slowly lay down on the bench.","Using a medium width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over you with your arms locked. The arms should be perpendicular to the floor. This will be your starting position. Tip: In order to protect your rotator cuff, it is best if you have a spotter help you lift the barbell off the rack.","As you breathe in, come down slowly until you feel the bar on your lower chest.","After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms and squeeze your chest in the contracted position, hold for a second and then start coming down slowly again. Tip: It should take at least twice as long to go down than to come up).","Repeat the movement for the prescribed amount of repetitions.","When you are done, place the bar back in the rack."]},
   "m_decline_dumbbell_bench_press":{level:"beginner",instructions:["Secure your legs at the end of the decline bench and lie down with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.","Once you are laying down, move the dumbbells in front of you at shoulder width.","Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.","Bring down the weights slowly to your side as you breathe out. Keep full control of the dumbbells at all times. Tip: Throughout the motion, the forearms should always be perpendicular to the floor.","As you breathe out, push the dumbbells up using your pectoral muscles. Lock your arms in the contracted position, squeeze your chest, hold for a second and then start coming down slowly. Tip: It should take at least twice as long to go down than to come up..","Repeat the movement for the prescribed amount of repetitions of your training program."]},
   "m_cable_crossover":{level:"beginner",instructions:["To get yourself into the starting position, place the pulleys on a high position (above your head), select the resistance to be used and hold the pulleys in each hand.","Step forward in front of an imaginary straight line between both pulleys while pulling your arms together in front of you. Your torso should have a small forward bend from the waist. This will be your starting position.","With a slight bend on your elbows in order to prevent stress at the biceps tendon, extend your arms to the side (straight out at both sides) in a wide arc until you feel a stretch on your chest. Breathe in as you perform this portion of the movement. Tip: Keep in mind that throughout the movement, the arms and torso should remain stationary; the movement should only occur at the shoulder joint.","Return your arms back to the starting position as you breathe out. Make sure to use the same arc of motion used to lower the weights.","Hold for a second at the starting position and repeat the movement for the prescribed amount of repetitions."]},
@@ -3130,7 +3144,7 @@ const REPDB = {
   m:["triceps_brachii"],
   lv:"intermediate",
   i:[
-    "Load a barbell with an appropriate weight and stand or sit with a neutral spine.",
+    "Load a barbell with an appropriate weight and stand tall with a neutral spine.",
     "Grip the barbell with an overhand, shoulder-width grip, and press it overhead.",
     "Slowly lower the barbell behind your head by flexing your elbows, keeping your upper arms stable.",
     "Extend your elbows to press the barbell back to the starting overhead position, squeezing your triceps.",
@@ -8809,7 +8823,7 @@ const REPDB = {
   m:["triceps_brachii"],
   lv:"beginner",
   i:[
-    "Stand or sit holding a dumbbell overhead with both hands.",
+    "Stand holding one dumbbell overhead with both hands.",
     "Lower the dumbbell behind your head by bending your elbows.",
     "Extend your arms back to the starting position.",
     "Keep your elbows close to your head throughout.",
@@ -13057,10 +13071,14 @@ const LEGACY_EX = {
 
 
 // ── Exercise lookup & logging helpers (v4.9.0) ───────────
-const APP_VERSION = "4.10.1";
+const APP_VERSION = "4.11.0";
 const EX_BY_ID = Object.fromEntries(ALL_EX.map(e=>[e.id,e]));
 const EX_BY_NAME = Object.fromEntries(ALL_EX.map(e=>[e.name.toLowerCase(),e]));
-const getEx = (id) => (id && (EX_BY_ID[id] || EX_BY_ID[LEGACY_EX[id]])) || null;
+const getEx = (id) => {
+  if(!id) return null;
+  const l=LEGACY_EX[id];
+  return EX_BY_ID[EX_MERGED_INTO[id]||id] || (l && EX_BY_ID[EX_MERGED_INTO[l]||l]) || null;
+};
 const getN = (id) => getEx(id)?.name || id;
 const EX_CATS = ["chest","back","shoulders","legs","glutes","arms","core","athletic","calisthenics","hyrox","cardio","mobility"];
 
@@ -13153,10 +13171,12 @@ function finalizeSet(s,ex,unit){
 }
 
 // How-to content: RepDB (images, muscles, tips) first, then free-exercise-db, then IronLog's own notes
-const hasGuide = (id) => { const k=LEGACY_EX[id]||id; return !!(k&&(REPDB[k]||EX_INSTRUCTIONS[k]||EX_GUIDE_EXTRA[k])); };
+const hasGuide = (id) => { const k0=LEGACY_EX[id]||id; if(!k0) return false; const k=EX_MERGED_INTO[k0]||k0; return [k,...(EX_ABSORBED[k]||[])].some(x=>REPDB[x]||EX_INSTRUCTIONS[x]||EX_GUIDE_EXTRA[x]); };
 function exGuide(id){
-  const k=LEGACY_EX[id]||id; if(!k) return null;
-  const rp=REPDB[k], base=EX_INSTRUCTIONS[k], extra=EX_GUIDE_EXTRA[k];
+  const k0=LEGACY_EX[id]||id; if(!k0) return null;
+  const k=EX_MERGED_INTO[k0]||k0, keys=[k,...(EX_ABSORBED[k]||[])];
+  const pick=(T)=>{ for(const x of keys) if(T[x]) return T[x]; return undefined; };
+  const rp=pick(REPDB), base=pick(EX_INSTRUCTIONS), extra=pick(EX_GUIDE_EXTRA);
   if(!rp&&!base&&!extra) return null;
   return {
     level:(rp&&rp.lv)||(base&&base.level)||(extra&&extra.level)||"",
@@ -13400,6 +13420,60 @@ const progLabel = (p) => {
 };
 const restPrefsLabel = (p) => REST_PREF_LABELS.filter(([k])=>p&&p[k]).map(([,l])=>l).join(", ")||"all off";
 const hxDivLabel = (id) => HX_DIVS.find(d=>d.id===id)?.label||String(id);
+// ── Exercise tidy-up (v4.11.0) ───────────────────────────
+// Where an old exercise name lives now. Capital letters follow the list: "Barbell curl" is Barbell Curl.
+const EX_NAME_MOVES_LC = Object.fromEntries(Object.entries(EX_NAME_MOVES).map(([k,v])=>[k.trim().toLowerCase(),v]));
+const EX_BY_NAME_LC = new Map(ALL_EX.map(e=>[e.name.toLowerCase(),e]));
+// One-day moves: Shre's April 26 step-ups were done with dumbbells (Step Up stays for the bodyweight version),
+// and his Dec 25 "Dumbbell Overhead Tricep Extension" was his usual lying two-dumbbell skull crusher
+const EX_SESSION_MOVES = [
+  {day:"2026-04-26",from:"step up",to:"Dumbbell Step Up"},
+  {day:"2026-12-25",from:"dumbbell overhead tricep extension",to:"Two-Dumbbell Skull Crusher"},
+];
+function movedName(name, customs){
+  const n=String(name??"").trim(); if(!n) return n;
+  const t=EX_NAME_MOVES_LC[n.toLowerCase()]||n, k=t.toLowerCase();
+  const lib=EX_BY_NAME_LC.get(k); if(lib) return lib.name;
+  const cx=(customs||[]).find(c=>lcName(c&&c.name)===k); if(cx) return cx.name;
+  return t;
+}
+function moveExEntry(ex, customs, day){
+  if(!ex||typeof ex.name!=="string") return ex;
+  const one=day&&EX_SESSION_MOVES.find(m=>m.day===day&&m.from===lcName(ex.name));
+  const name=one?one.to:movedName(ex.name, customs);
+  const lib=EX_BY_NAME_LC.get(name.toLowerCase());
+  const id=lib?lib.id:((ex.id&&EX_MERGED_INTO[ex.id])||ex.id);
+  return (name===ex.name&&id===ex.id)?ex:{...ex,name,...(id!==undefined?{id}:{})};
+}
+function moveSession(s, customs){
+  if(!s||!Array.isArray(s.exercises)) return s;
+  const day=String(s.date||"").slice(0,10);
+  const exs=s.exercises.map(e=>moveExEntry(e,customs,day));
+  return exs.some((e,i)=>e!==s.exercises[i])?{...s,exercises:exs}:s;
+}
+// PR records are kept by name: moved names join the record that stays, the higher one wins.
+// A record set on a one-day move's day goes where that day's entries went.
+function movePRs(prs, customs){
+  const out={};
+  Object.entries(prs&&typeof prs==="object"?prs:{}).forEach(([k,v])=>{
+    const day=String((v&&v.date)||"").slice(0,10);
+    const one=day&&EX_SESSION_MOVES.find(m=>m.day===day&&m.from===lcName(k));
+    const key=one?one.to:movedName(k,customs);
+    if(v&&typeof v.e1rm==="number"&&!(out[key]&&out[key].e1rm>=v.e1rm)) out[key]={...v,name:key};
+  });
+  return out;
+}
+// Custom exercises: one whose name is now a built-in entry's leaves the list (the built-in one carries the name),
+// and one folded into another custom exercise leaves in favour of it
+function moveCustoms(list){
+  const out=[], seen=new Set();
+  const keep=(c,name)=>{ const k=name.toLowerCase(); if(seen.has(k)||EX_BY_NAME_LC.has(k)) return; seen.add(k); out.push(name===c.name?c:{...c,name}); };
+  const all=(Array.isArray(list)?list:[]).filter(c=>c&&typeof c.name==="string"&&c.name.trim());
+  all.filter(c=>movedName(c.name)===c.name.trim()).forEach(c=>keep(c,c.name.trim()));
+  all.filter(c=>movedName(c.name)!==c.name.trim()).forEach(c=>keep(c,movedName(c.name)));
+  return out;
+}
+
 // Settings in a backup that differ from this phone's: offered to the user, never applied on their own
 function settingsOffer(b, cur){
   const items=[];
@@ -13422,8 +13496,8 @@ function migrateExList(exs){
   if(!Array.isArray(exs)) return exs;
   return exs.map(ex=>{
     if(!ex||typeof ex.name!=="string") return ex;
-    const id=LEGACY_EX[ex.name]||(EX_BY_ID[ex.name]?ex.name:null);
-    return id&&EX_BY_ID[id]?{...ex,id,name:EX_BY_ID[id].name}:ex;
+    const lib=getEx(LEGACY_EX[ex.name]||ex.name);
+    return lib?{...ex,id:lib.id,name:lib.name}:ex;
   });
 }
 const migrateSession = (s) => (s&&s.workoutName&&Array.isArray(s.exercises)) ? {...s,exercises:migrateExList(s.exercises)} : s;
@@ -13436,7 +13510,7 @@ function rebuildPRs(sessions,oldPRs){
   });
   // keep older records whose sessions are gone, renaming raw-id keys
   Object.entries(oldPRs||{}).forEach(([k,v])=>{
-    const id=LEGACY_EX[k]; const key=id&&EX_BY_ID[id]?EX_BY_ID[id].name:k;
+    const lib=LEGACY_EX[k]?getEx(LEGACY_EX[k]):null; const key=lib?lib.name:k;
     if(v&&typeof v.e1rm==="number"&&(!prs[key]||v.e1rm>prs[key].e1rm)) prs[key]={...v,name:key};
   });
   return prs;
@@ -16506,6 +16580,23 @@ export default function IronLog() {
           await store.set("il_migr_v4101",{at:new Date().toISOString()});
         }catch(e){ console.warn("IronLog v4.10.1 repair skipped",e); }
       }
+      // v4.11.0 one-time tidy-up: duplicate exercises merged, history moved to the name that stays
+      let tidied=0;
+      if(!(await store.get("il_migr_v4110"))){
+        try{
+          const names=(list)=>new Set((Array.isArray(list)?list:[]).flatMap(x=>(x&&Array.isArray(x.exercises)?x.exercises:[]).map(e=>e&&e.name)));
+          const before=names(s);
+          if(Array.isArray(cx)){ const c2=moveCustoms(cx); if(c2.length!==cx.length||c2.some((x,i)=>x!==cx[i])){ cx=c2; await store.set("il_custom_ex",cx); } }
+          const known=Array.isArray(cx)?cx:[];
+          if(Array.isArray(s)){ const s2=s.map(x=>moveSession(x,known)); if(s2.some((x,i)=>x!==s[i])){ s=s2; await store.set("il_sessions",s); } }
+          if(Array.isArray(d)){ const d2=d.map(it=>it&&it.session?{...it,session:moveSession(it.session,known)}:it); if(d2.some((x,i)=>x!==d[i])){ d=d2; await store.set("il_deleted",d); } }
+          if(draft&&Array.isArray(draft.exercises)){ const e2=draft.exercises.map(e=>moveExEntry(e,known)); if(e2.some((x,i)=>x!==draft.exercises[i])){ draft={...draft,exercises:e2}; await store.set("il_draft",draft); } }
+          if(savedPrs&&typeof savedPrs==="object"){ savedPrs=movePRs(savedPrs,known); if(Array.isArray(s)&&s.length) savedPrs=rebuildPRs(s,savedPrs); await store.set("il_prs",savedPrs); }
+          const after=names(s);
+          tidied=[...before].filter(n=>n&&!after.has(n)).length;
+          await store.set("il_migr_v4110",{at:new Date().toISOString()});
+        }catch(e){ console.warn("IronLog v4.11.0 tidy-up skipped",e); }
+      }
       if(savedUnit) setUnit(savedUnit);
       const rp={...REST_PREFS_DEFAULT,...(savedRestPrefs||{})};
       setRestPrefs(rp);
@@ -16535,6 +16626,7 @@ export default function IronLog() {
       if(p) setActiveProg(p);
       setLoaded(true);
       if(restoredCx) addToast(`✅ Restored ${restoredCx} custom exercise${restoredCx>1?"s":""} from your history`,{duration:6000});
+      if(tidied) addToast(`✅ Exercise list tidied: ${tidied} old name${tidied>1?"s":""} merged into the one${tidied>1?"s":""} you use`,{duration:6000});
     })();
   },[]);
 
@@ -16727,19 +16819,19 @@ export default function IronLog() {
   // phone's only if the user picks them in ImportSettingsModal
   const importBackup = useCallback(async(data)=>{
     const obj=data&&typeof data==="object"&&!Array.isArray(data)?data:null;
-    const fileSessions=(Array.isArray(data)?data:Array.isArray(obj?.sessions)?obj.sessions:[]).filter(s=>s&&typeof s==="object"&&s.id!=null);
+    const fileSessions=(Array.isArray(data)?data:Array.isArray(obj?.sessions)?obj.sessions:[]).filter(s=>s&&typeof s==="object"&&s.id!=null).map(x=>moveSession(x,customExercises));
     const existingIds=new Set(sessions.map(s=>s.id));
     const newOnes=fileSessions.filter(s=>!existingIds.has(s.id));
     const merged=newOnes.length?sortSessions([...newOnes,...sessions]):sessions;
     // custom exercises: the backup's own list, or for a backup made before v4.10.1, rebuilt from its sessions
-    const fileList=cleanCustomList(obj?.customExercises);
+    const fileList0=cleanCustomList(obj?.customExercises), fileList=fileList0&&moveCustoms(fileList0);
     let cx=customExercises, cxAdded=0, cxFilled=0;
     if(fileList){ const m=mergeCustomEx(cx,fileList); if(m.added||m.updated){ cx=m.list; cxAdded=m.added; cxFilled=m.updated; } }
     else{ const add=customFromSessions(fileSessions,cx); if(add.length){ cx=[...cx,...add]; cxAdded=add.length; } }
     if(newOnes.length){ setSessions(merged); await store.set("il_sessions",merged); }
     if(cx!==customExercises){ setCustomExercises(cx); await store.set("il_custom_ex",cx); }
     // PRs: rebuilt from the whole history, keeping the higher record from either phone
-    const filePrs=obj&&obj.prs&&typeof obj.prs==="object"?obj.prs:null;
+    const filePrs=obj&&obj.prs&&typeof obj.prs==="object"?movePRs(obj.prs,customExercises):null;
     if(newOnes.length||filePrs){ const np=rebuildPRs(merged,mergePRs(prs,filePrs)); setPrs(np); await store.set("il_prs",np); }
     const parts=[];
     if(newOnes.length) parts.push(`${newOnes.length} session${newOnes.length>1?"s":""}`);
@@ -18891,5 +18983,5 @@ function Nutrition() {
     </div>
   );
 }
-// IronLog v4.10.1
+// IronLog v4.11.0
 
