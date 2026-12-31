@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense, Component } from "react";
 
 const ALL_EX_SRC = [
   {id:"m_flat_barbell_bench_press",name:"Flat Barbell Bench Press",cat:"chest",equipment:"barbell",pattern:"chest"},
@@ -13071,7 +13071,7 @@ const LEGACY_EX = {
 
 
 // ── Exercise lookup & logging helpers (v4.9.0) ───────────
-const APP_VERSION = "4.11.0";
+const APP_VERSION = "4.12.0";
 const EX_BY_ID = Object.fromEntries(ALL_EX.map(e=>[e.id,e]));
 const EX_BY_NAME = Object.fromEntries(ALL_EX.map(e=>[e.name.toLowerCase(),e]));
 const getEx = (id) => {
@@ -13170,12 +13170,35 @@ function finalizeSet(s,ex,unit){
   return o;
 }
 
+// v4.12.0: guide text that did not fit its exercise (RepDB's Reverse Wrist Curl shows dumbbells, this entry is the barbell one)
+const EX_GUIDE_FIXES = {
+  "m_reverse_wrist_curl":{level:"beginner",muscles:["forearm_extensors"],instructions:[
+    "Sit on a bench and hold a barbell with an overhand grip (palms down), hands about shoulder-width apart.",
+    "Rest your forearms on your thighs so that your hands and the bar hang just past your knees.",
+    "Let your wrists drop, lowering the bar toward the floor.",
+    "Lift the backs of your hands toward the ceiling, moving only at the wrists.",
+    "Squeeze at the top, then lower under control. Repeat for the desired number of reps."],
+    tips:["Use a much lighter load than for a regular wrist curl.","Keep your forearms on your thighs the whole time."]},
+};
+// v4.12.0: 3D guides. Every library entry has one, except this one: only the fingers move in it
+const NO_3D = new Set(["db_Standing_Olympic_Plate_Hand_Squeeze"]);
+const LIB_IDS = new Set(ALL_EX.map(e=>e.id));
+const libId = (id) => { const k=LEGACY_EX[id]||id; return EX_MERGED_INTO[k]||k; };
+const has3D = (id) => { const k=libId(id); return LIB_IDS.has(k)&&!NO_3D.has(k); };
+const canExplain = (ex) => !!ex&&(has3D(ex.id)||hasGuide(ex.id)||isCustomId(ex.id));
+// Pinned videos: {exercise id: address}, kept on the phone and in the backup
+function cleanVideo(v){ let t=String(v??"").trim(); if(!t) return null; if(!/^[a-z]+:/i.test(t)) t="https://"+t; try{ const u=new URL(t); return /^https?:$/.test(u.protocol)&&u.hostname.includes(".")?u.href:null; }catch{ return null; } }
+function cleanVideos(o){ const out={}; Object.entries(o&&typeof o==="object"&&!Array.isArray(o)?o:{}).forEach(([k,v])=>{ const u=cleanVideo(v); if(u) out[k]=u; }); return out; }
+function getVideos(){ try{ return cleanVideos(JSON.parse(localStorage.getItem("il_videos")||"{}")); }catch{ return {}; } }
+function setVideos(o){ try{ localStorage.setItem("il_videos",JSON.stringify(o)); }catch{} }
+
 // How-to content: RepDB (images, muscles, tips) first, then free-exercise-db, then IronLog's own notes
 const hasGuide = (id) => { const k0=LEGACY_EX[id]||id; if(!k0) return false; const k=EX_MERGED_INTO[k0]||k0; return [k,...(EX_ABSORBED[k]||[])].some(x=>REPDB[x]||EX_INSTRUCTIONS[x]||EX_GUIDE_EXTRA[x]); };
 function exGuide(id){
   const k0=LEGACY_EX[id]||id; if(!k0) return null;
   const k=EX_MERGED_INTO[k0]||k0, keys=[k,...(EX_ABSORBED[k]||[])];
   const pick=(T)=>{ for(const x of keys) if(T[x]) return T[x]; return undefined; };
+  if(EX_GUIDE_FIXES[k]) return {level:"",muscles:[],tips:[],images:[],repdb:false,...EX_GUIDE_FIXES[k]};
   const rp=pick(REPDB), base=pick(EX_INSTRUCTIONS), extra=pick(EX_GUIDE_EXTRA);
   if(!rp&&!base&&!extra) return null;
   return {
@@ -13488,6 +13511,8 @@ function settingsOffer(b, cur){
     items.push({key:"rest",label:"Rest timer",value:restPrefsLabel(rp),current:restPrefsLabel(cur.restPrefs),apply:rp});
   if(HX_DIVS.some(d=>d.id===s.hxDiv)&&s.hxDiv!==cur.hxDiv)
     items.push({key:"hx",label:"HYROX division",value:hxDivLabel(s.hxDiv),current:cur.hxDiv?hxDivLabel(cur.hxDiv):"not set",apply:s.hxDiv});
+  const vids=cleanVideos(s.videos), mine=cur.videos||{}, news=Object.keys(vids).filter(k=>vids[k]!==mine[k]);
+  if(news.length) items.push({key:"videos",label:"Pinned videos",value:`${news.length} video${news.length>1?"s":""}`,current:`${Object.keys(mine).length} pinned`,apply:vids});
   return items.length?items:null;
 }
 
@@ -16183,13 +16208,13 @@ function wLabel(unit){ return unit||'lb'; }
 const S = {
   app:{ minHeight:"100vh", background:"#060c18", color:"#f1f5f9", fontFamily:"'Segoe UI',system-ui,sans-serif", WebkitTapHighlightColor:"transparent", WebkitUserSelect:"none", userSelect:"none" },
   hdr:{ background:"rgba(6,12,24,0.96)", borderBottom:"1px solid rgba(245,158,11,0.2)", position:"sticky", top:0, zIndex:50 },
-  hdrIn:{ maxWidth:820, margin:"0 auto", padding:"0 16px", display:"flex", alignItems:"center", justifyContent:"space-between", height:58 },
+  hdrIn:{ maxWidth:820, margin:"0 auto", padding:"0 clamp(10px, 3vw, 16px)", display:"flex", alignItems:"center", justifyContent:"space-between", height:58 },
   logo:{ display:"flex", flexDirection:"column", alignItems:"flex-start", gap:2 },
-  logoT:{ fontWeight:900, fontSize:19, letterSpacing:4, color:"#f1f5f9", fontFamily:"'Black Ops One',sans-serif, 'Segoe UI'" },
+  logoT:{ fontWeight:900, fontSize:19, letterSpacing:"clamp(0px, calc(2.2vw - 7px), 4px)", color:"#f1f5f9", fontFamily:"'Black Ops One',sans-serif, 'Segoe UI'" },
   logoA:{ color:"#f59e0b" },
   logoLine:{ width:"100%", height:2, background:"linear-gradient(90deg, #f59e0b, rgba(245,158,11,0.2))", borderRadius:2 },
   nav:{ display:"flex", gap:2 },
-  navB:{ display:"flex", flexDirection:"column", alignItems:"center", padding:"6px 9px", background:"transparent", border:"none", cursor:"pointer", borderRadius:8, gap:2, outline:"none", WebkitTapHighlightColor:"transparent" },
+  navB:{ display:"flex", flexDirection:"column", alignItems:"center", padding:"6px clamp(1px, calc(4vw - 12px), 9px)", background:"transparent", border:"none", cursor:"pointer", borderRadius:8, gap:2, outline:"none", WebkitTapHighlightColor:"transparent" },
   navBA:{ background:"rgba(245,158,11,0.12)" },
   navI:{ fontSize:16 },
   navL:{ color:"#64748b", fontSize:10 },
@@ -16242,12 +16267,53 @@ function Toast({toasts,removeToast}){
 
 
 // ── How-to body: RepDB images, level, muscles, steps, tips (v4.9.0) ──
-function GuideBody({g,compact=false}){
+// The 3D part is a file of its own: if it can't be loaded, the written guide still shows
+const Guide3D = lazy(()=>import("./Guide3D.jsx"));
+class Safe3D extends Component{
+  constructor(p){ super(p); this.state={bad:false}; }
+  static getDerivedStateFromError(){ return {bad:true}; }
+  componentDidCatch(e){ console.warn("3D guide",e); }
+  render(){ return this.state.bad?<div style={{color:"#64748b",fontSize:12,marginBottom:12}}>The 3D guide couldn't load. Check your connection and open this again.</div>:this.props.children; }
+}
+
+// ── Video link: YouTube search, or the video the user pinned to this exercise (v4.12.0) ──
+function VideoLink({exId,name}){
+  const id=libId(exId)||name;
+  const [url,setUrl]=useState(()=>getVideos()[id]||null);
+  const [edit,setEdit]=useState(false);
+  const [text,setText]=useState(""), [bad,setBad]=useState(false);
+  const save=(u)=>{ const all=getVideos(); if(u) all[id]=u; else delete all[id]; setVideos(all); setUrl(u); setEdit(false); setText(""); setBad(false); };
+  const small={background:"transparent",border:"none",color:"#94a3b8",fontSize:12,cursor:"pointer",padding:"8px 6px",textDecoration:"underline",WebkitTapHighlightColor:"transparent"};
+  return(
+    <div style={{marginBottom:14}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+        <a href={url||`https://www.youtube.com/results?search_query=${encodeURIComponent(name.replace(/[()·]/g," ").replace(/\s+/g," ").trim()+" how to")}`} target="_blank" rel="noopener noreferrer"
+          style={{display:"inline-flex",alignItems:"center",minHeight:36,padding:"0 14px",borderRadius:8,background:"rgba(239,68,68,0.12)",border:"1px solid rgba(239,68,68,0.4)",color:"#fca5a5",fontSize:12,fontWeight:700,textDecoration:"none",WebkitTapHighlightColor:"transparent"}}>{url?"▶ Watch your video":"▶ Watch on YouTube"}</a>
+        <button onClick={()=>{setEdit(e=>!e);setText(url||"");setBad(false);}} style={small}>{url?"Change video":"Pin a video"}</button>
+      </div>
+      {edit&&(
+        <div style={{marginTop:8}}>
+          <div style={{display:"flex",gap:6}}>
+            <input value={text} onChange={e=>{setText(e.target.value);setBad(false);}} placeholder="Paste a video link" inputMode="url" aria-label="Video link" style={{...S.inp,flex:1,minWidth:0}}/>
+            <button onClick={()=>{ const u=cleanVideo(text); u?save(u):setBad(true); }} style={{...S.bs,flexShrink:0}}>Save</button>
+          </div>
+          {bad&&<div role="alert" style={{color:"#fca5a5",fontSize:12,marginTop:5}}>That isn't a link. Copy it from YouTube with Share, then Copy link.</div>}
+          {url&&<button onClick={()=>save(null)} style={{...small,paddingLeft:0}}>Remove pinned video</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GuideBody({g,exId,name="",compact=false}){
   const [failed,setFailed]=useState({});
-  if(!g) return null;
-  const imgs=(g.images||[]).filter(src=>!failed[src]).slice(0,2);
+  const show3d=has3D(exId);
+  const imgs=((g&&g.images)||[]).filter(src=>!failed[src]).slice(0,2);
+  const steps=(g&&g.instructions)||[];
   return(
     <div>
+      {show3d&&<Safe3D key={"3d"+exId}><Suspense fallback={<div style={{height:compact?250:290,borderRadius:12,background:"linear-gradient(#f4f7fa,#dde4ec)",marginBottom:14,display:"flex",alignItems:"center",justifyContent:"center",color:"#475569",fontSize:12}}>Loading 3D guide…</div>}><Guide3D exId={libId(exId)} compact={compact}/></Suspense></Safe3D>}
+      {(name||exId)&&<VideoLink key={"v"+(exId||name)} exId={exId} name={name}/>}
       {imgs.length>0&&(
         <div style={{display:"flex",gap:8,marginBottom:compact?8:12}}>
           {imgs.map(src=>(
@@ -16256,14 +16322,14 @@ function GuideBody({g,compact=false}){
           ))}
         </div>
       )}
-      {compact&&g.level&&<div style={{color:"#64748b",fontSize:10,marginBottom:6,textTransform:"capitalize",fontWeight:600}}>{g.level}</div>}
-      {g.muscles?.length>0&&(
+      {compact&&g?.level&&<div style={{color:"#64748b",fontSize:10,marginBottom:6,textTransform:"capitalize",fontWeight:600}}>{g.level}</div>}
+      {g?.muscles?.length>0&&(
         <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:compact?8:12}}>
           {g.muscles.map(mu=><span key={mu} style={{background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",color:"#94a3b8",fontSize:10,padding:"2px 7px",borderRadius:10,textTransform:"capitalize"}}>{mu.replace(/_/g," ")}</span>)}
         </div>
       )}
-      {!compact&&<div style={{color:"#f59e0b",fontSize:11,fontWeight:700,marginBottom:10,letterSpacing:1}}>HOW TO PERFORM</div>}
-      {g.instructions.map((step,i)=>compact?(
+      {!compact&&steps.length>0&&<div style={{color:"#f59e0b",fontSize:11,fontWeight:700,marginBottom:10,letterSpacing:1}}>HOW TO PERFORM</div>}
+      {steps.map((step,i)=>compact?(
         <div key={i} style={{display:"flex",gap:8,marginBottom:6,alignItems:"flex-start"}}>
           <div style={{color:"#f59e0b",fontSize:10,fontWeight:700,flexShrink:0,marginTop:2}}>{i+1}.</div>
           <div style={{color:"#94a3b8",fontSize:11,lineHeight:1.5}}>{step}</div>
@@ -16274,7 +16340,7 @@ function GuideBody({g,compact=false}){
           <div style={{color:"#cbd5e1",fontSize:13,lineHeight:1.5}}>{step}</div>
         </div>
       ))}
-      {g.tips?.length>0&&(
+      {g?.tips?.length>0&&(
         <div style={{marginTop:compact?4:6}}>
           <div style={{color:"#4ade80",fontSize:compact?10:11,fontWeight:700,marginBottom:6,letterSpacing:1}}>TIPS</div>
           {g.tips.map((tip,i)=>(
@@ -16285,7 +16351,7 @@ function GuideBody({g,compact=false}){
           ))}
         </div>
       )}
-      {g.repdb&&<div style={{color:"#475569",fontSize:10,marginTop:8}}>Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>RepDB (repdb.co)</a></div>}
+      {g?.repdb&&<div style={{color:"#475569",fontSize:10,marginTop:8}}>Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>RepDB (repdb.co)</a></div>}
     </div>
   );
 }
@@ -16499,6 +16565,7 @@ function AppFooter(){
     <footer style={{textAlign:"center",color:"#475569",fontSize:11,lineHeight:1.7,padding:"28px 0 8px"}}>
       Exercise data by <a href="https://repdb.co" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>RepDB (repdb.co)</a>
       {" · "}Exercise library: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>free-exercise-db</a> (public domain)
+      <div>3D guides by <a href="https://github.com/cihataykas/talktofit-3d-exercises" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>TalktoFit</a>, gym machines by <a href="https://github.com/devteamdrew/gym3d" target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>gym3d</a> · <a href={import.meta.env.BASE_URL+"3d/LICENSES.txt"} target="_blank" rel="noopener noreferrer" style={{color:"#64748b"}}>3D licences</a></div>
       <div>Exercise content is general information, not medical advice. · IronLog v{APP_VERSION}</div>
     </footer>
   );
@@ -16837,7 +16904,7 @@ export default function IronLog() {
     if(newOnes.length) parts.push(`${newOnes.length} session${newOnes.length>1?"s":""}`);
     if(cxAdded) parts.push(`${cxAdded} custom exercise${cxAdded>1?"s":""}`);
     if(cxFilled) parts.push(`muscle groups for ${cxFilled} exercise${cxFilled>1?"s":""}`);
-    const offer=obj?settingsOffer(obj,{unit,restPrefs,hxDiv:getHxDiv(),activeProg}):null;
+    const offer=obj?settingsOffer(obj,{unit,restPrefs,hxDiv:getHxDiv(),videos:getVideos(),activeProg}):null;
     if(parts.length) addToast(`✅ Imported ${parts.join(" · ")}`);
     else if(!offer) addToast("No new sessions or exercises to import",{type:"info"});
     if(offer) setImportOffer(offer);
@@ -16854,12 +16921,13 @@ export default function IronLog() {
         if(r){ if(np.awake) RestWake.acquire(); else RestWake.release(); }
       }
       else if(it.key==="hx") setHxDiv(it.apply);
+      else if(it.key==="videos") setVideos({...getVideos(),...it.apply});
     }
     if(items.length) addToast(`✅ Using the backup's ${items.map(i=>i.label.toLowerCase()).join(", ")}`);
   },[addToast]);
   // v4.10.1: the JSON backup carries everything needed to move to another phone
   const buildBackup=()=>({app:"IronLog",format:BACKUP_FORMAT,version:APP_VERSION,exported:new Date().toISOString(),
-    sessions,customExercises,prs,settings:{unit,restPrefs,hxDiv:getHxDiv()},activeProgram:activeProg||null});
+    sessions,customExercises,prs,settings:{unit,restPrefs,hxDiv:getHxDiv(),videos:getVideos()},activeProgram:activeProg||null});
 
   if(!loaded) return <div style={{...S.app,display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{color:"#f59e0b",fontSize:18,letterSpacing:2}}>LOADING...</span></div>;
 
@@ -17595,7 +17663,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
       {/* Change 7A: Exercise instruction modal */}
       {instrModal&&(
         <div onClick={()=>setInstrModal(null)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:300,display:"flex",alignItems:"flex-end",justifyContent:"center",padding:"0 0 80px"}}>
-          <div onClick={e=>e.stopPropagation()} style={{background:"#0d1627",border:"1px solid rgba(245,158,11,0.25)",borderRadius:"20px 20px 16px 16px",padding:"20px",width:"100%",maxWidth:460,maxHeight:"70vh",overflowY:"auto"}}>
+          <div onClick={e=>e.stopPropagation()} style={{background:"#0d1627",border:"1px solid rgba(245,158,11,0.25)",borderRadius:"20px 20px 16px 16px",padding:"20px",width:"100%",maxWidth:460,maxHeight:"82vh",overflowY:"auto"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14}}>
               <div>
                 <div style={{color:"#f1f5f9",fontWeight:700,fontSize:16}}>{instrModal.name}</div>
@@ -17603,7 +17671,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
               </div>
               <button onClick={()=>setInstrModal(null)} style={{background:"transparent",border:"none",color:"#475569",fontSize:22,cursor:"pointer",lineHeight:1,padding:"0 4px",WebkitTapHighlightColor:"transparent"}}>×</button>
             </div>
-            <GuideBody g={instrModal}/>
+            <GuideBody g={instrModal} exId={instrModal.exId} name={instrModal.name}/>
             <button onClick={()=>setInstrModal(null)} style={{...S.bs,width:"100%",marginTop:6}}>Close</button>
           </div>
         </div>
@@ -17704,7 +17772,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
           )}
           <div style={{maxHeight:180,overflowY:"auto"}}>
             {catExs.map((ex,idx)=>{
-              const instr=hasGuide(ex.id);
+              const instr=canExplain(ex);
               return(
                 <div key={ex.id||idx} style={{display:"flex",alignItems:"center",gap:4,marginBottom:2}}>
                   <button onClick={()=>addEx(ex)} style={{flex:1,textAlign:"left",padding:"8px 10px",background:"transparent",border:"none",cursor:"pointer",color:"#e2e8f0",borderRadius:6,fontSize:13,WebkitTapHighlightColor:"transparent"}}>
@@ -17712,7 +17780,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                     {ex.isCustom&&<span style={{marginLeft:6,background:"rgba(139,92,246,0.2)",color:"#a78bfa",fontSize:9,fontWeight:700,padding:"1px 5px",borderRadius:4,verticalAlign:"middle"}}>CUSTOM</span>}
                     <span style={{color:"#475569",fontSize:11}}> ({ex.cat||"no muscle group"})</span>
                   </button>
-                  {instr&&<button onClick={e=>{e.stopPropagation();setInstrModal({name:ex.name,...exGuide(ex.id)});}} title="How to do this exercise" style={{background:"transparent",border:"1px solid rgba(100,116,139,0.3)",color:"#64748b",borderRadius:"50%",width:22,height:22,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,WebkitTapHighlightColor:"transparent",outline:"none",fontWeight:700}}>ⓘ</button>}
+                  {instr&&<button onClick={e=>{e.stopPropagation();setInstrModal({...exGuide(ex.id),name:ex.name,exId:ex.id});}} title="How to do this exercise" style={{background:"transparent",border:"1px solid rgba(100,116,139,0.3)",color:"#64748b",borderRadius:"50%",width:22,height:22,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,WebkitTapHighlightColor:"transparent",outline:"none",fontWeight:700}}>ⓘ</button>}
                   {ex.isCustom&&<button onClick={e=>{e.stopPropagation();setEditCx(ex);}} title="Change muscle group or delete" aria-label={`Edit ${ex.name}`} style={{background:"transparent",border:"1px solid rgba(139,92,246,0.35)",color:"#a78bfa",borderRadius:"50%",width:22,height:22,fontSize:11,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,WebkitTapHighlightColor:"transparent",outline:"none",fontWeight:700,padding:0}}>✎</button>}
                 </div>
               );
@@ -17795,7 +17863,7 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                       <button onClick={()=>{origExName.current=ex.name;setEditingExName(ex.uid);setExNameError(false);}}
                         title="Rename exercise"
                         style={{background:"transparent",border:"none",color:"#475569",cursor:"pointer",fontSize:12,padding:"2px 4px",lineHeight:1,WebkitTapHighlightColor:"transparent",flexShrink:0}}>✏️</button>
-                      {(()=>{const instr=hasGuide(ex.id);return instr?(
+                      {(()=>{const instr=canExplain(ex);return instr?(
                         <button onClick={()=>setExpandedInstr(prev=>{const n=new Set(prev);n.has(ex.uid)?n.delete(ex.uid):n.add(ex.uid);return n;})}
                           style={{background:"transparent",border:"none",color:"#475569",cursor:"pointer",fontSize:10,padding:"1px 4px",WebkitTapHighlightColor:"transparent",textDecoration:"underline"}}>
                           {expandedInstr.has(ex.uid)?"hide how-to":"how to ▾"}
@@ -17808,9 +17876,9 @@ function WorkoutLogger({activeProg,saveSession,setView,customExercises,saveCusto
                     </div>
                   )}
                   {/* Change 7B: inline instruction expand */}
-                  {expandedInstr.has(ex.uid)&&(()=>{const g=exGuide(ex.id);return g?(
+                  {expandedInstr.has(ex.uid)&&(()=>{const g=exGuide(ex.id);return canExplain(ex)?(
                     <div style={{background:"rgba(245,158,11,0.04)",border:"1px solid rgba(245,158,11,0.15)",borderRadius:8,padding:"10px 12px",marginTop:6}}>
-                      <GuideBody g={g} compact/>
+                      <GuideBody g={g} exId={ex.id} name={ex.name} compact/>
                     </div>
                   ):null;})()}
                   {(ex.tSets||ex.tReps)&&(
@@ -18983,5 +19051,5 @@ function Nutrition() {
     </div>
   );
 }
-// IronLog v4.11.0
+// IronLog v4.12.0
 

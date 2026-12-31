@@ -22,7 +22,12 @@ export default defineConfig({
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
         ]
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'] }
+      workbox: {
+        // the 3D files (3d/) are not stored up front: the app keeps each one it has shown
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        navigateFallbackDenylist: [/^\/3d\//]
+      }
     })
   ]
 })

@@ -5,6 +5,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [4.12.0] — 2026-12-30
+
+### Added
+- **3D guides.** The how-to of an exercise now starts with a 3D figure doing the movement in a loop, with the working muscles in red. Drag sideways to turn it, pause it, slow it down, or switch between a male and a female body (the app remembers which). 1,417 of the 1,418 built-in exercises have one. Standing Olympic Plate Hand Squeeze doesn't, because only the fingers move in it. Bodies, motion format and player come from TalktoFit and the gym machines from gym3d (both MIT licensed, credited under each guide and in the footer). Motions they didn't have were made for IronLog.
+- **Routines play step by step.** The 8 warm-up, cool-down and circuit entries show the exercises they consist of one after another. Tap a step to go to it.
+- **Watch on YouTube.** Every exercise, custom ones included, has a button that searches YouTube for how to do it. Pin a video to use your own link instead. Pinned videos are part of the JSON backup and are offered when you import one.
+- **3D offline.** A guide is downloaded the first time you open it and kept on the phone, so it opens without a connection after that. The app itself still loads without any of the 3D files. All of them together are about 100 MB.
+
+### Changed
+- **Guides for more exercises.** The ⓘ and how-to buttons now appear on every exercise. About 700 have written steps; the others show the 3D guide and the video button.
+
+### Fixed
+- **Reverse Wrist Curl** is the barbell version but showed dumbbell steps and pictures. It now has barbell steps.
+- **The top menu was wider than the screen** on phones, which made the page slightly wider than it should be. It now fits from 360 px up.
+
+---
+
 ## [4.11.0] — 2026-12-30
 
 ### Changed
